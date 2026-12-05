@@ -116,6 +116,34 @@
       .kpi-pill.scope strong {
         color: var(--teal);
       }
+      #sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #f3f7f7;
+        border: 1px solid #d2dfde;
+        border-radius: 5px;
+        padding: 4px 8px;
+        color: #294650;
+        font-weight: 700;
+        font-size: 11px;
+        white-space: nowrap;
+        flex: none;
+      }
+      #sidebar-toggle:hover {
+        background: #e6f0ee;
+        border-color: #b7cfca;
+      }
+      #sidebar-toggle.collapsed {
+        background: var(--teal-bg);
+        border-color: #bfe0d8;
+        color: var(--teal);
+      }
+      #sidebar-toggle svg {
+        width: 13px;
+        height: 13px;
+        flex: none;
+      }
       #reset-all {
         background: #e9f1ef;
         border: 1px solid #c7ddd8;
@@ -138,6 +166,35 @@
         grid-template-columns: 222px minmax(0, 1fr);
         min-height: 0;
         overflow: hidden;
+      }
+      .workspace.sidebar-collapsed {
+        grid-template-columns: 0px minmax(0, 1fr);
+      }
+      .workspace.sidebar-collapsed #sidebar {
+        padding: 0;
+        border-right: 0;
+        overflow: hidden;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .sidebar-collapse-btn {
+        border: 1px solid #dce6e4;
+        background: #f4f8f7;
+        color: #46606a;
+        border-radius: 4px;
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        font-size: 13px;
+        line-height: 1;
+      }
+      .sidebar-collapse-btn:hover {
+        background: #e4efec;
+        color: var(--teal);
+        border-color: #b9d4ce;
       }
 
       /* ── Sidebar ─────────────────────────────────────────────────────── */
@@ -678,6 +735,9 @@
         .workspace {
           grid-template-columns: 196px minmax(0, 1fr);
         }
+        .workspace.sidebar-collapsed {
+          grid-template-columns: 0px minmax(0, 1fr);
+        }
       }
       @media (max-width: 780px) {
         html,
@@ -689,6 +749,9 @@
           height: auto;
           display: block;
           overflow: visible;
+        }
+        .workspace.sidebar-collapsed #sidebar {
+          display: none;
         }
         #sidebar {
           height: auto;
@@ -716,24 +779,19 @@
   </head>
   <body>
     <header id="topbar">
+      <button id="sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebar" title="Hide filters sidebar">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="1.75" y="2.25" width="12.5" height="11.5" rx="1.8"></rect>
+          <line x1="6" y1="2.25" x2="6" y2="13.75"></line>
+        </svg>
+        <span id="sidebar-toggle-label">Filters</span>
+      </button>
       <div class="brand">
         DATA CENTER <b>ATLAS</b><span> / US AI Siting, Power, Water &amp; GDP</span>
       </div>
       <div class="kpi-strip" aria-live="polite">
         <div class="kpi-pill" title="Data centers matching current era, state, and year filters">
-          <strong id="kpi-count">—</strong><span>DCs</span>
-        </div>
-        <div class="kpi-pill" title="Reported operational vs active planned capacity in Compute Atlas">
-          <strong id="kpi-mw">—</strong><span>GW</span>
-        </div>
-        <div class="kpi-pill warn hide-md" title="Share of capacity located in WRI High or Extremely High water-stress basins (score ≥ 3.0)">
-          <strong id="kpi-water">—</strong><span>High Water Stress</span>
-        </div>
-        <div class="kpi-pill warn" id="kpi-dated-pill" hidden title="Facilities without an announced_date in Compute Atlas are excluded while a timeline filter is active">
-          <strong id="kpi-dated-val">Dated only</strong><span id="kpi-dated-sub"></span>
-        </div>
-        <div class="kpi-pill scope" id="selected-summary">
-          <strong>US Nationwide</strong>
+          <strong id="kpi-count">—</strong><span>Data centers</span>
         </div>
       </div>
       <button id="reset-all" title="Clear all selections, brushes, and filters">
@@ -743,7 +801,10 @@
 
     <div class="workspace">
       <aside id="sidebar" aria-label="Dashboard filters">
-        <div class="sidebar-title">SITING FILTERS</div>
+        <div class="sidebar-title">
+          <span>SITING FILTERS</span>
+          <button id="sidebar-collapse" class="sidebar-collapse-btn" type="button" title="Hide filters sidebar" aria-label="Hide filters sidebar">‹</button>
+        </div>
 
         <label for="era-select">Data center era / slice</label>
         <select id="era-select" aria-label="Data center era filter">
@@ -2590,39 +2651,12 @@
     const undatedCount = scopeBase.length - datedCount;
     const scopeDC = ctx.timeRange ? scopeBase.filter(facilityMatchesTime) : scopeBase;
 
-    const opGw = scopeDC.reduce((a, f) => a + (Number.isFinite(f.capacity_operational_mw) ? f.capacity_operational_mw : 0), 0) / 1000;
-    const plGw = scopeDC.reduce((a, f) => a + (Number.isFinite(f.capacity_planned_mw) ? f.capacity_planned_mw : 0), 0) / 1000;
-    let wsTotMw = 0, wsHiMw = 0;
-    for (const f of scopeDC) {
-      if (Number.isFinite(f.annual_ws) && f.total_mw > 0) {
-        wsTotMw += f.total_mw;
-        if (f.annual_ws >= 3.0) wsHiMw += f.total_mw;
-      }
-    }
     $('kpi-count').textContent = scopeDC.length.toLocaleString('en-US');
-    $('kpi-mw').textContent = `${opGw.toFixed(1)} Op · ${plGw.toFixed(0)} Plan`;
-    $('kpi-water').textContent = wsTotMw > 0 ? `${((wsHiMw / wsTotMw) * 100).toFixed(1)}%` : '—';
 
-    // Explicit missing-date transparency indicator
-    const datedPill = $('kpi-dated-pill');
-    if (ctx.timeRange && undatedCount > 0) {
-      datedPill.hidden = false;
-      $('kpi-dated-sub').textContent = `· ${undatedCount.toLocaleString('en-US')} undated hidden`;
-    } else {
-      datedPill.hidden = true;
-    }
     const tlBadge = $('tl-dated-badge');
     if (tlBadge) {
       tlBadge.textContent = `${datedCount.toLocaleString('en-US')} dated · ${undatedCount.toLocaleString('en-US')} undated`;
     }
-
-    const nC = ctx.selectedCounties.size;
-    const nS = ctx.selectedStates.length;
-    $('selected-summary').innerHTML = nC
-      ? `<strong>${geoScopeLabel()}</strong>`
-      : nS
-        ? `<strong>${ctx.selectedStates.map((id) => stateById.get(id)?.state_abbr || id).join(' · ')}</strong>`
-        : `<strong>US Nationwide</strong>`;
 
     // State & County selection chips
     const chips = $('state-chips');
@@ -5054,6 +5088,31 @@
 
     $('co-mode-ops').onclick = () => { ctx.coMode = 'ops'; renderComparison(); };
     $('co-mode-offtakers').onclick = () => { ctx.coMode = 'offtakers'; renderComparison(); };
+
+    // Collapsible left sidebar
+    const workspaceEl = document.querySelector('.workspace');
+    const sidebarToggleBtn = $('sidebar-toggle');
+    const sidebarCollapseBtn = $('sidebar-collapse');
+    const setSidebarCollapsed = (collapsed) => {
+      if (!workspaceEl) return;
+      workspaceEl.classList.toggle('sidebar-collapsed', collapsed);
+      if (sidebarToggleBtn) {
+        sidebarToggleBtn.classList.toggle('collapsed', collapsed);
+        sidebarToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+        sidebarToggleBtn.title = collapsed ? 'Show filters sidebar' : 'Hide filters sidebar';
+      }
+      const lbl = $('sidebar-toggle-label');
+      if (lbl) lbl.textContent = collapsed ? 'Show filters' : 'Filters';
+      requestAnimationFrame(() => { renderAll().catch(notify); });
+    };
+    if (sidebarToggleBtn) {
+      sidebarToggleBtn.onclick = () => {
+        setSidebarCollapsed(!workspaceEl.classList.contains('sidebar-collapsed'));
+      };
+    }
+    if (sidebarCollapseBtn) {
+      sidebarCollapseBtn.onclick = () => setSidebarCollapsed(true);
+    }
 
     // Modal & Map Zoom/Pan
     $('water-close').onclick = () => $('water-dialog').close();
