@@ -27,31 +27,21 @@ STATE_INFO = {
     'DC': ('District of Columbia', 11),
 }
 
-# Count only US facilities with a recognizable state or district in the source data.
-data_path = Path(__file__).resolve().parent / 'data' / 'datacenters.csv'
-facilities = pd.read_csv(data_path)
-required_columns = {'state', 'country'}
-missing_columns = required_columns - set(facilities.columns)
-if missing_columns:
-    raise ValueError(f'Missing required columns in {data_path}: {sorted(missing_columns)}')
+# Use Compute Atlas as the single source of truth for US data center counts and locations.
+atlas_path = Path(__file__).resolve().parent / 'data' / 'compute-atlas-facilities.csv'
+atlas = pd.read_csv(atlas_path, skipinitialspace=True)
+atlas.columns = atlas.columns.str.strip()
+for col in atlas.columns:
+    atlas[col] = atlas[col].astype('string').str.strip()
+required_atlas_columns = {'facility_type', 'state'}
+missing_atlas_columns = required_atlas_columns - set(atlas.columns)
+if missing_atlas_columns:
+    raise ValueError(f'Missing required columns in {atlas_path}: {sorted(missing_atlas_columns)}')
 
-us_facilities = facilities[
-    facilities['country'].astype('string').str.strip().str.casefold().eq('united states')
-].copy()
-state_lookup = {
-    value.casefold(): abbreviation
-    for abbreviation, (name, _) in STATE_INFO.items()
-    for value in (abbreviation, name)
-}
-state_values = us_facilities['state'].astype('string').str.strip()
-us_facilities['state_abbr'] = state_values.str.casefold().map(state_lookup)
-
-# Some rows append a state abbreviation to a metro or city name (for example, "Kansas City MO").
-state_suffix = state_values.str.extract(r'(?i)\b([A-Z]{2})\s*$')[0].str.upper()
-us_facilities['state_abbr'] = us_facilities['state_abbr'].fillna(
-    state_suffix.where(state_suffix.isin(STATE_INFO))
-)
-counts = us_facilities['state_abbr'].value_counts()
+counts = atlas.loc[
+    atlas['facility_type'].eq('data_center') & atlas['state'].isin(STATE_INFO),
+    'state',
+].value_counts()
 
 df = pd.DataFrame([
     {
@@ -117,7 +107,7 @@ for state_id, proxy_state_id in proxy_state_ids.items():
     )
 
 electricity_path = Path(__file__).resolve().parent / 'data' / 'electricity_price.csv'
-electricity = pd.read_csv(electricity_path, sep=';', header=None, skiprows=3, dtype='string')
+electricity = pd.read_csv(electricity_path, sep=';', header=None, skiprows=3, dtype='string', skipinitialspace=True)
 if electricity.shape[1] != 10:
     raise ValueError(f'Expected 10 columns in {electricity_path}, found {electricity.shape[1]}')
 electricity.columns = [
@@ -125,6 +115,8 @@ electricity.columns = [
     'commercial_price', 'industrial_revenue', 'industrial_sales', 'industrial_customers',
     'industrial_price',
 ]
+for col in electricity.columns:
+    electricity[col] = electricity[col].str.strip()
 electricity = electricity.loc[electricity['state'].isin(STATE_INFO)].copy()
 electricity['state_id'] = electricity['state'].map(
     {abbreviation: fips for abbreviation, (_, fips) in STATE_INFO.items()}
@@ -184,20 +176,25 @@ if missing_population_ids:
     )
 
 county_path = Path(__file__).resolve().parent / 'data' / 'laucnty25.csv'
+_target_labor_cols = {
+    'State FIPS Code',
+    'County FIPS Code',
+    'County Name/State Abbreviation',
+    'Labor Force',
+    'Unemployed',
+    'Unemployment Rate (%)',
+}
 county_unemployment = pd.read_csv(
     county_path,
     sep=';',
     skiprows=1,
-    usecols=[
-        'State FIPS Code',
-        'County FIPS Code',
-        'County Name/State Abbreviation',
-        'Labor Force',
-        'Unemployed',
-        'Unemployment Rate (%)',
-    ],
+    skipinitialspace=True,
+    usecols=lambda c: c.strip() in _target_labor_cols,
     dtype='string',
 )
+county_unemployment.columns = county_unemployment.columns.str.strip()
+for c in county_unemployment.columns:
+    county_unemployment[c] = county_unemployment[c].astype('string').str.strip()
 county_unemployment = county_unemployment.loc[
     county_unemployment['State FIPS Code'].str.fullmatch(r'\d{2}', na=False)
     & county_unemployment['County FIPS Code'].str.fullmatch(r'\d{3}', na=False)
@@ -249,11 +246,12 @@ if set(state_unemployment['state_id']) != set(df['state_id']):
     raise ValueError('County unemployment data does not cover every state in the dashboard')
 df = df.merge(state_unemployment, on='state_id', how='left', validate='one_to_one')
 
-atlas_path = Path(__file__).resolve().parent / 'data' / 'compute-atlas-facilities.csv'
-atlas = pd.read_csv(atlas_path)
 water_path = Path(__file__).resolve().parent / 'data' / 'facility_water_stress.csv'
-water_scores = pd.read_csv(water_path, dtype={'id': str})
+water_scores = pd.read_csv(water_path, dtype={'id': str}, skipinitialspace=True)
+water_scores.columns = water_scores.columns.str.strip()
 month_columns = [f'bws_{month:02}_score' for month in range(1, 13)]
+for col in month_columns:
+    water_scores[col] = pd.to_numeric(water_scores[col], errors='coerce')
 water_scores = water_scores.loc[
     water_scores[month_columns].notna().any(axis=1),
     ['id', *month_columns],
@@ -276,6 +274,50 @@ water_state_scores = water_state_lookup.merge(
     water_stress_facilities=('annual_water_stress', 'count'),
 )
 df = df.merge(water_state_scores, on='state_id', how='left', validate='one_to_one')
+
+# ── Item 1: State-level operational MW ──────────────────────────────────────
+# Aggregate capacity_operational_mw per state from Compute Atlas data centers.
+atlas['capacity_operational_mw_num'] = pd.to_numeric(
+    atlas['capacity_operational_mw'], errors='coerce'
+)
+atlas['capacity_planned_mw_num'] = pd.to_numeric(
+    atlas['capacity_planned_mw'], errors='coerce'
+)
+state_mw = (
+    atlas.loc[
+        atlas['facility_type'].eq('data_center') & atlas['state'].isin(STATE_INFO),
+        ['state', 'capacity_operational_mw_num'],
+    ]
+    .assign(state_id=lambda d: d['state'].map(
+        {abbr: fips for abbr, (_, fips) in STATE_INFO.items()}
+    ))
+    .groupby('state_id', as_index=False)
+    .agg(total_operational_mw=('capacity_operational_mw_num', 'sum'))
+)
+df = df.merge(state_mw, on='state_id', how='left', validate='one_to_one')
+df['total_operational_mw'] = df['total_operational_mw'].fillna(0)
+
+# ── Item 2: Operator ranking data ───────────────────────────────────────────
+# Top operators globally (all US data centres) by MW for the operator chart.
+TOP_OPERATOR_COUNT = 20
+operator_df = (
+    atlas.loc[atlas['facility_type'].eq('data_center') & atlas['state'].isin(STATE_INFO)]
+    .assign(
+        cap_op=pd.to_numeric(atlas['capacity_operational_mw'], errors='coerce').fillna(0),
+        cap_pl=pd.to_numeric(atlas['capacity_planned_mw'], errors='coerce').fillna(0),
+    )
+    .groupby('operator', as_index=False)
+    .agg(
+        operational_mw=('cap_op', 'sum'),
+        planned_mw=('cap_pl', 'sum'),
+        facility_count=('id', 'count'),
+    )
+    .sort_values('operational_mw', ascending=False)
+    .head(TOP_OPERATOR_COUNT)
+    .reset_index(drop=True)
+)
+# Clamp tiny planned values (artefacts) to zero
+operator_df['planned_mw'] = operator_df['planned_mw'].clip(lower=0)
 
 profile_metrics = [
     ('Data centers', 'data_center_count', 'facilities', None),
@@ -560,6 +602,7 @@ state_layer = alt.Chart(states, name='overview_state_shapes').mark_geoshape(
     tooltip=[
         alt.Tooltip('state_name:N', title='State'),
         alt.Tooltip('data_center_count:Q', title='Data centers', format=','),
+        alt.Tooltip('total_operational_mw:Q', title='Total operational capacity (MW)', format=',.0f'),
         alt.Tooltip(
             'electricity_price:Q',
             title=f'Commercial electricity price (cents/kWh, {latest_electricity_year})',
@@ -585,6 +628,7 @@ state_layer = alt.Chart(states, name='overview_state_shapes').mark_geoshape(
             'state_id',
             'state_name',
             'data_center_count',
+            'total_operational_mw',
             'land_price',
             'land_price_is_estimate',
             'land_price_note',
@@ -671,7 +715,7 @@ county_count_layer = alt.Chart(counties, name='county_data_center_counts').mark_
     from_=alt.LookupData(
         county_map_data,
         'county_id',
-        ['county_id', 'state_id', 'county_name', 'data_center_count'],
+        ['county_id', 'state_id', 'state_name', 'county_name', 'data_center_count'],
     ),
 ).transform_filter(
     "map_metric === 'Data center count' && map_granularity === 'county'"
@@ -731,11 +775,14 @@ detail_state_layer = alt.Chart(states).mark_geoshape(
 
 water_mode = alt.param(name='water_mode', value=False)
 water_status = alt.param(name='water_status', value='all')
+# Max operational MW across all displayed facilities – used to anchor the size scale.
+_facility_mw_max = float(
+    pd.to_numeric(overview_points_df['capacity_operational_mw'], errors='coerce').max()
+)
 point_layer = alt.Chart(overview_points_df, name='overview_facilities').mark_point(
     clip=True,
     filled=True,
-    size=36,
-    opacity=0.8,
+    opacity=0.82,
     stroke='white',
     strokeWidth=0.5,
 ).encode(
@@ -757,6 +804,13 @@ point_layer = alt.Chart(overview_points_df, name='overview_facilities').mark_poi
             domain=['data_center', 'power_generation', 'crypto_mining'],
             range=['circle', 'square', 'triangle-up'],
         ),
+    ),
+    # ── Item 1: size dots by operational MW ──────────────────────────────
+    size=alt.Size(
+        'capacity_operational_mw:Q',
+        title='Operational capacity (MW)',
+        scale=alt.Scale(range=[28, 480], domain=[0, _facility_mw_max]),
+        legend=None,
     ),
     tooltip=[
         alt.Tooltip('name:N', title='Facility'),
@@ -1139,9 +1193,97 @@ water_space = alt.Chart(alt.Data(values=[{}]), name='water_space').mark_point(
     opacity=0
 ).properties(width=1150, height=0, view=alt.ViewConfig(stroke=None))
 
-overview = alt.hconcat(map_chart, ranking_chart, spacing=24).resolve_scale(color='independent')
+overview = alt.hconcat(ranking_chart, map_chart, spacing=8).resolve_scale(color='independent')
+
+# ── Item 2: Operator ranking chart ───────────────────────────────────────────
+# Stacked horizontal bars: operational MW (solid) + planned MW (lighter).
+# Top-N operators, sorted by total MW.
+operator_df['total_mw'] = operator_df['operational_mw'] + operator_df['planned_mw']
+operator_df_sorted = operator_df.sort_values('total_mw', ascending=True).reset_index(drop=True)
+
+# Melt into long form for fold-style stacking
+op_long_records = []
+for _, row in operator_df_sorted.iterrows():
+    if row['operational_mw'] > 0:
+        op_long_records.append({
+            'operator': row['operator'],
+            'mw_type': 'Operational',
+            'mw': float(row['operational_mw']),
+            'total_mw': float(row['total_mw']),
+            'facility_count': int(row['facility_count']),
+            'operational_mw': float(row['operational_mw']),
+            'planned_mw': float(row['planned_mw']),
+        })
+    if row['planned_mw'] > 0:
+        op_long_records.append({
+            'operator': row['operator'],
+            'mw_type': 'Planned / announced',
+            'mw': float(row['planned_mw']),
+            'total_mw': float(row['total_mw']),
+            'facility_count': int(row['facility_count']),
+            'operational_mw': float(row['operational_mw']),
+            'planned_mw': float(row['planned_mw']),
+        })
+
+op_long_df = pd.DataFrame(op_long_records)
+operator_sort_order = operator_df_sorted['operator'].tolist()  # ascending total_mw
+
+op_bars = alt.Chart(op_long_df).mark_bar(cornerRadiusEnd=2).encode(
+    y=alt.Y(
+        'operator:N',
+        sort=operator_sort_order,
+        title=None,
+        axis=alt.Axis(labelLimit=185, ticks=False, domain=False, labelFontSize=10),
+    ),
+    x=alt.X(
+        'mw:Q',
+        title='Capacity (MW)',
+        stack='zero',
+        axis=alt.Axis(tickCount=6),
+    ),
+    color=alt.Color(
+        'mw_type:N',
+        title='Capacity type',
+        scale=alt.Scale(
+            domain=['Operational', 'Planned / announced'],
+            range=['#0072B2', '#82b8d9'],
+        ),
+        legend=alt.Legend(orient='top-right', labelFontSize=10, titleFontSize=10),
+    ),
+    order=alt.Order('mw_type:N', sort='ascending'),  # Operational renders first (left)
+    tooltip=[
+        alt.Tooltip('operator:N', title='Operator'),
+        alt.Tooltip('facility_count:Q', title='Data centres', format=','),
+        alt.Tooltip('operational_mw:Q', title='Operational MW', format=',.0f'),
+        alt.Tooltip('planned_mw:Q', title='Planned/announced MW', format=',.0f'),
+        alt.Tooltip('total_mw:Q', title='Total MW', format=',.0f'),
+    ],
+)
+
+# Value labels on top of each full bar (deduplicate: one label per operator)
+op_labels_df = operator_df_sorted[operator_df_sorted['total_mw'] > 0].copy()
+op_labels = alt.Chart(op_labels_df).mark_text(
+    align='left', dx=4, fontSize=9, color='#385667',
+).encode(
+    y=alt.Y('operator:N', sort=operator_sort_order),
+    x=alt.X('total_mw:Q'),
+    text=alt.Text('total_mw:Q', format=',.0f'),
+)
+
+operator_chart = alt.layer(op_bars, op_labels).properties(
+    width=1050,
+    height=440,
+    title=alt.TitleParams(
+        text=f'Top {TOP_OPERATOR_COUNT} Data Center Operators by Capacity (US)',
+        subtitle=(
+            'Dark blue = operational MW · Light blue = planned/announced MW · '
+            'Source: Compute Atlas. Operators with no reported MW appear at 0.'
+        ),
+    ),
+)
+
 dashboard = alt.vconcat(
-    overview, alt.hconcat(detail_map, profile_chart, spacing=20), water_space, parallel_chart, spacing=24
+    overview, operator_chart, water_space, spacing=8
 ).add_params(
     show_points,
     facility_types,
@@ -1159,7 +1301,9 @@ dashboard = alt.vconcat(
     cornerRadius=5,
 )
 dashboard.config.style = {'view': {'stroke': '#d9dfdc', 'strokeWidth': 1, 'cornerRadius': 5}}
-dashboard_path = Path(__file__).resolve().parent / 'data_center_dashboard_1.html'
+# Save legacy Altair export to data_center_dashboard_altair.html so it does not overwrite
+# the modern 4-panel client-side data_center_dashboard_1.html.
+dashboard_path = Path(__file__).resolve().parent / 'data_center_dashboard_altair.html'
 dashboard.save(dashboard_path, embed_options={"actions": False})
 dashboard_html = dashboard_path.read_text(encoding='utf-8')
 spec_start_marker = 'var spec = '
@@ -1239,21 +1383,26 @@ state_ids_json = json.dumps({
     for abbreviation, (_, state_id) in STATE_INFO.items()
 })
 dashboard_styles = """
-    html { overflow-x: clip; overflow-y: auto; }
-    body { margin: 0; }
+    html { overflow: hidden; }
+    body { margin: 0; overflow: hidden; }
     #dashboard-toolbar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
       z-index: 10;
+      width: 190px;
+      height: 100vh;
+      box-sizing: border-box;
       padding: 10px 16px;
       background: #fff;
-      border-bottom: 1px solid #d9dfdc;
+      border-right: 1px solid #d9dfdc;
+      overflow-y: auto;
       font: 14px/1.35 Arial, sans-serif;
     }
     #metric-menu {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       gap: 6px;
     }
     #metric-menu h2 { margin: 0 6px 0 0; font-size: 14px; }
@@ -1277,8 +1426,8 @@ dashboard_styles = """
     #map-granularity[hidden] { display: none; }
     #toolbar-options {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       gap: 6px 20px;
       margin-top: 8px;
     }
@@ -1302,7 +1451,18 @@ dashboard_styles = """
     #map-legend-title { font-weight: 700; }
     #map-legend-content, #map-legend-labels { display: flex; align-items: center; gap: 6px; }
     #map-legend-scale { width: 88px; height: 10px; border-radius: 3px; }
-    #chart-frame { margin: 12px; }
+    #chart-frame {
+      position: fixed;
+      left: 190px;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      margin: 0;
+      box-sizing: border-box;
+      height: 100vh;
+      padding: 8px;
+      overflow: hidden;
+    }
     #overview-controls:not([hidden]) {
       position: absolute;
       z-index: 1;
@@ -1800,7 +1960,7 @@ interactive_embed_script = (
     '          const updateLegend = (metric, granularity = view.signal("map_granularity")) => {\n'
     '            const item = legendMetrics[metric];\n'
     '            const max = metric === "Data center count" && granularity === "county" ? item.county_max : item.max;\n'
-    '            document.getElementById("map-legend-title").textContent = metric === "Data center count" && granularity === "county" ? "Data centers (Atlas)" : item.title;\n'
+    '            document.getElementById("map-legend-title").textContent = item.title;\n'
     '            document.getElementById("map-legend-scale").style.background =\n'
     '              "linear-gradient(to right, " + schemeColors[item.scheme].join(", ") + ")";\n'
     '            const min = metric === "Data center count" && granularity === "county" ? 0 : item.min;\n'
