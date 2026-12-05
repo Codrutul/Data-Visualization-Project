@@ -344,6 +344,53 @@
       .facility-controls[hidden] {
         display: none;
       }
+      .suit-presets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        margin-bottom: 5px;
+      }
+      .suit-presets button {
+        border: 1px solid #d4e0de;
+        background: #ffffff;
+        color: #36525c;
+        border-radius: 4px;
+        padding: 3px 4px;
+        font-size: 9.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .suit-presets button:hover {
+        background: #eef6f4;
+        border-color: #a9ccc5;
+      }
+      .suit-presets button.active {
+        background: #dff0eb;
+        border-color: #7eb8ac;
+        color: #0e5a50;
+      }
+      .suit-row {
+        display: grid;
+        grid-template-columns: 64px 1fr 28px;
+        align-items: center;
+        gap: 5px;
+        margin: 2px 0;
+        font-size: 10px;
+        color: #34515b;
+      }
+      .suit-row span:last-child {
+        text-align: right;
+        font-weight: 700;
+        color: #19594f;
+        font-variant-numeric: tabular-nums;
+      }
+      .suit-row input[type="range"] {
+        width: 100%;
+        height: 14px;
+        margin: 0;
+        accent-color: var(--teal);
+        cursor: pointer;
+      }
       .facility-subtitle {
         margin: 3px 0 2px;
         color: #45626b;
@@ -817,8 +864,11 @@
 
         <label for="metric">Map &amp; ranking metric</label>
         <select id="metric">
+          <optgroup label="Site Suitability (RSP Index)">
+            <option value="Site suitability score">Site suitability score (0–100)</option>
+          </optgroup>
           <optgroup label="Normalized Compute &amp; Scale">
-            <option value="Data center count">Data center count (raw)</option>
+            <option value="Data center count" selected>Data center count (raw)</option>
             <option value="Data centers per 1M pop">Data centers per 1M residents</option>
             <option value="Planned power (MW)">Planned pipeline power (MW)</option>
             <option value="Planned MW per 1M pop">Planned MW per 1M residents</option>
@@ -846,6 +896,41 @@
             <option value="AI adoption 1-yr growth (pp)">AI adoption 1-yr gain (pp)</option>
           </optgroup>
         </select>
+
+        <div id="suitability-controls" class="facility-controls" hidden>
+          <div class="facility-subtitle">Suitability profile <span>RSP weights</span></div>
+          <div class="suit-presets" role="group" aria-label="Site suitability presets">
+            <button type="button" class="active" data-suit-preset="ai_campus">⚡ AI Campus</button>
+            <button type="button" data-suit-preset="water_safe">💧 Water-Safe</button>
+            <button type="button" data-suit-preset="enterprise">📡 Enterprise</button>
+            <button type="button" data-suit-preset="balanced">⚖ Balanced</button>
+          </div>
+          <div class="suit-row">
+            <span>Power cost</span>
+            <input id="suit-w-power" type="range" min="0" max="100" step="5" value="35" aria-label="Power cost weight" />
+            <span id="suit-v-power">35%</span>
+          </div>
+          <div class="suit-row">
+            <span>Grid scale</span>
+            <input id="suit-w-grid" type="range" min="0" max="100" step="5" value="25" aria-label="Grid scale weight" />
+            <span id="suit-v-grid">25%</span>
+          </div>
+          <div class="suit-row">
+            <span>Land cost</span>
+            <input id="suit-w-land" type="range" min="0" max="100" step="5" value="20" aria-label="Land cost weight" />
+            <span id="suit-v-land">20%</span>
+          </div>
+          <div class="suit-row">
+            <span>Water safety</span>
+            <input id="suit-w-water" type="range" min="0" max="100" step="5" value="10" aria-label="Water safety weight" />
+            <span id="suit-v-water">10%</span>
+          </div>
+          <div class="suit-row">
+            <span>AI demand</span>
+            <input id="suit-w-demand" type="range" min="0" max="100" step="5" value="10" aria-label="AI demand weight" />
+            <span id="suit-v-demand">10%</span>
+          </div>
+        </div>
 
         <div class="filter-group" id="granularity-wrapper">
           <label>Count geography</label>
@@ -1054,6 +1139,7 @@
 
           <div class="card-subbar" id="subbar-compare" hidden>
             <div class="tabs">
+              <button id="cmp-suitability">Suitability</button>
               <button id="cmp-bar" class="active">Percentile bars</button>
               <button id="cmp-parallel">Parallel coordinates</button>
             </div>
@@ -2076,7 +2162,50 @@
   };
 
   // ── Metric Catalog & Metadata ───────────────────────────────────────────
+  const SUITABILITY_PRESETS = {
+    ai_campus: { label: 'AI Campus', power: 35, grid: 25, land: 20, water: 10, demand: 10 },
+    water_safe: { label: 'Water-Safe', power: 30, grid: 10, land: 15, water: 40, demand: 5 },
+    enterprise: { label: 'Enterprise', power: 20, grid: 30, land: 5, water: 10, demand: 35 },
+    balanced: { label: 'Balanced', power: 20, grid: 20, land: 20, water: 20, demand: 20 },
+  };
+  const SUITABILITY_PILLARS = [
+    { key: 'power', field: 'suit_power', label: 'Power cost', rawField: 'industrial_electricity_price', rawFmt: (v) => `${v.toFixed(2)} ¢/kWh` },
+    { key: 'grid', field: 'suit_grid', label: 'Grid scale', rawField: 'ci_sales_mwh', rawFmt: (v) => `${(v / 1e6).toFixed(1)}M MWh` },
+    { key: 'land', field: 'suit_land', label: 'Land cost', rawField: 'land_price', rawFmt: (v) => `$${Math.round(v).toLocaleString('en-US')}/ac` },
+    { key: 'water', field: 'suit_water', label: 'Water safety', rawField: 'water_stress', rawFmt: (v) => `WRI ${v.toFixed(2)}/5` },
+    { key: 'demand', field: 'suit_demand', label: 'AI demand', rawField: 'btos_ai_current', rawFmt: (v) => `${v.toFixed(1)}% firms` },
+  ];
+  {
+    const mkSuitPctl = (arr, invert = false) => {
+      const valid = arr.filter(Number.isFinite).slice().sort((a, b) => a - b);
+      const n = valid.length;
+      return (v) => {
+        if (!Number.isFinite(v) || n <= 1) return null;
+        let lo = 0, hi = 0;
+        for (const x of valid) {
+          if (x < v) lo++;
+          if (x <= v) hi++;
+        }
+        const pct = ((lo + (hi - 1)) / 2 / (n - 1)) * 100;
+        return invert ? 100 - pct : pct;
+      };
+    };
+    const fPower = mkSuitPctl(states.map((s) => s.industrial_electricity_price), true);
+    const fGrid = mkSuitPctl(states.map((s) => s.ci_sales_mwh), false);
+    const fLand = mkSuitPctl(states.map((s) => s.land_price), true);
+    const fWater = mkSuitPctl(states.map((s) => s.water_stress), true);
+    const fDemand = mkSuitPctl(states.map((s) => s.btos_ai_current), false);
+    for (const s of states) {
+      s.suit_power = fPower(s.industrial_electricity_price);
+      s.suit_grid = fGrid(s.ci_sales_mwh);
+      s.suit_land = fLand(s.land_price);
+      s.suit_water = fWater(s.water_stress);
+      s.suit_demand = fDemand(s.btos_ai_current);
+    }
+  }
+
   const MAP_METRICS = {
+    'Site suitability score': { field: 'suitability_score', scheme: 'greens', fmt: '.1f', unit: '/ 100', title: 'Site suitability score (RSP 0–100)' },
     'Data center count': { field: 'era_dc_count', scheme: 'blues', fmt: ',.0f', unit: 'DCs', title: 'Data centers (Compute Atlas)' },
     'Data centers per 1M pop': { field: 'era_dc_per_m', scheme: 'blues', fmt: ',.1f', unit: 'DCs / 1M', title: 'Data centers per 1M residents' },
     'Planned power (MW)': { field: 'active_planned_mw', scheme: 'tealblues', fmt: ',.0f', unit: 'MW', title: 'Active planned pipeline (MW)' },
@@ -2261,7 +2390,9 @@
     frMode: 'clusters', // 'clusters' | 'owners'
     distMode: 'gdp', // 'gdp' | 'sector' | 'types'
     histMetric: 'gdp_billions',
-    cmpMode: 'bar', // 'bar' | 'parallel'
+    cmpMode: 'bar', // 'suitability' | 'bar' | 'parallel'
+    suitPreset: 'ai_campus',
+    suitWeights: { power: 35, grid: 25, land: 20, water: 10, demand: 10 },
     coMode: 'ops', // 'ops' | 'offtakers'
     zoom: 1,
     panX: 0,
@@ -2421,6 +2552,48 @@
     if (ctx.era === 'cancelled') return s.canc_dc_count;
     return s.data_center_count;
   }
+  function normalizedSuitWeights() {
+    const w = ctx.suitWeights;
+    const tot = (w.power || 0) + (w.grid || 0) + (w.land || 0) + (w.water || 0) + (w.demand || 0);
+    if (tot <= 0) return { power: 20, grid: 20, land: 20, water: 20, demand: 20 };
+    return {
+      power: (w.power / tot) * 100,
+      grid: (w.grid / tot) * 100,
+      land: (w.land / tot) * 100,
+      water: (w.water / tot) * 100,
+      demand: (w.demand / tot) * 100,
+    };
+  }
+  function computeSuitabilityScore(s) {
+    const nw = normalizedSuitWeights();
+    let num = 0, den = 0;
+    for (const p of SUITABILITY_PILLARS) {
+      const wt = nw[p.key];
+      const val = s[p.field];
+      if (wt > 0 && Number.isFinite(val)) {
+        num += val * wt;
+        den += wt;
+      }
+    }
+    return den > 0 ? num / den : null;
+  }
+  function syncSuitabilityControls() {
+    const box = $('suitability-controls');
+    if (!box) return;
+    const show = ctx.metric === 'Site suitability score' || (ctx.bottomTab === 'compare' && ctx.cmpMode === 'suitability');
+    box.hidden = !show;
+    const nw = normalizedSuitWeights();
+    for (const p of SUITABILITY_PILLARS) {
+      const inp = $(`suit-w-${p.key}`);
+      const out = $(`suit-v-${p.key}`);
+      if (inp && Number(inp.value) !== ctx.suitWeights[p.key]) inp.value = ctx.suitWeights[p.key];
+      if (out) out.textContent = `${Math.round(nw[p.key])}%`;
+    }
+    document.querySelectorAll('[data-suit-preset]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.suitPreset === ctx.suitPreset);
+    });
+  }
+
   function statesWithActiveMetric() {
     const meta = MAP_METRICS[ctx.metric] || MAP_METRICS['Data center count'];
     // When a continuous timeline brush/playback window is active, dynamically recompute
@@ -2473,6 +2646,7 @@
       const gridLoad = s.ci_sales_mwh ? ((actPlMw * 8760 * 0.8) / s.ci_sales_mwh) * 100 : null;
       const row = {
         ...s,
+        suitability_score: computeSuitabilityScore(s),
         op_dc_count: opCnt,
         pipe_dc_count: pipeCnt,
         canc_dc_count: cancCnt,
@@ -2853,6 +3027,7 @@
       timeTag +
       gridTag;
     $('granularity-wrapper').hidden = ctx.metric !== 'Data center count';
+    syncSuitabilityControls();
     document.querySelectorAll('[data-gran]').forEach((btn) => {
       const pressed = btn.dataset.gran === ctx.granularity;
       btn.classList.toggle('active', pressed);
@@ -2903,6 +3078,7 @@
               key: 'state_id',
               fields: [
                 'state_id', 'state_name', 'metric_value', 'era_dc_count',
+                'suitability_score', 'suit_power', 'suit_grid', 'suit_land', 'suit_water', 'suit_demand',
                 'op_dc_count', 'pipe_dc_count', 'canc_dc_count',
                 'total_operational_mw', 'active_planned_mw', 'pipe_mw_per_b_gdp',
                 'grid_load_pct', 'industrial_electricity_price', 'land_price', 'water_stress', 'gdp_billions', 'btos_ai_current',
@@ -2925,19 +3101,30 @@
             },
             value: 0.24,
           },
-          tooltip: [
-            { field: 'state_name', title: 'State', type: 'nominal' },
-            { field: 'metric_value', title: meta.title, type: 'quantitative', format: meta.fmt },
-            { field: 'op_dc_count', title: 'Operational DCs', type: 'quantitative', format: ',' },
-            { field: 'pipe_dc_count', title: 'Pipeline DCs (UC/Perm/Prop)', type: 'quantitative', format: ',' },
-            { field: 'active_planned_mw', title: 'Planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
-            { field: 'pipe_mw_per_b_gdp', title: 'Planned MW / $1B GDP', type: 'quantitative', format: ',.1f' },
-            { field: 'grid_load_pct', title: 'Grid shock (% of C&I MWh)', type: 'quantitative', format: ',.0f' },
-            { field: 'btos_ai_current', title: 'Business AI use (%, BTOS)', type: 'quantitative', format: '.1f' },
-            { field: 'industrial_electricity_price', title: 'Industrial elec. (¢/kWh)', type: 'quantitative', format: '.2f' },
-            { field: 'land_price', title: 'Land price ($/acre)', type: 'quantitative', format: '$,.0f' },
-            { field: 'water_stress', title: 'Avg water stress (0–5)', type: 'quantitative', format: '.2f' },
-          ],
+          tooltip: ctx.metric === 'Site suitability score'
+            ? [
+                { field: 'state_name', title: 'State', type: 'nominal' },
+                { field: 'suitability_score', title: 'Suitability score (0–100)', type: 'quantitative', format: '.1f' },
+                { field: 'suit_power', title: '⚡ Power cost score', type: 'quantitative', format: '.0f' },
+                { field: 'suit_grid', title: '🔌 Grid scale score', type: 'quantitative', format: '.0f' },
+                { field: 'suit_land', title: '🌾 Land cost score', type: 'quantitative', format: '.0f' },
+                { field: 'suit_water', title: '💧 Water safety score', type: 'quantitative', format: '.0f' },
+                { field: 'suit_demand', title: '📡 AI demand score', type: 'quantitative', format: '.0f' },
+                { field: 'era_dc_count', title: 'Current data centers', type: 'quantitative', format: ',' },
+              ]
+            : [
+                { field: 'state_name', title: 'State', type: 'nominal' },
+                { field: 'metric_value', title: meta.title, type: 'quantitative', format: meta.fmt },
+                { field: 'op_dc_count', title: 'Operational DCs', type: 'quantitative', format: ',' },
+                { field: 'pipe_dc_count', title: 'Pipeline DCs (UC/Perm/Prop)', type: 'quantitative', format: ',' },
+                { field: 'active_planned_mw', title: 'Planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
+                { field: 'pipe_mw_per_b_gdp', title: 'Planned MW / $1B GDP', type: 'quantitative', format: ',.1f' },
+                { field: 'grid_load_pct', title: 'Grid shock (% of C&I MWh)', type: 'quantitative', format: ',.0f' },
+                { field: 'btos_ai_current', title: 'Business AI use (%, BTOS)', type: 'quantitative', format: '.1f' },
+                { field: 'industrial_electricity_price', title: 'Industrial elec. (¢/kWh)', type: 'quantitative', format: '.2f' },
+                { field: 'land_price', title: 'Land price ($/acre)', type: 'quantitative', format: '$,.0f' },
+                { field: 'water_stress', title: 'Avg water stress (0–5)', type: 'quantitative', format: '.2f' },
+              ],
         },
       });
     } else if (isCountyUnemp) {
@@ -4604,9 +4791,73 @@
     });
   }
 
-  // Tab 4: State Comparison (Grouped Percentile Bars | Parallel Coordinates)
+  // Tab 4: State Comparison (Suitability Scorecard | Grouped Percentile Bars | Parallel Coordinates)
   function buildStateCompareSpec() {
     const d = getInner('comparison');
+    if (ctx.cmpMode === 'suitability') {
+      const nw = normalizedSuitWeights();
+      const scored = states
+        .map((s) => ({ ...s, suitability_score: computeSuitabilityScore(s) }))
+        .filter((s) => Number.isFinite(s.suitability_score))
+        .sort((a, b) => b.suitability_score - a.suitability_score);
+      const targetStates = ctx.selectedStates.length
+        ? ctx.selectedStates.map((id) => scored.find((s) => s.state_id === id)).filter(Boolean)
+        : scored.slice(0, 4);
+      const orderCats = ['Overall', ...SUITABILITY_PILLARS.map((p) => p.label)];
+      const rows = [];
+      targetStates.forEach((s, slot) => {
+        rows.push({
+          state_id: s.state_id,
+          state_name: s.state_name,
+          state_short: s.state_abbr,
+          slot,
+          pillar: 'Overall',
+          score: s.suitability_score,
+          weight_label: '100% total',
+          raw_label: `${s.suitability_score.toFixed(1)} / 100`,
+        });
+        for (const p of SUITABILITY_PILLARS) {
+          if (!Number.isFinite(s[p.field])) continue;
+          const rawVal = s[p.rawField];
+          rows.push({
+            state_id: s.state_id,
+            state_name: s.state_name,
+            state_short: s.state_abbr,
+            slot,
+            pillar: p.label,
+            score: s[p.field],
+            weight_label: `${Math.round(nw[p.key])}% weight`,
+            raw_label: Number.isFinite(rawVal) ? p.rawFmt(rawVal) : '—',
+          });
+        }
+      });
+      return datasetBase({
+        width: Math.max(130, d.width - 118),
+        height: Math.max(115, d.height - 46),
+        data: { values: rows },
+        mark: { type: 'bar', cornerRadiusEnd: 2 },
+        encoding: {
+          x: { field: 'pillar', type: 'nominal', sort: orderCats, title: null, axis: { labelAngle: 0, labelLimit: 72, labelFontSize: 9.5 } },
+          xOffset: { field: 'state_short', type: 'nominal', sort: targetStates.map((s) => s.state_abbr) },
+          y: { field: 'score', type: 'quantitative', scale: { domain: [0, 100] }, title: 'Suitability score (0–100)', axis: { tickCount: 5 } },
+          color: {
+            field: 'state_short',
+            type: 'nominal',
+            sort: targetStates.map((s) => s.state_abbr),
+            title: ctx.selectedStates.length ? 'Selected' : 'Top 4',
+            scale: { range: orderedColors },
+            legend: { orient: 'right', symbolSize: 52, labelFontSize: 9.5, titleFontSize: 9.5 },
+          },
+          tooltip: [
+            { field: 'state_name', title: 'State' },
+            { field: 'pillar', title: 'RSP Pillar' },
+            { field: 'score', title: 'Score (0–100)', format: '.1f' },
+            { field: 'raw_label', title: 'Underlying value' },
+            { field: 'weight_label', title: 'Active weight' },
+          ],
+        },
+      });
+    }
     if (ctx.cmpMode === 'bar') {
       const rows = data.profile
         .filter((r) => ctx.selectedStates.includes(r.state_id) && r.percentile_rank != null)
@@ -4760,8 +5011,10 @@
     }
 
     if (ctx.bottomTab === 'compare') {
+      $('cmp-suitability').classList.toggle('active', ctx.cmpMode === 'suitability');
       $('cmp-bar').classList.toggle('active', ctx.cmpMode === 'bar');
       $('cmp-parallel').classList.toggle('active', ctx.cmpMode === 'parallel');
+      syncSuitabilityControls();
       if (!ctx.selectedStates.length && ctx.cmpMode === 'bar') {
         if (views.comparison) { views.comparison.finalize(); views.comparison = null; }
         showMessage(nodes.comparison, 'No states selected.');
@@ -5047,11 +5300,11 @@
     $('clear-brush').onclick = clearBrush;
 
     // Bottom-right main tabs
-    $('tab-timeline').onclick = () => { ctx.bottomTab = 'timeline'; renderComparison(); };
-    $('tab-frontier').onclick = () => { ctx.bottomTab = 'frontier'; renderComparison(); };
-    $('tab-dist').onclick = () => { ctx.bottomTab = 'dist'; renderComparison(); };
-    $('tab-compare').onclick = () => { ctx.bottomTab = 'compare'; renderComparison(); };
-    $('tab-companies').onclick = () => { ctx.bottomTab = 'companies'; renderComparison(); };
+    $('tab-timeline').onclick = () => { ctx.bottomTab = 'timeline'; syncSuitabilityControls(); renderComparison(); };
+    $('tab-frontier').onclick = () => { ctx.bottomTab = 'frontier'; syncSuitabilityControls(); renderComparison(); };
+    $('tab-dist').onclick = () => { ctx.bottomTab = 'dist'; syncSuitabilityControls(); renderComparison(); };
+    $('tab-compare').onclick = () => { ctx.bottomTab = 'compare'; syncSuitabilityControls(); renderComparison(); };
+    $('tab-companies').onclick = () => { ctx.bottomTab = 'companies'; syncSuitabilityControls(); renderComparison(); };
 
     // Sub-controls inside Bottom-Right tabs
     $('tl-play').onclick = toggleTimelinePlayback;
@@ -5083,8 +5336,44 @@
     $('dist-mode-types').onclick = () => { ctx.distMode = 'types'; renderComparison(); };
     $('hist-metric').onchange = () => { ctx.histMetric = $('hist-metric').value; renderComparison(); };
 
-    $('cmp-bar').onclick = () => { ctx.cmpMode = 'bar'; renderComparison(); };
-    $('cmp-parallel').onclick = () => { ctx.cmpMode = 'parallel'; renderComparison(); };
+    $('cmp-suitability').onclick = () => { ctx.cmpMode = 'suitability'; syncSuitabilityControls(); renderComparison(); };
+    $('cmp-bar').onclick = () => { ctx.cmpMode = 'bar'; syncSuitabilityControls(); renderComparison(); };
+    $('cmp-parallel').onclick = () => { ctx.cmpMode = 'parallel'; syncSuitabilityControls(); renderComparison(); };
+
+    // Site Suitability presets & weight sliders (RSP Index)
+    let suitTimer = null;
+    const refreshSuitabilityViews = () => {
+      syncSuitabilityControls();
+      clearTimeout(suitTimer);
+      suitTimer = setTimeout(() => {
+        if (ctx.metric === 'Site suitability score') {
+          renderMap();
+          renderRanking();
+        }
+        if (ctx.bottomTab === 'compare' && ctx.cmpMode === 'suitability') {
+          renderComparison();
+        }
+      }, 60);
+    };
+    document.querySelectorAll('[data-suit-preset]').forEach((btn) => {
+      btn.onclick = () => {
+        const key = btn.dataset.suitPreset;
+        const p = SUITABILITY_PRESETS[key];
+        if (!p) return;
+        ctx.suitPreset = key;
+        ctx.suitWeights = { power: p.power, grid: p.grid, land: p.land, water: p.water, demand: p.demand };
+        refreshSuitabilityViews();
+      };
+    });
+    for (const p of SUITABILITY_PILLARS) {
+      const inp = $(`suit-w-${p.key}`);
+      if (!inp) continue;
+      inp.oninput = () => {
+        ctx.suitWeights[p.key] = Number(inp.value);
+        ctx.suitPreset = 'custom';
+        refreshSuitabilityViews();
+      };
+    }
 
     $('co-mode-ops').onclick = () => { ctx.coMode = 'ops'; renderComparison(); };
     $('co-mode-offtakers').onclick = () => { ctx.coMode = 'offtakers'; renderComparison(); };
@@ -5144,6 +5433,9 @@
       ctx.stateY = 'avg_mw_per_dc';
       ctx.countyPreset = 'rural_scale';
       ctx.bottomTab = 'timeline';
+      ctx.cmpMode = 'bar';
+      ctx.suitPreset = 'ai_campus';
+      ctx.suitWeights = { power: 35, grid: 25, land: 20, water: 10, demand: 10 };
       ctx.tlSpan = 'recent';
       ctx.tlMilestoneFilter = 'highlights';
       ctx.zoom = 1; ctx.panX = 0; ctx.panY = 0;
