@@ -971,14 +971,8 @@
 
         <div class="subheading">POWER GRID OVERLAY (HIFLD)</div>
         <label class="check">
-          <input id="grid-toggle" type="checkbox" /> Show EHV power grid (≥345 kV)
+          <input id="grid-toggle" type="checkbox" /> Show power grid
         </label>
-        <div id="grid-controls" class="facility-controls" hidden>
-          <div class="segmented" style="margin-bottom:4px">
-            <button class="active" data-grid-tier="all" aria-pressed="true">All ≥345 kV</button>
-            <button data-grid-tier="500" aria-pressed="false">500–765 kV</button>
-          </div>
-        </div>
 
         <div id="county-tools-wrap" hidden>
           <div class="subheading">COUNTY SCATTER SCOPE</div>
@@ -2344,7 +2338,6 @@
     timeRange: null, // [minMs, maxMs] continuous sub-year range from timeline brush / playback
     showFacilities: true,
     showGrid: false,
-    gridTier: 'all', // 'all' (>=345 kV) | '500' (500-765 kV only)
     types: ['data_center'],
     statuses: ['operational', 'under_construction', 'permitted', 'proposed', 'cancelled'],
     opCapacity: { operational: true, planned: true },
@@ -2400,11 +2393,7 @@
           return res.json();
         })
         .then((fc) => {
-          const feats = fc.features || [];
-          ehvGridCache = {
-            ehv345: { type: 'FeatureCollection', features: feats.filter((f) => (f.properties?.v || 0) < 500) },
-            ehv500: { type: 'FeatureCollection', features: feats.filter((f) => (f.properties?.v || 0) >= 500) },
-          };
+          ehvGridCache = { type: 'FeatureCollection', features: fc.features || [] };
           return ehvGridCache;
         });
     }
@@ -2945,7 +2934,7 @@
     const meta = MAP_METRICS[ctx.metric] || MAP_METRICS['Data center count'];
     const grad = SCHEME_GRADIENTS[isCountyCount ? 'blues' : isCountyUnemp ? 'oranges' : meta.scheme] || SCHEME_GRADIENTS.blues;
     const gridKey = ctx.showGrid
-      ? `<div class="legend-sub"><span style="color:#b83b0a;font-weight:800">━━</span> 500–765 kV${ctx.gridTier === 'all' ? ' · <span style="color:#b36b19;font-weight:700">──</span> 345 kV' : ''} (US HIFLD)</div>`
+      ? '<div class="legend-sub"><span style="color:#b84a14;font-weight:800">━━</span> Power grid (US HIFLD)</div>'
       : '';
     if (isCountyCount) {
       const mx = Math.max(1, countyMax);
@@ -3013,7 +3002,7 @@
 
   function updateMapControls() {
     const timeTag = ctx.timeRange ? ` · ${formatTimeRangeLabel(ctx.timeRange)} (dated only)` : '';
-    const gridTag = ctx.showGrid ? ` · EHV ${ctx.gridTier === '500' ? '500–765 kV' : '≥345 kV'}` : '';
+    const gridTag = ctx.showGrid ? ' · Power grid' : '';
     $('map-title').textContent =
       ctx.metric +
       (ctx.metric === 'Data center count' ? ` · ${ctx.granularity === 'state' ? 'States' : 'Counties'}` : '') +
@@ -3029,12 +3018,6 @@
     const cpWrap = $('county-picker-wrap');
     if (cpWrap) cpWrap.hidden = !isCountyMapMode();
     $('status-wrap').hidden = !ctx.showFacilities;
-    $('grid-controls').hidden = !ctx.showGrid;
-    document.querySelectorAll('[data-grid-tier]').forEach((btn) => {
-      const pressed = btn.dataset.gridTier === ctx.gridTier;
-      btn.classList.toggle('active', pressed);
-      btn.setAttribute('aria-pressed', String(pressed));
-    });
   }
 
   function buildMapSpec() {
@@ -3238,19 +3221,12 @@
       });
     }
 
-    // Optional Extra-High-Voltage Transmission Backbone overlay (US HIFLD >=345 kV)
+    // Optional Power Grid Transmission overlay (US HIFLD, uniform style)
     if (ctx.showGrid && ehvGridCache) {
-      if (ctx.gridTier === 'all') {
-        layers.push({
-          name: 'ehv_grid_345',
-          data: { values: ehvGridCache.ehv345, format: { type: 'json', property: 'features' } },
-          mark: { type: 'geoshape', filled: false, stroke: '#b36b19', strokeWidth: 0.75, opacity: 0.5, clip: true, tooltip: null },
-        });
-      }
       layers.push({
-        name: 'ehv_grid_500',
-        data: { values: ehvGridCache.ehv500, format: { type: 'json', property: 'features' } },
-        mark: { type: 'geoshape', filled: false, stroke: '#b83b0a', strokeWidth: 1.35, opacity: 0.78, clip: true, tooltip: null },
+        name: 'ehv_grid',
+        data: { values: ehvGridCache, format: { type: 'json', property: 'features' } },
+        mark: { type: 'geoshape', filled: false, stroke: '#b84a14', strokeWidth: 0.95, opacity: 0.65, clip: true, tooltip: null },
       });
     }
 
@@ -5250,12 +5226,6 @@
       ctx.showGrid = $('grid-toggle').checked;
       renderMap();
     };
-    document.querySelectorAll('[data-grid-tier]').forEach((btn) => {
-      btn.onclick = () => {
-        ctx.gridTier = btn.dataset.gridTier;
-        renderMap();
-      };
-    });
     const onFacilityFilter = () => {
       ctx.types = checkedValues('facility-type-filter');
       ctx.statuses = checkedValues('facility-status-filter');
@@ -5433,7 +5403,6 @@
       ctx.timeRange = null;
       ctx.showFacilities = true;
       ctx.showGrid = false;
-      ctx.gridTier = 'all';
       ctx.types = ['data_center'];
       ctx.statuses = ['operational', 'under_construction', 'permitted', 'proposed', 'cancelled'];
       ctx.scatterMode = 'state';
