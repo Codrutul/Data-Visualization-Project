@@ -973,16 +973,6 @@
         <label class="check">
           <input id="grid-toggle" type="checkbox" /> Show power grid
         </label>
-
-        <div id="county-tools-wrap" hidden>
-          <div class="subheading">COUNTY SCATTER SCOPE</div>
-          <label for="scatter-scope">Filter counties</label>
-          <select id="scatter-scope">
-            <option value="all">All US DC counties</option>
-            <option value="selected">Selected state(s) only</option>
-          </select>
-          <button class="subtle-button" id="clear-counties">Clear selected counties</button>
-        </div>
       </aside>
 
       <main id="grid" aria-label="Interactive visual analytics dashboard">
@@ -1015,10 +1005,7 @@
           <header class="card-head">
             <h2>SITING CORRELATIONS</h2>
             <div class="card-head-actions">
-              <div role="tablist" aria-label="Scatterplot level" class="tabs">
-                <button id="scatter-tab-state" role="tab" aria-selected="true" class="active">State drivers</button>
-                <button id="scatter-tab-county" role="tab" aria-selected="false">Counties</button>
-              </div>
+              <button class="preset-btn" id="scatter-quadrants-btn" type="button" aria-pressed="false" title="Split states by X and Y medians into 4 color-coded quadrants">⊞ Median quadrants</button>
             </div>
           </header>
           <div class="card-subbar" id="state-scatter-bar">
@@ -1027,14 +1014,8 @@
             <button class="preset-btn" data-preset="gdp_gos" title="BEA Gross Operating Surplus % vs. reported planned MW per $1B GDP">💰 Capital→MW/GDP</button>
             <button class="preset-btn" data-preset="water_paradox" title="Basin water stress vs. reported planned MW per 1M residents">💧 Water Risk</button>
             <button class="preset-btn" data-preset="legacy_vs_pop" title="Why raw count misleads: Population vs. Raw DC count">👥 Raw Trap</button>
+            <button class="preset-btn" id="clear-brush" hidden title="Clear brushed states on map">✕ Brush</button>
             <span id="corr-badge" class="stat-badge" style="margin-left:auto" title="Spearman rank correlation (ρ) and linear correlation (r)">ρ = —</span>
-          </div>
-          <div class="card-subbar" id="county-scatter-bar" hidden>
-            <button class="preset-btn active" data-cpreset="urban_shift" title="County workforce (log) vs. share of pipeline DCs (%)">🏗️ Urban→Rural</button>
-            <button class="preset-btn" data-cpreset="old_vs_new" title="Legacy operational DCs vs. reported planned pipeline (GW)">🔄 Old vs. New GW</button>
-            <button class="preset-btn" data-cpreset="county_water" title="Basin water stress (WRI 0–5) vs. reported planned pipeline (GW)">💧 Water Risk</button>
-            <button class="preset-btn" id="clear-brush" hidden title="Clear brushed counties">✕ Brush</button>
-            <span id="county-corr-badge" class="stat-badge" style="margin-left:auto" title="Spearman rank correlation (ρ) across plotted data-center counties">ρ = —</span>
           </div>
           <div class="chart-holder" id="scatter-vis"></div>
         </section>
@@ -1068,10 +1049,6 @@
             <div class="tabs">
               <button id="tl-group-total" class="active">Total</button>
               <button id="tl-group-type">By type</button>
-            </div>
-            <div class="tabs">
-              <button id="tl-span-recent" class="active" title="Focus on 2018–2026 boom">2018–26</button>
-              <button id="tl-span-all" title="Full dated history 1998–2026">All</button>
             </div>
             <select id="tl-milestone-filter" aria-label="Filter timeline milestones" title="Filter AI model &amp; infrastructure milestones shown on timeline">
               <option value="highlights">★ Key highlights</option>
@@ -1601,11 +1578,33 @@
         : ai_raw === 'likely' ? 'Likely AI'
         : ai_raw === 'mixed_use' ? 'Mixed Use'
         : 'Traditional / Unclassified';
+      const statusLabelMap = {
+        operational: 'Operational',
+        under_construction: 'Building',
+        permitted: 'Permitted',
+        proposed: 'Proposed',
+        cancelled: 'Cancelled',
+      };
+      const fmtMw = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} GW` : `${Math.round(v).toLocaleString('en-US')} MW`);
+      const mwParts = [];
+      if (Number.isFinite(capOp) && capOp > 0) mwParts.push(`${fmtMw(capOp)} operational`);
+      if (Number.isFinite(capPl) && capPl > 0) mwParts.push(`${fmtMw(capPl)} planned`);
+      const cityClean = (rec.city || '').trim();
+      const countyClean = (rec.county || '').trim();
+      const location_label = cityClean
+        ? `${cityClean}, ${rec.state}`
+        : countyClean
+          ? `${countyClean}, ${rec.state}`
+          : rec.state;
       const facility = {
         ...rec,
         latitude,
         longitude,
         company: rec.operator,
+        operator_label: (rec.operator || '').trim() || 'Undisclosed',
+        location_label,
+        status_label: statusLabelMap[rec.status] || rec.status,
+        mw_label: mwParts.length ? mwParts.join(' · ') : 'Not reported',
         state_id,
         source_count: number(rec.source_count),
         capacity_operational_mw: capOp,
@@ -2276,51 +2275,6 @@
     },
   };
 
-  const COUNTY_PRESETS = {
-    urban_shift: {
-      x: 'labor_k',
-      xLabel: 'County workforce (thousands, log)',
-      xFmt: ',.0f',
-      xLog: true,
-      y: 'pipe_share_pct',
-      yLabel: 'Pipeline share (% of county DCs)',
-      yFmt: '.0f',
-      yLog: false,
-      yDomain: [-6, 108],
-      filter: (r) => r.data_center_count > 0 && Number.isFinite(r.labor_k) && r.labor_k > 0 && Number.isFinite(r.pipe_share_pct),
-      note: '5.7× ruralization shift (ρ = -0.43): median workforce is 169k in legacy-only counties vs. 30k in new pipeline-only counties · Drag to brush on map.',
-      labels: ['Storey, NV', 'Millard, UT', 'Pecos, TX', 'Licking, OH', 'Loudoun, VA', 'Santa Clara, CA', 'Cook, IL', 'Salt Lake, UT'],
-    },
-    old_vs_new: {
-      x: 'op_dc_count',
-      xLabel: 'Legacy operational DCs in county',
-      xFmt: ',.0f',
-      xLog: false,
-      y: 'planned_gw',
-      yLabel: 'Reported planned pipeline (GW)',
-      yFmt: ',.1f',
-      yLog: false,
-      filter: (r) => r.data_center_count > 0 && (r.op_dc_count > 0 || r.planned_gw > 0),
-      note: '9 of the top 10 reported-GW pipeline counties (Millard UT, Pike OH, Pecos TX, Box Elder UT, Lea NM…) have ZERO legacy data centers · Drag to brush.',
-      labels: ['Millard, UT', 'Pike, OH', 'Pecos, TX', 'Box Elder, UT', 'Lea, NM', 'Maricopa, AZ', 'Storey, NV', 'Loudoun, VA', 'Santa Clara, CA', 'Cook, IL'],
-    },
-    county_water: {
-      x: 'water_stress',
-      xLabel: 'WRI basin water stress (0–5)',
-      xFmt: '.2f',
-      xLog: false,
-      xDomain: [0, 5.15],
-      xThreshold: 3.0,
-      y: 'planned_gw',
-      yLabel: 'Reported planned pipeline (GW)',
-      yFmt: ',.1f',
-      yLog: false,
-      filter: (r) => r.planned_gw > 0 && Number.isFinite(r.water_stress),
-      note: 'Arid reported-GW hotspots: Pecos TX, Lea NM, Caldwell TX & Maricopa AZ sit above WRI 3.0 High Water Stress · Drag to brush.',
-      labels: ['Millard, UT', 'Pike, OH', 'Pecos, TX', 'Box Elder, UT', 'Lea, NM', 'Caldwell, TX', 'Maricopa, AZ', 'Webb, TX', 'Storey, NV', 'Reeves, TX'],
-    },
-  };
-
   // ── Shared Application State ────────────────────────────────────────────
   const ctx = {
     metric: 'Data center count',
@@ -2329,24 +2283,21 @@
     hoveredStateId: null,
     hoveredCountyId: null,
     selectedCounties: new Set(),
-    brushedCounties: new Set(),
+    brushedStates: new Set(),
     timeRange: null, // [minMs, maxMs] continuous sub-year range from timeline brush / playback
     showFacilities: true,
     showGrid: false,
     types: ['data_center'],
     statuses: ['operational', 'under_construction', 'permitted', 'proposed', 'cancelled'],
     opCapacity: { operational: true, planned: true },
-    scatterMode: 'state', // 'state' | 'county'
     statePreset: 'elec_pipe',
     stateX: 'industrial_electricity_price',
     stateY: 'pipe_mw_per_m_pop',
-    countyPreset: 'urban_shift',
-    countyScope: 'all',
+    showQuadrants: false,
     bottomTab: 'timeline', // 'timeline' | 'frontier' | 'dist' | 'compare' | 'companies'
     tlMetric: 'count', // 'count' | 'gw'
     tlSeries: 'monthly', // 'monthly' | 'cumulative'
     tlGroup: 'total', // 'total' | 'type'
-    tlSpan: 'recent', // 'recent' (2018-2026) | 'all' (1998-2026)
     tlMilestoneFilter: 'highlights', // 'highlights' | 'all_models' | 'openai' | 'anthropic' | 'google' | 'meta' | 'xai_deepseek' | 'infra' | 'off'
     frMetric: 'count', // 'count' | 'capex_b'
     distMode: 'stage', // 'stage' | 'state_count' | 'state_pct'
@@ -2886,9 +2837,6 @@
     setSignals(views.map, { selected_state_ids: ctx.selectedStates, selected_county_ids: [...ctx.selectedCounties] });
     renderRanking();
     renderComparison();
-    if (ctx.scatterMode === 'county') {
-      setSignals(views.scatter, { selected_county_ids: [...ctx.selectedCounties] });
-    }
   }
   function clearCounties() {
     ctx.selectedCounties.clear();
@@ -2896,15 +2844,12 @@
     setSignals(views.map, { selected_county_ids: [] });
     renderRanking();
     renderComparison();
-    if (ctx.scatterMode === 'county') {
-      setSignals(views.scatter, { selected_county_ids: [] });
-    }
   }
   function clearBrush() {
-    ctx.brushedCounties.clear();
+    ctx.brushedStates.clear();
     if ($('clear-brush')) { $('clear-brush').hidden = true; $('clear-brush').textContent = '✕ Brush'; }
-    setSignals(views.map, { brushed_county_ids: [] });
-    if (ctx.scatterMode === 'county') renderScatter();
+    setSignals(views.map, { brushed_state_ids: [] });
+    renderScatter();
   }
 
   // ── TOP-RIGHT: INTERACTIVE US OVERVIEW MAP ──────────────────────────────
@@ -3029,7 +2974,7 @@
     const layers = [];
     const datasets = {};
 
-    const geoOpacityTest = '(length(selected_county_ids) === 0 && length(selected_state_ids) === 0) || indexof(selected_county_ids, datum.county_id) >= 0 || (length(selected_county_ids) === 0 && indexof(selected_state_ids, datum.state_id) >= 0)';
+    const geoOpacityTest = '(length(selected_county_ids) === 0 && length(selected_state_ids) === 0 && length(brushed_state_ids) === 0) || indexof(selected_county_ids, datum.county_id) >= 0 || (length(selected_county_ids) === 0 && (indexof(selected_state_ids, datum.state_id) >= 0 || indexof(brushed_state_ids, datum.state_id) >= 0))';
 
     if (!isCountyView) {
       datasets.state_metrics = stateRows;
@@ -3066,7 +3011,7 @@
           },
           opacity: {
             condition: {
-              test: 'length(selected_state_ids) === 0 || indexof(selected_state_ids, datum.state_id) >= 0',
+              test: '(length(selected_state_ids) === 0 && length(brushed_state_ids) === 0) || indexof(selected_state_ids, datum.state_id) >= 0 || indexof(brushed_state_ids, datum.state_id) >= 0',
               value: 1,
             },
             value: 0.24,
@@ -3075,27 +3020,25 @@
             ? [
                 { field: 'state_name', title: 'State', type: 'nominal' },
                 { field: 'suitability_score', title: 'Suitability score (0–100)', type: 'quantitative', format: '.1f' },
-                { field: 'suit_power', title: '⚡ Power cost score', type: 'quantitative', format: '.0f' },
-                { field: 'suit_grid', title: '🔌 Grid scale score', type: 'quantitative', format: '.0f' },
-                { field: 'suit_land', title: '🌾 Land cost score', type: 'quantitative', format: '.0f' },
-                { field: 'suit_water', title: '💧 Water safety score', type: 'quantitative', format: '.0f' },
-                { field: 'suit_demand', title: '📡 AI demand score', type: 'quantitative', format: '.0f' },
-                { field: 'era_dc_count', title: 'Current data centers', type: 'quantitative', format: ',' },
-              ]
-            : [
-                { field: 'state_name', title: 'State', type: 'nominal' },
-                { field: 'metric_value', title: meta.title, type: 'quantitative', format: meta.fmt },
-                { field: 'op_dc_count', title: 'Operational DCs', type: 'quantitative', format: ',' },
-                { field: 'pipe_dc_count', title: 'Pipeline DCs (UC/Perm/Prop)', type: 'quantitative', format: ',' },
-                { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
-                { field: 'pipe_mw_coverage', title: 'Planned MW reporting', type: 'nominal' },
-                { field: 'total_operational_mw', title: 'Reported operational (MW)', type: 'quantitative', format: ',.0f' },
-                { field: 'op_mw_coverage', title: 'Operational MW reporting', type: 'nominal' },
-                { field: 'btos_ai_current', title: 'Business AI use (%, BTOS)', type: 'quantitative', format: '.1f' },
+                { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
                 { field: 'industrial_electricity_price', title: 'Industrial elec. (¢/kWh)', type: 'quantitative', format: '.2f' },
-                { field: 'land_price', title: 'Land price ($/acre)', type: 'quantitative', format: '$,.0f' },
-                { field: 'water_stress', title: 'Avg water stress (0–5)', type: 'quantitative', format: '.2f' },
-              ],
+                { field: 'water_stress', title: 'Water stress (0–5)', type: 'quantitative', format: '.2f' },
+              ]
+            : ctx.metric === 'Data center count'
+              ? [
+                  { field: 'state_name', title: 'State', type: 'nominal' },
+                  { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
+                  { field: 'op_dc_count', title: 'Operational', type: 'quantitative', format: ',' },
+                  { field: 'pipe_dc_count', title: 'Pipeline', type: 'quantitative', format: ',' },
+                  { field: 'canc_dc_count', title: 'Cancelled', type: 'quantitative', format: ',' },
+                ]
+              : [
+                  { field: 'state_name', title: 'State', type: 'nominal' },
+                  { field: 'metric_value', title: meta.title, type: 'quantitative', format: meta.fmt },
+                  ...(meta.coverageType ? [{ field: 'mw_coverage', title: 'MW reporting', type: 'nominal' }] : []),
+                  { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
+                  { field: 'canc_dc_count', title: 'Cancelled', type: 'quantitative', format: ',' },
+                ],
         },
       });
     } else if (isCountyUnemp) {
@@ -3142,8 +3085,6 @@
             { field: 'state_name', title: 'State', type: 'nominal' },
             { field: 'unemployment_rate', title: 'Unemployment (%)', type: 'quantitative', format: '.1f' },
             { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
-            { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
-            { field: 'pipe_mw_coverage', title: 'Planned MW reporting', type: 'nominal' },
           ],
         },
       });
@@ -3164,7 +3105,7 @@
               key: 'county_id',
               fields: [
                 'county_id', 'state_id', 'state_name', 'county_name',
-                'era_dc_count', 'op_dc_count', 'pipe_dc_count',
+                'era_dc_count', 'op_dc_count', 'pipe_dc_count', 'canc_dc_count',
                 'total_operational_mw', 'active_planned_mw', 'pipe_mw_coverage', 'unemployment_rate',
               ],
             },
@@ -3191,12 +3132,9 @@
             { field: 'county_name', title: 'County', type: 'nominal' },
             { field: 'state_name', title: 'State', type: 'nominal' },
             { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
-            { field: 'op_dc_count', title: 'Operational DCs', type: 'quantitative', format: ',' },
-            { field: 'pipe_dc_count', title: 'Pipeline DCs (UC/Perm/Prop)', type: 'quantitative', format: ',' },
-            { field: 'total_operational_mw', title: 'Reported operational (MW)', type: 'quantitative', format: ',.0f' },
-            { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
-            { field: 'pipe_mw_coverage', title: 'Planned MW reporting', type: 'nominal' },
-            { field: 'unemployment_rate', title: 'Unemployment (%)', type: 'quantitative', format: '.1f' },
+            { field: 'op_dc_count', title: 'Operational', type: 'quantitative', format: ',' },
+            { field: 'pipe_dc_count', title: 'Pipeline', type: 'quantitative', format: ',' },
+            { field: 'canc_dc_count', title: 'Cancelled', type: 'quantitative', format: ',' },
           ],
         },
       });
@@ -3223,13 +3161,13 @@
       });
     }
 
-    // Brushed, hovered & selected county outlines + crisp top-level hovered & selected state outlines
+    // Brushed, hovered & selected state/county outlines
     layers.push(
       {
-        name: 'brushed_county_outline',
-        data: { url: 'https://cdn.jsdelivr.net/npm/vega-datasets@v3.2.1/data/us-10m.json', format: { feature: 'counties', type: 'topojson' } },
-        transform: [{ filter: 'indexof(brushed_county_ids, toNumber(datum.id)) >= 0' }],
-        mark: { type: 'geoshape', filled: false, stroke: '#cc7b39', strokeWidth: 1.3, clip: true, strokeDash: [4, 2], tooltip: null },
+        name: 'brushed_state_outline',
+        data: { url: 'https://cdn.jsdelivr.net/npm/vega-datasets@v3.2.1/data/us-10m.json', format: { feature: 'states', type: 'topojson' } },
+        transform: [{ filter: 'indexof(brushed_state_ids, toNumber(datum.id)) >= 0' }],
+        mark: { type: 'geoshape', filled: false, stroke: '#d55e00', strokeWidth: 2.0, clip: true, tooltip: null },
       },
       {
         name: 'hovered_county_outline',
@@ -3308,20 +3246,10 @@
           },
           tooltip: [
             { field: 'name', title: 'Facility', type: 'nominal' },
-            { field: 'facility_type', title: 'Type', type: 'nominal' },
-            { field: 'ai_group', title: 'AI classification', type: 'nominal' },
-            { field: 'company', title: 'Operator', type: 'nominal' },
-            { field: 'offtaker', title: 'Power offtaker', type: 'nominal' },
-            { field: 'city', title: 'City', type: 'nominal' },
-            { field: 'county_label', title: 'County', type: 'nominal' },
-            { field: 'state', title: 'State', type: 'nominal' },
-            { field: 'status', title: 'Status', type: 'nominal' },
-            { field: 'announced_date', title: 'Announced', type: 'nominal' },
-            { field: 'operational_completion_date', title: 'Operational since', type: 'nominal' },
-            { field: 'expansion_dates', title: 'Expansions', type: 'nominal' },
-            { field: 'capacity_operational_mw', title: 'Reported operational MW', type: 'quantitative', format: ',.1f' },
-            { field: 'capacity_planned_mw', title: 'Reported planned MW', type: 'quantitative', format: ',.1f' },
-            { field: 'annual_ws', title: 'Basin water stress (0–5)', type: 'quantitative', format: '.2f' },
+            { field: 'operator_label', title: 'Operator', type: 'nominal' },
+            { field: 'location_label', title: 'Location', type: 'nominal' },
+            { field: 'status_label', title: 'Status', type: 'nominal' },
+            { field: 'mw_label', title: 'Reported capacity', type: 'nominal' },
           ],
         },
       });
@@ -3348,7 +3276,7 @@
         { name: 'time_min_ms', value: ctx.timeRange ? ctx.timeRange[0] : null },
         { name: 'time_max_ms', value: ctx.timeRange ? ctx.timeRange[1] : null },
         { name: 'selected_county_ids', value: [...ctx.selectedCounties] },
-        { name: 'brushed_county_ids', value: [...ctx.brushedCounties] },
+        { name: 'brushed_state_ids', value: [...ctx.brushedStates] },
       ],
       layer: layers,
       resolve: { scale: { color: 'independent', stroke: 'independent' } },
@@ -3730,22 +3658,68 @@
     }
   }
 
-  // ── BOTTOM-LEFT: SITING DRIVERS & CORRELATIONS (State | County) ─────────
+  // ── BOTTOM-LEFT: SITING DRIVERS & CORRELATIONS (State Brush + Median Quadrants) ──
+  const QUAD_META = {
+    TL: { label: 'Low X · High Y', bg: '#e5f5ec', dot: '#009e73', text: '#0b6e52' },
+    TR: { label: 'High X · High Y', bg: '#fdebe6', dot: '#d55e00', text: '#a34500' },
+    BL: { label: 'Low X · Low Y', bg: '#e7f2fa', dot: '#0072b2', text: '#004f7d' },
+    BR: { label: 'High X · Low Y', bg: '#f2ecfa', dot: '#756bb1', text: '#4e4487' },
+  };
+  const QUAD_DOMAIN = [QUAD_META.TL.label, QUAD_META.TR.label, QUAD_META.BL.label, QUAD_META.BR.label];
+  const QUAD_DOT_RANGE = [QUAD_META.TL.dot, QUAD_META.TR.dot, QUAD_META.BL.dot, QUAD_META.BR.dot];
+  const QUAD_BG_RANGE = [QUAD_META.TL.bg, QUAD_META.TR.bg, QUAD_META.BL.bg, QUAD_META.BR.bg];
+  const QUAD_TEXT_RANGE = [QUAD_META.TL.text, QUAD_META.TR.text, QUAD_META.BL.text, QUAD_META.BR.text];
+  let lastStateBrushAt = 0;
+
+  function medianOf(arr) {
+    const a = arr.filter(Number.isFinite).slice().sort((x, y) => x - y);
+    if (!a.length) return null;
+    const mid = Math.floor(a.length / 2);
+    return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+  }
+  function visibleStateScatterRows() {
+    return states.filter((s) => Number.isFinite(s[ctx.stateX]) && Number.isFinite(s[ctx.stateY]));
+  }
+  function stateBrushTag(ids) {
+    return ids.size ? `✕ Brush (${ids.size} state${ids.size === 1 ? '' : 's'})` : '✕ Brush';
+  }
+
   function buildStateScatterSpec() {
     const d = getInner('scatter');
     const xMeta = STATE_VAR_META[ctx.stateX];
     const yMeta = STATE_VAR_META[ctx.stateY];
-    const rows = states
-      .filter((s) => Number.isFinite(s[ctx.stateX]) && Number.isFinite(s[ctx.stateY]))
-      .map((s) => ({
+    const baseRows = visibleStateScatterRows();
+    const xs = baseRows.map((s) => s[ctx.stateX]);
+    const ys = baseRows.map((s) => s[ctx.stateY]);
+    const medX = medianOf(xs);
+    const medY = medianOf(ys);
+    const minX = xs.length ? Math.min(...xs) : 0;
+    const maxX = xs.length ? Math.max(...xs) : 1;
+    const minY = ys.length ? Math.min(...ys) : 0;
+    const maxY = ys.length ? Math.max(...ys) : 1;
+    const padX = (maxX - minX || 1) * 0.06;
+    const padY = (maxY - minY || 1) * 0.08;
+    const domX = [minX >= 0 ? Math.max(0, minX - padX) : minX - padX, maxX + padX];
+    const domY = [minY >= 0 ? Math.max(0, minY - padY) : minY - padY, maxY + padY];
+
+    const quadCounts = { TL: 0, TR: 0, BL: 0, BR: 0 };
+    const rows = baseRows.map((s) => {
+      const hiX = Number.isFinite(medX) && s[ctx.stateX] >= medX;
+      const hiY = Number.isFinite(medY) && s[ctx.stateY] >= medY;
+      const qKey = hiY ? (hiX ? 'TR' : 'TL') : (hiX ? 'BR' : 'BL');
+      quadCounts[qKey]++;
+      return {
         ...s,
+        quadrant: QUAD_META[qKey].label,
         selected: ctx.selectedStates.includes(s.state_id),
         slot: ctx.selectedStates.indexOf(s.state_id),
         size_gw: Math.max(0.15, (s.total_operational_mw + s.active_planned_mw) / 1000),
         is_labeled:
           ctx.selectedStates.includes(s.state_id) ||
+          ctx.brushedStates.has(s.state_id) ||
           ['TX', 'VA', 'CA', 'WY', 'UT', 'NM', 'AZ', 'OH', 'PA', 'NY'].includes(s.state_abbr),
-      }));
+      };
+    });
 
     const corr = computeCorrelation(rows, ctx.stateX, ctx.stateY);
     const badge = $('corr-badge');
@@ -3759,344 +3733,227 @@
       badge.className = 'stat-badge weak';
     }
 
+    $('clear-brush').hidden = !ctx.brushedStates.size;
+    $('clear-brush').textContent = stateBrushTag(ctx.brushedStates);
+
     const xEnc = {
       field: ctx.stateX,
       type: 'quantitative',
       title: xMeta.label,
       axis: { tickCount: 5, format: xMeta.fmt },
-      scale: { zero: false, nice: true },
+      scale: ctx.showQuadrants ? { domain: domX, nice: false } : { zero: false, nice: true },
     };
     const yEnc = {
       field: ctx.stateY,
       type: 'quantitative',
       title: yMeta.label,
       axis: { tickCount: 5, format: yMeta.fmt },
-      scale: { zero: false, nice: true },
+      scale: ctx.showQuadrants ? { domain: domY, nice: false } : { zero: false, nice: true },
     };
+
+    const layers = [];
+
+    // Political-compass style median quadrants (4 pastel backgrounds + dashed median crosshairs + corner counts)
+    if (ctx.showQuadrants && Number.isFinite(medX) && Number.isFinite(medY)) {
+      const quadRects = [
+        { q: QUAD_META.TL.label, x1: domX[0], x2: medX, y1: medY, y2: domY[1] },
+        { q: QUAD_META.TR.label, x1: medX, x2: domX[1], y1: medY, y2: domY[1] },
+        { q: QUAD_META.BL.label, x1: domX[0], x2: medX, y1: domY[0], y2: medY },
+        { q: QUAD_META.BR.label, x1: medX, x2: domX[1], y1: domY[0], y2: medY },
+      ];
+      const quadCornerLabels = [
+        { q: QUAD_META.TL.label, x: domX[0], y: domY[1], align: 'left', baseline: 'top', dx: 5, dy: 4, txt: `Low X · High Y (${quadCounts.TL})` },
+        { q: QUAD_META.TR.label, x: domX[1], y: domY[1], align: 'right', baseline: 'top', dx: -5, dy: 4, txt: `High X · High Y (${quadCounts.TR})` },
+        { q: QUAD_META.BL.label, x: domX[0], y: domY[0], align: 'left', baseline: 'bottom', dx: 5, dy: -4, txt: `Low X · Low Y (${quadCounts.BL})` },
+        { q: QUAD_META.BR.label, x: domX[1], y: domY[0], align: 'right', baseline: 'bottom', dx: -5, dy: -4, txt: `High X · Low Y (${quadCounts.BR})` },
+      ];
+      layers.push(
+        {
+          data: { values: quadRects },
+          mark: { type: 'rect', opacity: 0.72, clip: true, tooltip: null },
+          encoding: {
+            x: { field: 'x1', type: 'quantitative', scale: { domain: domX, nice: false } },
+            x2: { field: 'x2' },
+            y: { field: 'y1', type: 'quantitative', scale: { domain: domY, nice: false } },
+            y2: { field: 'y2' },
+            color: { field: 'q', type: 'nominal', legend: null, scale: { domain: QUAD_DOMAIN, range: QUAD_BG_RANGE } },
+          },
+        },
+        {
+          data: { values: [{ x: medX }] },
+          mark: { type: 'rule', stroke: '#4d6570', strokeDash: [4, 3], strokeWidth: 1.3, opacity: 0.85, tooltip: null },
+          encoding: { x: { field: 'x', type: 'quantitative', scale: { domain: domX, nice: false } } },
+        },
+        {
+          data: { values: [{ y: medY }] },
+          mark: { type: 'rule', stroke: '#4d6570', strokeDash: [4, 3], strokeWidth: 1.3, opacity: 0.85, tooltip: null },
+          encoding: { y: { field: 'y', type: 'quantitative', scale: { domain: domY, nice: false } } },
+        },
+      );
+      for (const cl of quadCornerLabels) {
+        layers.push({
+          data: { values: [cl] },
+          mark: { type: 'text', align: cl.align, baseline: cl.baseline, dx: cl.dx, dy: cl.dy, fontSize: 8.5, fontWeight: 700, opacity: 0.88, tooltip: null },
+          encoding: {
+            x: { field: 'x', type: 'quantitative', scale: { domain: domX, nice: false } },
+            y: { field: 'y', type: 'quantitative', scale: { domain: domY, nice: false } },
+            text: { field: 'txt', type: 'nominal' },
+            color: { field: 'q', type: 'nominal', legend: null, scale: { domain: QUAD_DOMAIN, range: QUAD_TEXT_RANGE } },
+          },
+        });
+      }
+    } else {
+      layers.push({
+        data: { values: corr.line },
+        mark: { type: 'line', stroke: '#9aaeb5', strokeWidth: 1.4, strokeDash: [5, 3], clip: true, tooltip: null },
+        encoding: { x: xEnc, y: yEnc },
+      });
+    }
+
+    const isMwAxis = ctx.stateX.includes('mw') || ctx.stateY.includes('mw') || ctx.stateX.includes('gw') || ctx.stateY.includes('gw');
+    const tooltipEnc = [
+      { field: 'state_name', title: 'State' },
+      { field: ctx.stateX, title: xMeta.label, format: xMeta.fmt },
+      { field: ctx.stateY, title: yMeta.label, format: yMeta.fmt },
+      ...(ctx.showQuadrants ? [{ field: 'quadrant', title: 'Median quadrant' }] : []),
+      ...(isMwAxis ? [{ field: 'pipe_mw_coverage', title: 'Planned MW reporting' }] : []),
+      { field: 'data_center_count', title: 'Data centers', format: ',' },
+    ];
+
+    const dotFill = ctx.showQuadrants
+      ? {
+          field: 'quadrant',
+          type: 'nominal',
+          scale: { domain: QUAD_DOMAIN, range: QUAD_DOT_RANGE },
+          legend: null,
+        }
+      : {
+          condition: { test: 'datum.selected', value: '#d55e00' },
+          field: 'water_stress',
+          type: 'quantitative',
+          scale: { domain: [0, 5], scheme: 'tealblues' },
+          legend: null,
+        };
+
+    layers.push(
+      {
+        name: 'state_scatter_dots',
+        data: { values: rows },
+        params: [
+          {
+            name: 'state_brush',
+            select: {
+              type: 'interval',
+              encodings: ['x', 'y'],
+              clear: 'dblclick',
+              mark: { fill: '#d55e00', fillOpacity: 0.12, stroke: '#d55e00', strokeWidth: 1.2 },
+            },
+          },
+        ],
+        mark: { type: 'circle', cursor: 'pointer', stroke: '#ffffff', strokeWidth: 0.9 },
+        encoding: {
+          x: xEnc,
+          y: yEnc,
+          size: { field: 'size_gw', type: 'quantitative', scale: { type: 'sqrt', range: [42, 340] }, legend: null },
+          fill: dotFill,
+          opacity: {
+            condition: {
+              test: 'length(brushed_state_ids) === 0 || indexof(brushed_state_ids, datum.state_id) >= 0 || datum.selected',
+              value: 0.88,
+            },
+            value: 0.18,
+          },
+          tooltip: tooltipEnc,
+        },
+      },
+      {
+        name: 'state_scatter_brushed',
+        data: { values: rows },
+        transform: [{ filter: 'indexof(brushed_state_ids, datum.state_id) >= 0 || datum.selected' }],
+        mark: { type: 'circle', cursor: 'pointer', opacity: 0.98, stroke: '#1c313a', strokeWidth: 1.5 },
+        encoding: {
+          x: xEnc,
+          y: yEnc,
+          size: { field: 'size_gw', type: 'quantitative', scale: { type: 'sqrt', range: [42, 340] }, legend: null },
+          fill: dotFill,
+          tooltip: tooltipEnc,
+        },
+      },
+      {
+        data: { values: rows.filter((r) => r.is_labeled) },
+        mark: { type: 'text', dy: -8, fontSize: 8.5, fontWeight: 700, color: '#284552', tooltip: null },
+        encoding: {
+          x: xEnc,
+          y: yEnc,
+          text: { field: 'state_abbr', type: 'nominal' },
+          opacity: {
+            condition: {
+              test: 'length(brushed_state_ids) === 0 || indexof(brushed_state_ids, datum.state_id) >= 0 || datum.selected',
+              value: 1,
+            },
+            value: 0.25,
+          },
+        },
+      },
+    );
 
     return datasetBase({
       width: Math.max(130, d.width - 68),
       height: Math.max(110, d.height - 46),
-      layer: [
-        {
-          data: { values: corr.line },
-          mark: { type: 'line', stroke: '#9aaeb5', strokeWidth: 1.4, strokeDash: [5, 3], clip: true },
-          encoding: { x: xEnc, y: yEnc },
-        },
-        {
-          name: 'state_scatter_dots',
-          data: { values: rows },
-          mark: { type: 'circle', cursor: 'pointer', stroke: '#ffffff', strokeWidth: 0.9 },
-          encoding: {
-            x: xEnc,
-            y: yEnc,
-            size: { field: 'size_gw', type: 'quantitative', scale: { type: 'sqrt', range: [42, 340] }, legend: null },
-            fill: {
-              condition: { test: 'datum.selected', value: '#d55e00' },
-              field: 'water_stress',
-              type: 'quantitative',
-              scale: { domain: [0, 5], scheme: 'tealblues' },
-              legend: null,
-            },
-            opacity: {
-              condition: { test: 'datum.selected', value: 1 },
-              value: 0.78,
-            },
-            tooltip: [
-              { field: 'state_name', title: 'State' },
-              { field: ctx.stateX, title: xMeta.label, format: xMeta.fmt },
-              { field: ctx.stateY, title: yMeta.label, format: yMeta.fmt },
-              { field: 'active_planned_mw', title: 'Reported planned (MW)', format: ',.0f' },
-              { field: 'pipe_mw_coverage', title: 'Planned MW reporting' },
-              { field: 'data_center_count', title: 'Total DCs', format: ',' },
-              { field: 'water_stress', title: 'Water stress (0–5)', format: '.2f' },
-            ],
-          },
-        },
-        {
-          data: { values: rows.filter((r) => r.is_labeled) },
-          mark: { type: 'text', dy: -8, fontSize: 8.5, fontWeight: 700, color: '#284552' },
-          encoding: { x: xEnc, y: yEnc, text: { field: 'state_abbr', type: 'nominal' } },
-        },
-      ],
-    });
-  }
-
-  function visibleCountyRows() {
-    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.urban_shift;
-    return data.counties.filter(
-      (r) =>
-        (ctx.countyScope === 'all' || !ctx.selectedStates.length || ctx.selectedStates.includes(r.state_id)) &&
-        p.filter(r),
-    );
-  }
-  function countyBrushTag(ids) {
-    if (!ids.size) return '✕ Brush';
-    let totGw = 0;
-    for (const id of ids) {
-      const c = countyById.get(id);
-      if (c) totGw += c.planned_gw || 0;
-    }
-    return `✕ Brush (${ids.size} · ${totGw.toFixed(0)} rep. GW)`;
-  }
-  function buildCountyScatterSpec() {
-    const d = getInner('scatter');
-    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.urban_shift;
-    const labelSet = new Set(p.labels || []);
-    const dots = visibleCountyRows().map((r) => ({
-      ...r,
-      size_mw: Math.max(10, (r.total_operational_mw || 0) + (r.active_planned_mw || 0)),
-      is_labeled: labelSet.has(r.short_name) || ctx.selectedCounties.has(r.county_id),
-    }));
-
-    const corr = computeCorrelation(dots, p.x, p.y);
-    const cBadge = $('county-corr-badge');
-    if (cBadge) {
-      if (ctx.countyPreset === 'county_water') {
-        const hiGw = dots.filter((r) => r.water_stress >= 3.0).reduce((a, r) => a + r.planned_gw, 0);
-        const totGw = dots.reduce((a, r) => a + r.planned_gw, 0);
-        const pct = totGw > 0 ? (hiGw / totGw) * 100 : 0;
-        cBadge.textContent = `${pct.toFixed(0)}% rep. GW ≥3.0`;
-        cBadge.title = `${hiGw.toFixed(1)} of ${totGw.toFixed(1)} reported planned GW across ${dots.length} counties sits in High/Extreme water stress (WRI ≥3.0)`;
-        cBadge.className = 'stat-badge strong';
-      } else if (corr.rho != null) {
-        const sign = corr.rho >= 0 ? '+' : '';
-        cBadge.textContent = `ρ = ${sign}${corr.rho.toFixed(2)}`;
-        cBadge.title = `Spearman rank correlation ρ = ${corr.rho.toFixed(3)} across n = ${corr.n} data-center counties`;
-        cBadge.className = 'stat-badge ' + (Math.abs(corr.rho) >= 0.35 ? 'strong' : Math.abs(corr.rho) < 0.15 ? 'weak' : '');
-      } else {
-        cBadge.textContent = `n = ${dots.length}`;
-        cBadge.className = 'stat-badge weak';
-      }
-    }
-
-    $('clear-brush').hidden = !ctx.brushedCounties.size;
-    $('clear-brush').textContent = countyBrushTag(ctx.brushedCounties);
-
-    const xEnc = {
-      field: p.x,
-      type: 'quantitative',
-      title: p.xLabel,
-      scale: p.xLog
-        ? { type: 'log', nice: true }
-        : p.xDomain
-          ? { domain: p.xDomain, nice: false }
-          : { zero: true, nice: true },
-      axis: { format: p.xFmt, tickCount: p.xLog ? 4 : 5, grid: true, gridColor: '#ecf2f2' },
-    };
-    const yEnc = {
-      field: p.y,
-      type: 'quantitative',
-      title: p.yLabel,
-      scale: p.yLog
-        ? { type: 'log', nice: true }
-        : p.yDomain
-          ? { domain: p.yDomain, nice: false }
-          : { zero: true, nice: true },
-      axis: { format: p.yFmt, tickCount: p.yLog ? 4 : 5, grid: true, gridColor: '#ecf2f2' },
-    };
-    const eraDomain = ['New pipeline-only', 'Both legacy & pipeline', 'Legacy-only', 'Cancelled / other'];
-    const eraRange = ['#d55e00', '#0072b2', '#009e73', '#8b9aa3'];
-    const sizeEnc = { field: 'size_mw', type: 'quantitative', scale: { type: 'sqrt', range: [22, 230] }, legend: null };
-    const tooltipEnc = [
-      { field: 'county_name', title: 'County' },
-      { field: 'state_name', title: 'State' },
-      { field: 'era_group', title: 'County wave' },
-      { field: p.x, title: p.xLabel, format: p.xFmt },
-      { field: p.y, title: p.yLabel, format: p.yFmt },
-      { field: 'data_center_count', title: 'Total DCs', format: ',' },
-      { field: 'op_dc_count', title: 'Operational DCs', format: ',' },
-      { field: 'pipe_dc_count', title: 'Pipeline DCs', format: ',' },
-      { field: 'planned_gw', title: 'Reported planned pipeline (GW)', format: ',.2f' },
-      { field: 'pipe_mw_coverage', title: 'Planned MW reporting' },
-      { field: 'water_stress', title: 'Water stress (0–5)', format: '.2f' },
-    ];
-
-    const layers = [];
-
-    // Fit clean OLS reference trendline in display space for strong log-workforce presets
-    if ((p.xLog || p.yLog) && dots.length >= 10) {
-      const xs = dots.map((r) => (p.xLog ? Math.log10(r[p.x]) : r[p.x]));
-      const ys = dots.map((r) => (p.yLog ? Math.log10(r[p.y]) : r[p.y]));
-      const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
-      const my = ys.reduce((a, b) => a + b, 0) / ys.length;
-      let num = 0, den = 0;
-      for (let i = 0; i < xs.length; i++) {
-        num += (xs[i] - mx) * (ys[i] - my);
-        den += (xs[i] - mx) ** 2;
-      }
-      if (den > 0) {
-        const slope = num / den;
-        const intercept = my - slope * mx;
-        const loX = Math.min(...xs), hiX = Math.max(...xs);
-        const loY = Math.min(...ys), hiY = Math.max(...ys);
-        const trendPts = [];
-        for (let k = 0; k <= 12; k++) {
-          const tx = loX + ((hiX - loX) * k) / 12;
-          const ty = Math.max(loY, Math.min(hiY, intercept + slope * tx));
-          trendPts.push({
-            [p.x]: p.xLog ? Math.pow(10, tx) : tx,
-            [p.y]: p.yLog ? Math.pow(10, ty) : ty,
-          });
-        }
-        layers.push({
-          data: { values: trendPts },
-          mark: { type: 'line', stroke: '#4c6570', strokeDash: [5, 4], strokeWidth: 1.5, opacity: 0.7, tooltip: null },
-          encoding: { x: xEnc, y: yEnc },
-        });
-      }
-    }
-
-    // WRI 3.0 High Water Stress vertical threshold line on County Water Risk preset
-    if (Number.isFinite(p.xThreshold)) {
-      layers.push(
-        {
-          data: { values: [{ x: p.xThreshold }] },
-          mark: { type: 'rule', stroke: '#c93a1d', strokeDash: [4, 3], strokeWidth: 1.4, opacity: 0.72, tooltip: null },
-          encoding: { x: { field: 'x', type: 'quantitative' } },
-        },
-        {
-          data: { values: [{ x: p.xThreshold, lbl: 'High water stress (3.0)' }] },
-          mark: { type: 'text', align: 'left', dx: 4, dy: 10, fontSize: 8.5, fontWeight: 700, color: '#b53216', tooltip: null },
-          encoding: { x: { field: 'x', type: 'quantitative' }, y: { value: 4 }, text: { field: 'lbl' } },
-        },
-      );
-    }
-
-    layers.push(
-      {
-        name: 'scatter_base',
-        data: { values: dots },
-        params: [{ name: 'county_brush', select: { type: 'interval', encodings: ['x', 'y'], clear: 'dblclick' } }],
-        mark: { type: 'circle', cursor: 'pointer', stroke: '#ffffff', strokeWidth: 0.55 },
-        encoding: {
-          x: xEnc,
-          y: yEnc,
-          size: sizeEnc,
-          fill: {
-            field: 'era_group',
-            type: 'nominal',
-            title: null,
-            scale: { domain: eraDomain, range: eraRange },
-            legend: { orient: 'top', direction: 'horizontal', columns: 4, symbolSize: 42, labelFontSize: 8.8, offset: 4 },
-          },
-          opacity: {
-            condition: {
-              test: 'length(brushed_county_ids) === 0 || indexof(brushed_county_ids, datum.county_id) >= 0',
-              value: 0.76,
-            },
-            value: 0.16,
-          },
-          tooltip: tooltipEnc,
-        },
-      },
-      {
-        name: 'scatter_brushed',
-        data: { values: dots },
-        transform: [{ filter: 'indexof(brushed_county_ids, datum.county_id) >= 0' }],
-        mark: { type: 'circle', cursor: 'pointer', opacity: 0.96, stroke: '#5a2e0c', strokeWidth: 1.1 },
-        encoding: {
-          x: xEnc,
-          y: yEnc,
-          size: sizeEnc,
-          fill: { field: 'era_group', type: 'nominal', scale: { domain: eraDomain, range: eraRange }, legend: null },
-          tooltip: tooltipEnc,
-        },
-      },
-      {
-        name: 'scatter_selected',
-        data: { values: dots },
-        transform: [{ filter: 'indexof(selected_county_ids, datum.county_id) >= 0' }],
-        mark: { type: 'circle', cursor: 'pointer', opacity: 1, stroke: '#000000', strokeWidth: 2.2 },
-        encoding: {
-          x: xEnc,
-          y: yEnc,
-          size: { field: 'size_mw', type: 'quantitative', scale: { type: 'sqrt', range: [75, 290] }, legend: null },
-          fill: { field: 'era_group', type: 'nominal', scale: { domain: eraDomain, range: eraRange }, legend: null },
-          tooltip: tooltipEnc,
-        },
-      },
-      {
-        data: { values: dots.filter((r) => r.is_labeled) },
-        mark: { type: 'text', dy: -8, fontSize: 8.2, fontWeight: 700, color: '#243e4a', tooltip: null },
-        encoding: { x: xEnc, y: yEnc, text: { field: 'short_name', type: 'nominal' } },
-      },
-    );
-
-    return datasetBase({
-      width: Math.max(130, d.width - 66),
-      height: Math.max(105, d.height - 56),
-      params: [
-        { name: 'selected_county_ids', value: [...ctx.selectedCounties] },
-        { name: 'brushed_county_ids', value: [...ctx.brushedCounties] },
-      ],
+      params: [{ name: 'brushed_state_ids', value: [...ctx.brushedStates] }],
       layer: layers,
-      resolve: { scale: { x: 'shared', y: 'shared', size: 'independent' } },
+      resolve: { scale: { color: 'independent', fill: 'independent' } },
     });
   }
 
-  function calculateBrushedCounties(view) {
+  function calculateBrushedStates(view) {
     let store = [];
-    try { store = view.data('county_brush_store') || []; } catch { return new Set(); }
+    try { store = view.data('state_brush_store') || []; } catch { return new Set(); }
     if (!store.length) return new Set();
-    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.urban_shift;
     const b = store[0], ranges = {};
     (b.fields || []).forEach((f, i) => {
       if (Array.isArray(b.values?.[i])) ranges[f.field] = b.values[i].map(Number);
     });
-    if (!ranges[p.x] || !ranges[p.y]) return new Set();
+    if (!ranges[ctx.stateX] || !ranges[ctx.stateY]) return new Set();
     return new Set(
-      visibleCountyRows()
+      visibleStateScatterRows()
         .filter((r) =>
           Object.entries(ranges).every(
             ([field, [lo, hi]]) => Number(r[field]) >= Math.min(lo, hi) && Number(r[field]) <= Math.max(lo, hi),
           ),
         )
-        .map((r) => r.county_id),
+        .map((r) => r.state_id),
     );
   }
 
   async function renderScatter() {
-    const isState = ctx.scatterMode === 'state';
-    $('scatter-tab-state').classList.toggle('active', isState);
-    $('scatter-tab-county').classList.toggle('active', !isState);
-    $('scatter-tab-state').setAttribute('aria-selected', String(isState));
-    $('scatter-tab-county').setAttribute('aria-selected', String(!isState));
-    $('state-scatter-bar').hidden = !isState;
-    $('county-scatter-bar').hidden = isState;
-    $('county-tools-wrap').hidden = isState;
-
-    if (isState) {
-      const v = await embed('scatter', buildStateScatterSpec());
-      if (v) {
-        v.addEventListener('pointermove', (_, item) => setHoveredState(item?.datum?.state_id ?? null));
-        v.addEventListener('click', (event, item) => {
-          const id = item?.datum?.state_id;
-          if (id != null) selectState(id, event.ctrlKey || event.metaKey);
-        });
-      }
-      return;
+    const qBtn = $('scatter-quadrants-btn');
+    if (qBtn) {
+      qBtn.classList.toggle('active', ctx.showQuadrants);
+      qBtn.setAttribute('aria-pressed', String(ctx.showQuadrants));
     }
-    const v = await embed('scatter', buildCountyScatterSpec());
+    const v = await embed('scatter', buildStateScatterSpec());
     if (!v) return;
-    v.addEventListener('pointermove', (_, item) => setHoveredCounty(item?.datum?.county_id ?? null));
+    v.addEventListener('pointermove', (_, item) => setHoveredState(item?.datum?.state_id ?? null));
     v.addEventListener('click', (event, item) => {
-      const id = item?.datum?.county_id;
-      if (id != null) selectCounty(id, event.ctrlKey || event.metaKey);
+      if (performance.now() - lastStateBrushAt < 200) return;
+      const id = item?.datum?.state_id;
+      if (id != null) selectState(id, event.ctrlKey || event.metaKey);
     });
-    v.addSignalListener('county_brush', () => {
+    v.addSignalListener('state_brush', () => {
+      lastStateBrushAt = performance.now();
       if (pendingBrushFrame) return;
       pendingBrushFrame = true;
       requestAnimationFrame(() => {
         pendingBrushFrame = false;
         if (views.scatter !== v) return;
-        const ids = calculateBrushedCounties(v);
-        if (ids.size === ctx.brushedCounties.size && [...ids].every((k) => ctx.brushedCounties.has(k))) return;
-        ctx.brushedCounties = ids;
+        const ids = calculateBrushedStates(v);
+        if (ids.size === ctx.brushedStates.size && [...ids].every((k) => ctx.brushedStates.has(k))) return;
+        ctx.brushedStates = ids;
         $('clear-brush').hidden = !ids.size;
-        $('clear-brush').textContent = countyBrushTag(ids);
-        setSignals(views.map, { brushed_county_ids: [...ids] });
-        setSignals(v, { brushed_county_ids: [...ids] });
+        $('clear-brush').textContent = stateBrushTag(ids);
+        setSignals(views.map, { brushed_state_ids: [...ids] });
+        setSignals(v, { brushed_state_ids: [...ids] });
       });
     });
   }
@@ -4173,7 +4030,7 @@
     const byType = ctx.tlGroup === 'type';
     const useGw = ctx.tlMetric === 'gw';
     const isCum = ctx.tlSeries === 'cumulative';
-    const startYear = ctx.tlSpan === 'all' ? 1998 : 2018;
+    const startYear = 2018;
     const endYear = 2026;
     const endMonth = 9; // Dataset latest date: 2026-09-08
 
@@ -4264,19 +4121,22 @@
       title: 'Announcement date',
       axis: {
         format: '%Y',
-        tickCount: ctx.tlSpan === 'all' ? 10 : 9,
+        tickCount: { interval: 'year', step: 1 },
+        tickSize: 8,
+        labelPadding: 4,
         grid: true,
-        gridColor: '#e3ecec',
+        gridColor: '#dfe9e9',
         gridDash: [2, 2],
       },
     };
     const showMilestones = ctx.tlMilestoneFilter !== 'off';
+    const maxY = Math.max(1, ...hoverRows.map((r) => r.value || 0));
     const yAxis = {
       field: 'value',
       type: 'quantitative',
       title: (isCum ? 'Cumulative ' : 'Monthly ') + (useGw ? 'reported capacity (GW)' : byType ? 'facilities' : 'data centers'),
       stack: byType ? 'zero' : null,
-      scale: { zero: true, nice: true, padding: showMilestones ? 24 : 4 },
+      scale: { domain: [0, maxY * (showMilestones ? 1.24 : 1.06)], domainMin: 0, nice: true, padding: 0 },
       axis: { tickCount: 5, grid: true, gridColor: '#e3ecec' },
     };
 
@@ -4346,6 +4206,31 @@
       );
     }
 
+    // Subtle monthly minor ticks along the x-axis baseline (no month labels; July slightly taller for mid-year)
+    const minorMonths = monthsList.filter((m) => {
+      const mo = new Date(m.date_ms).getUTCMonth();
+      return mo !== 0 && mo !== 6;
+    });
+    const midYearMonths = monthsList.filter((m) => new Date(m.date_ms).getUTCMonth() === 6);
+    layers.push(
+      {
+        data: { values: minorMonths },
+        mark: { type: 'tick', orient: 'vertical', thickness: 1, size: 4, dy: 2, color: '#9ab0b8', tooltip: null },
+        encoding: {
+          x: { field: 'date', type: 'temporal' },
+          y: { datum: 0, type: 'quantitative' },
+        },
+      },
+      {
+        data: { values: midYearMonths },
+        mark: { type: 'tick', orient: 'vertical', thickness: 1.2, size: 6, dy: 3, color: '#69808a', tooltip: null },
+        encoding: {
+          x: { field: 'date', type: 'temporal' },
+          y: { datum: 0, type: 'quantitative' },
+        },
+      },
+    );
+
     layers.push({
       data: { values: hoverRows },
       transform: [{ filter: 'playhead_ms != null && abs(datum.date_ms - playhead_ms) <= 1382400000' }],
@@ -4373,7 +4258,7 @@
       const minMs = monthsList[0].date_ms;
       const maxMs = monthsList[monthsList.length - 1].date_ms;
       const spanMs = Math.max(1, maxMs - minMs);
-      const visibleMs = filterMilestones(ctx.tlMilestoneFilter, ctx.tlSpan)
+      const visibleMs = filterMilestones(ctx.tlMilestoneFilter, 'recent')
         .filter((m) => m.date >= minMs && m.date <= maxMs)
         .sort((a, b) => a.date - b.date);
 
@@ -4949,8 +4834,6 @@
       $('tl-series-cum').classList.toggle('active', ctx.tlSeries === 'cumulative');
       $('tl-group-total').classList.toggle('active', ctx.tlGroup === 'total');
       $('tl-group-type').classList.toggle('active', ctx.tlGroup === 'type');
-      $('tl-span-recent').classList.toggle('active', ctx.tlSpan === 'recent');
-      $('tl-span-all').classList.toggle('active', ctx.tlSpan === 'all');
       $('tl-milestone-filter').value = ctx.tlMilestoneFilter;
       $('clear-year-brush').hidden = !ctx.timeRange;
       const v = await embed('comparison', buildTimelineSpec());
@@ -5256,9 +5139,11 @@
     $('op-show-operational').onclick = toggleOp;
     $('op-show-planned').onclick = togglePl;
 
-    // Scatterplot tabs & presets
-    $('scatter-tab-state').onclick = () => { ctx.scatterMode = 'state'; renderScatter(); };
-    $('scatter-tab-county').onclick = () => { ctx.scatterMode = 'county'; renderScatter(); };
+    // Scatterplot presets, median quadrants toggle & state brush
+    $('scatter-quadrants-btn').onclick = () => {
+      ctx.showQuadrants = !ctx.showQuadrants;
+      renderScatter();
+    };
     document.querySelectorAll('.preset-btn[data-preset]').forEach((btn) => {
       btn.onclick = () => {
         const key = btn.dataset.preset;
@@ -5268,21 +5153,9 @@
         ctx.stateX = p.x;
         ctx.stateY = p.y;
         document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.toggle('active', b === btn));
-        renderScatter();
-      };
-    });
-
-    document.querySelectorAll('.preset-btn[data-cpreset]').forEach((btn) => {
-      btn.onclick = () => {
-        const key = btn.dataset.cpreset;
-        if (!COUNTY_PRESETS[key]) return;
-        ctx.countyPreset = key;
-        document.querySelectorAll('.preset-btn[data-cpreset]').forEach((b) => b.classList.toggle('active', b === btn));
         clearBrush();
       };
     });
-    $('scatter-scope').onchange = () => { ctx.countyScope = $('scatter-scope').value; clearBrush(); };
-    $('clear-counties').onclick = clearCounties;
     $('clear-brush').onclick = clearBrush;
 
     // Bottom-right main tabs
@@ -5300,8 +5173,6 @@
     $('tl-series-cum').onclick = () => { ctx.tlSeries = 'cumulative'; renderComparison(); };
     $('tl-group-total').onclick = () => { ctx.tlGroup = 'total'; renderComparison(); };
     $('tl-group-type').onclick = () => { ctx.tlGroup = 'type'; renderComparison(); };
-    $('tl-span-recent').onclick = () => { ctx.tlSpan = 'recent'; renderComparison(); };
-    $('tl-span-all').onclick = () => { ctx.tlSpan = 'all'; renderComparison(); };
     $('tl-milestone-filter').onchange = () => { ctx.tlMilestoneFilter = $('tl-milestone-filter').value; renderComparison(); };
     $('clear-year-brush').onclick = () => {
       stopTimelinePlayback();
@@ -5396,18 +5267,17 @@
       ctx.hoveredStateId = null;
       ctx.hoveredCountyId = null;
       ctx.selectedCounties.clear();
-      ctx.brushedCounties.clear();
+      ctx.brushedStates.clear();
       if ($('county-search')) { $('county-search').value = ''; populateCounties(''); }
       ctx.timeRange = null;
       ctx.showFacilities = true;
       ctx.showGrid = false;
       ctx.types = ['data_center'];
       ctx.statuses = ['operational', 'under_construction', 'permitted', 'proposed', 'cancelled'];
-      ctx.scatterMode = 'state';
       ctx.statePreset = 'elec_pipe';
       ctx.stateX = 'industrial_electricity_price';
       ctx.stateY = 'pipe_mw_per_m_pop';
-      ctx.countyPreset = 'urban_shift';
+      ctx.showQuadrants = false;
       ctx.bottomTab = 'timeline';
       ctx.tlMetric = 'count';
       ctx.frMetric = 'count';
@@ -5415,7 +5285,6 @@
       ctx.cmpMode = 'bar';
       ctx.suitPreset = 'ai_campus';
       ctx.suitWeights = { power: 35, grid: 25, land: 20, water: 10, demand: 10 };
-      ctx.tlSpan = 'recent';
       ctx.tlMilestoneFilter = 'highlights';
       ctx.zoom = 1; ctx.panX = 0; ctx.panY = 0;
       $('metric').value = ctx.metric;
@@ -5424,7 +5293,6 @@
       document.querySelectorAll('#facility-type-filter input').forEach((c) => { c.checked = ctx.types.includes(c.value); });
       document.querySelectorAll('#facility-status-filter input').forEach((c) => { c.checked = ctx.statuses.includes(c.value); });
       document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.toggle('active', b.dataset.preset === 'elec_pipe'));
-      document.querySelectorAll('.preset-btn[data-cpreset]').forEach((b) => b.classList.toggle('active', b.dataset.cpreset === 'urban_shift'));
       renderAll();
     };
 
