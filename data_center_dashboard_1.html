@@ -852,12 +852,10 @@
           <optgroup label="Normalized Compute &amp; Scale">
             <option value="Data center count" selected>Data center count (raw)</option>
             <option value="Data centers per 1M pop">Data centers per 1M residents</option>
-            <option value="Planned power (MW)">Planned pipeline power (MW)</option>
-            <option value="Planned MW per 1M pop">Planned MW per 1M residents</option>
-            <option value="Planned MW per $1B GDP">Planned MW per $1B GDP (BEA)</option>
-            <option value="Avg MW per facility">Avg MW per facility (scale)</option>
-            <option value="% of state grid load">Grid load shock (% of C&amp;I MWh)</option>
-            <option value="Operational power (MW)">Operational power (MW)</option>
+            <option value="Reported planned MW">Reported planned pipeline (MW)</option>
+            <option value="Reported planned MW per 1M pop">Reported planned MW per 1M residents</option>
+            <option value="Reported planned MW per $1B GDP">Reported planned MW per $1B GDP (BEA)</option>
+            <option value="Reported operational MW">Reported operational capacity (MW)</option>
             <option value="AI share (%)">AI share (% of state DCs)</option>
             <option value="Cancellation rate (%)">Project cancellation rate (%)</option>
           </optgroup>
@@ -866,7 +864,7 @@
             <option value="Commercial electricity price">Commercial electricity (¢/kWh)</option>
             <option value="Land price">Land price ($/acre, 2026)</option>
             <option value="Water stress">Basin water stress (WRI 0–5)</option>
-            <option value="High-water-stress GW">High-water-stress capacity (GW)</option>
+            <option value="High-water-stress reported GW">High-water-stress reported capacity (GW)</option>
             <option value="State GDP ($B)">State GDP ($B, BEA 2025)</option>
             <option value="County unemployment rate">County unemployment rate (%)</option>
             <option value="Population">Population (2025)</option>
@@ -1030,18 +1028,17 @@
             </div>
           </header>
           <div class="card-subbar" id="state-scatter-bar">
-            <button class="preset-btn active" data-preset="elec_scale" title="Industrial electricity price vs. average MW per facility">⚡ Elec→Scale</button>
+            <button class="preset-btn active" data-preset="elec_pipe" title="Industrial electricity price vs. reported planned MW per 1M residents">⚡ Elec→MW/1M</button>
             <button class="preset-btn" data-preset="land_ai" title="Land price vs. % of AI data centers">🌾 Land→AI</button>
-            <button class="preset-btn" data-preset="gdp_gos" title="BEA Gross Operating Surplus % vs. Planned MW per $1B GDP">💰 Capital→MW/GDP</button>
-            <button class="preset-btn" data-preset="water_paradox" title="Basin water stress vs. Planned MW per 1M residents">💧 Water Risk</button>
+            <button class="preset-btn" data-preset="gdp_gos" title="BEA Gross Operating Surplus % vs. reported planned MW per $1B GDP">💰 Capital→MW/GDP</button>
+            <button class="preset-btn" data-preset="water_paradox" title="Basin water stress vs. reported planned MW per 1M residents">💧 Water Risk</button>
             <button class="preset-btn" data-preset="legacy_vs_pop" title="Why raw count misleads: Population vs. Raw DC count">👥 Raw Trap</button>
             <span id="corr-badge" class="stat-badge" style="margin-left:auto" title="Spearman rank correlation (ρ) and linear correlation (r)">ρ = —</span>
           </div>
           <div class="card-subbar" id="county-scatter-bar" hidden>
-            <button class="preset-btn active" data-cpreset="rural_scale" title="County workforce (log) vs. average MW per active DC">🌾 Rural→Scale</button>
-            <button class="preset-btn" data-cpreset="urban_shift" title="County workforce (log) vs. share of pipeline DCs (%)">🏗️ Urban→Rural</button>
-            <button class="preset-btn" data-cpreset="old_vs_new" title="Legacy operational DCs vs. active planned pipeline (GW)">🔄 Old vs. New GW</button>
-            <button class="preset-btn" data-cpreset="county_water" title="Basin water stress (WRI 0–5) vs. active planned pipeline (GW)">💧 Water Risk</button>
+            <button class="preset-btn active" data-cpreset="urban_shift" title="County workforce (log) vs. share of pipeline DCs (%)">🏗️ Urban→Rural</button>
+            <button class="preset-btn" data-cpreset="old_vs_new" title="Legacy operational DCs vs. reported planned pipeline (GW)">🔄 Old vs. New GW</button>
+            <button class="preset-btn" data-cpreset="county_water" title="Basin water stress (WRI 0–5) vs. reported planned pipeline (GW)">💧 Water Risk</button>
             <button class="preset-btn" id="clear-brush" hidden title="Clear brushed counties">✕ Brush</button>
             <span id="county-corr-badge" class="stat-badge" style="margin-left:auto" title="Spearman rank correlation (ρ) across plotted data-center counties">ρ = —</span>
           </div>
@@ -1068,7 +1065,7 @@
             <button class="preset-btn" id="tl-play" title="Animate month-by-month buildout across the US">▶ Play</button>
             <div class="tabs">
               <button id="tl-metric-count" class="active">Count</button>
-              <button id="tl-metric-gw">GW</button>
+              <button id="tl-metric-gw" title="Sum of facilities with reported MW (see coverage badge)">Reported GW</button>
             </div>
             <div class="tabs">
               <button id="tl-series-monthly" class="active">Monthly</button>
@@ -1093,7 +1090,7 @@
               <option value="infra">Hardware &amp; Power</option>
               <option value="off">Milestones: Off</option>
             </select>
-            <span id="tl-dated-badge" class="head-meta" style="margin-left:auto" title="Compute Atlas data centers with vs. without an announced_date"></span>
+            <span id="tl-dated-badge" class="head-meta" style="margin-left:auto" title="Date and MW reporting coverage for Compute Atlas data centers in scope"></span>
             <button class="preset-btn" id="clear-year-brush" hidden>✕ Clear range</button>
           </div>
 
@@ -1129,7 +1126,7 @@
 
           <div class="card-subbar" id="subbar-companies" hidden>
             <div class="tabs">
-              <button id="co-mode-ops" class="active">Top 15 Operators (MW)</button>
+              <button id="co-mode-ops" class="active">Top 15 Operators (Reported MW)</button>
               <button id="co-mode-offtakers">Power Plant Offtakers</button>
             </div>
             <div id="operator-capacity-filter" class="tabs" style="margin-left:auto">
@@ -1452,6 +1449,11 @@
         canc_planned_mw: 0,
         ai_planned_mw: 0,
         high_ws_gw: 0,
+        op_mw_rep_n: 0,
+        pipe_mw_rep_n: 0,
+        any_mw_rep_n: 0,
+        high_ws_dc_n: 0,
+        high_ws_mw_rep_n: 0,
         land_price: null,
         btos_ai_current: null,
         btos_ai_expected: null,
@@ -1646,15 +1648,22 @@
       if (PIPELINE_STATUSES.has(f.status)) s.pipe_dc_count++;
       if (f.status === 'cancelled') s.canc_dc_count++;
       if (f.is_ai) s.ai_dc_count++;
-      if (Number.isFinite(f.capacity_operational_mw)) s.total_operational_mw += f.capacity_operational_mw;
-      if (Number.isFinite(f.capacity_planned_mw)) {
+      const hasOpMw = Number.isFinite(f.capacity_operational_mw);
+      const hasPlMw = Number.isFinite(f.capacity_planned_mw);
+      if (hasOpMw) {
+        s.total_operational_mw += f.capacity_operational_mw;
+        s.op_mw_rep_n++;
+      }
+      if (hasPlMw) {
         s.total_planned_mw += f.capacity_planned_mw;
         if (PIPELINE_STATUSES.has(f.status)) {
           s.active_planned_mw += f.capacity_planned_mw;
+          s.pipe_mw_rep_n++;
           if (f.is_ai) s.ai_planned_mw += f.capacity_planned_mw;
         }
         if (f.status === 'cancelled') s.canc_planned_mw += f.capacity_planned_mw;
       }
+      if (f.status !== 'cancelled' && (hasOpMw || hasPlMw)) s.any_mw_rep_n++;
       if (Number.isFinite(f.annual_ws)) {
         const a = waterAcc.get(f.state_id) || { sum: 0, peakSum: 0, count: 0 };
         a.sum += f.annual_ws;
@@ -1662,7 +1671,11 @@
         a.count++;
         waterAcc.set(f.state_id, a);
         if (f.annual_ws >= 3.0 && f.status !== 'cancelled') {
-          s.high_ws_gw += f.total_mw / 1000;
+          s.high_ws_dc_n++;
+          if (hasOpMw || hasPlMw) {
+            s.high_ws_mw_rep_n++;
+            s.high_ws_gw += f.total_mw / 1000;
+          }
         }
       }
     }
@@ -1685,14 +1698,14 @@
       s.pipe_mw_per_b_gdp = gdpB ? s.active_planned_mw / gdpB : null;
       s.dc_per_100b_gdp = gdpB ? s.data_center_count / (gdpB / 100) : null;
       s.total_mw_all = s.total_operational_mw + s.active_planned_mw;
-      const activeCount = s.op_dc_count + s.pipe_dc_count;
-      s.avg_mw_per_dc = activeCount > 0 ? s.total_mw_all / activeCount : 0;
       s.ai_share_pct = s.data_center_count > 0 ? (s.ai_dc_count / s.data_center_count) * 100 : 0;
       s.pipe_share_pct = s.data_center_count > 0 ? (s.pipe_dc_count / s.data_center_count) * 100 : 0;
       const denomCanc = s.pipe_dc_count + s.canc_dc_count;
       s.canc_rate_pct = denomCanc > 0 ? (s.canc_dc_count / denomCanc) * 100 : 0;
-      // Planned annual energy (MWh) at 80% load factor divided by 2024 total commercial+industrial MWh
-      s.grid_load_pct = s.ci_sales_mwh ? ((s.active_planned_mw * 8760 * 0.8) / s.ci_sales_mwh) * 100 : null;
+      const pctStr = (n, d) => (d > 0 ? `${n} / ${d} (${Math.round((n / d) * 100)}%)` : '0 / 0');
+      s.pipe_mw_coverage = `${pctStr(s.pipe_mw_rep_n, s.pipe_dc_count)} pipeline DCs`;
+      s.op_mw_coverage = `${s.op_mw_rep_n} DCs report op MW (of ${s.op_dc_count} operational)`;
+      s.high_ws_mw_coverage = `${pctStr(s.high_ws_mw_rep_n, s.high_ws_dc_n)} high-stress DCs`;
     }
 
     // 8. County metrics & exact 1-to-1 us-10m.json FIPS bridge (from BLS + Compute Atlas)
@@ -1748,14 +1761,15 @@
       crypto_count: 0,
       total_operational_mw: 0,
       active_planned_mw: 0,
-      _mw_sum: 0,
-      _mw_n: 0,
+      op_mw_rep_n: 0,
+      pipe_mw_rep_n: 0,
+      any_mw_rep_n: 0,
       _ws_sum: 0,
       _ws_n: 0,
       high_ws_gw: 0,
-      avg_mw_per_dc: null,
       planned_gw: 0,
       total_gw: 0,
+      pipe_mw_coverage: '0 / 0 pipeline DCs',
       pipe_share_pct: null,
       ai_share_pct: null,
       water_stress: null,
@@ -1871,18 +1885,22 @@
         if (PIPELINE_STATUSES.has(f.status)) cRow.pipe_dc_count++;
         if (f.is_ai) cRow.ai_dc_count++;
         if (f.status === 'cancelled') cRow.canc_dc_count++;
-        if (Number.isFinite(f.capacity_operational_mw)) cRow.total_operational_mw += f.capacity_operational_mw;
-        if (Number.isFinite(f.capacity_planned_mw) && PIPELINE_STATUSES.has(f.status)) cRow.active_planned_mw += f.capacity_planned_mw;
-        if (f.total_mw > 0 && f.status !== 'cancelled') { cRow._mw_sum += f.total_mw; cRow._mw_n++; }
+        const hasOpMw = Number.isFinite(f.capacity_operational_mw);
+        const hasPlMw = Number.isFinite(f.capacity_planned_mw);
+        if (hasOpMw) { cRow.total_operational_mw += f.capacity_operational_mw; cRow.op_mw_rep_n++; }
+        if (hasPlMw && PIPELINE_STATUSES.has(f.status)) { cRow.active_planned_mw += f.capacity_planned_mw; cRow.pipe_mw_rep_n++; }
+        if (f.status !== 'cancelled' && (hasOpMw || hasPlMw)) cRow.any_mw_rep_n++;
         if (Number.isFinite(f.annual_ws)) { cRow._ws_sum += f.annual_ws; cRow._ws_n++; }
         if (Number.isFinite(f.annual_ws) && f.annual_ws >= 3.0 && f.status !== 'cancelled') cRow.high_ws_gw += (f.total_mw || 0) / 1000;
       }
     }
     for (const c of validCountyRows) {
       c.labor_k = Number.isFinite(c.labor_force) && c.labor_force > 0 ? c.labor_force / 1000 : null;
-      c.avg_mw_per_dc = c._mw_n > 0 ? c._mw_sum / c._mw_n : null;
       c.planned_gw = c.active_planned_mw / 1000;
       c.total_gw = (c.total_operational_mw + c.active_planned_mw) / 1000;
+      c.pipe_mw_coverage = c.pipe_dc_count > 0
+        ? `${c.pipe_mw_rep_n} / ${c.pipe_dc_count} pipeline DCs (${Math.round((c.pipe_mw_rep_n / c.pipe_dc_count) * 100)}%)`
+        : '0 / 0 pipeline DCs';
       c.pipe_share_pct = c.data_center_count > 0 ? (c.pipe_dc_count / c.data_center_count) * 100 : null;
       c.ai_share_pct = c.data_center_count > 0 ? (c.ai_dc_count / c.data_center_count) * 100 : null;
       c.water_stress = c._ws_n > 0 ? c._ws_sum / c._ws_n : null;
@@ -1893,7 +1911,7 @@
           : c.op_dc_count > 0
             ? 'Legacy-only'
             : 'Cancelled / other';
-      delete c._mw_sum; delete c._mw_n; delete c._ws_sum; delete c._ws_n;
+      delete c._ws_sum; delete c._ws_n;
     }
     const counties = validCountyRows;
 
@@ -1940,8 +1958,8 @@
 
     // 10. State comparison profile & parallel coordinates (with normalized & GDP metrics!)
     const cmpFields = [
-      ['Planned MW/1M', 'pipe_mw_per_m_pop', 'MW/1M'],
-      ['MW / $1B GDP', 'pipe_mw_per_b_gdp', 'MW/$B'],
+      ['Rep. MW/1M', 'pipe_mw_per_m_pop', 'rep. MW/1M'],
+      ['Rep. MW/$B', 'pipe_mw_per_b_gdp', 'rep. MW/$B'],
       ['AI Share', 'ai_share_pct', '%'],
       ['Ind. Elec.', 'industrial_electricity_price', '¢/kWh'],
       ['Land Price', 'land_price', '$/ac'],
@@ -2190,19 +2208,17 @@
     'Site suitability score': { field: 'suitability_score', scheme: 'greens', fmt: '.1f', unit: '/ 100', title: 'Site suitability score (RSP 0–100)' },
     'Data center count': { field: 'era_dc_count', scheme: 'blues', fmt: ',.0f', unit: 'DCs', title: 'Data centers (Compute Atlas)' },
     'Data centers per 1M pop': { field: 'era_dc_per_m', scheme: 'blues', fmt: ',.1f', unit: 'DCs / 1M', title: 'Data centers per 1M residents' },
-    'Planned power (MW)': { field: 'active_planned_mw', scheme: 'tealblues', fmt: ',.0f', unit: 'MW', title: 'Active planned pipeline (MW)' },
-    'Planned MW per 1M pop': { field: 'pipe_mw_per_m_pop', scheme: 'tealblues', fmt: ',.0f', unit: 'MW / 1M', title: 'Planned MW per 1M residents' },
-    'Planned MW per $1B GDP': { field: 'pipe_mw_per_b_gdp', scheme: 'tealblues', fmt: ',.1f', unit: 'MW / $1B', title: 'Planned MW per $1B BEA GDP' },
-    'Avg MW per facility': { field: 'avg_mw_per_dc', scheme: 'tealblues', fmt: ',.0f', unit: 'MW / DC', title: 'Average MW per active DC' },
-    '% of state grid load': { field: 'grid_load_pct', scheme: 'orangered', fmt: ',.0f', unit: '% C&I grid', title: 'Planned DC load (% of 2024 C&I MWh)' },
-    'Operational power (MW)': { field: 'total_operational_mw', scheme: 'blues', fmt: ',.0f', unit: 'MW', title: 'Operational capacity (MW)' },
+    'Reported planned MW': { field: 'active_planned_mw', scheme: 'tealblues', fmt: ',.0f', unit: 'rep. MW', title: 'Reported planned pipeline (MW)', coverageType: 'planned' },
+    'Reported planned MW per 1M pop': { field: 'pipe_mw_per_m_pop', scheme: 'tealblues', fmt: ',.0f', unit: 'rep. MW / 1M', title: 'Reported planned MW per 1M residents', coverageType: 'planned' },
+    'Reported planned MW per $1B GDP': { field: 'pipe_mw_per_b_gdp', scheme: 'tealblues', fmt: ',.1f', unit: 'rep. MW / $1B', title: 'Reported planned MW per $1B BEA GDP', coverageType: 'planned' },
+    'Reported operational MW': { field: 'total_operational_mw', scheme: 'blues', fmt: ',.0f', unit: 'rep. MW', title: 'Reported operational capacity (MW)', coverageType: 'operational' },
     'AI share (%)': { field: 'ai_share_pct', scheme: 'purples', fmt: '.1f', unit: '% AI', title: 'AI-classified share (% of state DCs)' },
     'Cancellation rate (%)': { field: 'canc_rate_pct', scheme: 'reds', fmt: '.1f', unit: '% canc.', title: 'Pipeline cancellation rate (%)' },
     'Industrial electricity price': { field: 'industrial_electricity_price', scheme: 'oranges', fmt: '.2f', unit: '¢/kWh', title: 'Industrial electricity (¢/kWh, 2024)' },
     'Commercial electricity price': { field: 'electricity_price', scheme: 'oranges', fmt: '.2f', unit: '¢/kWh', title: 'Commercial electricity (¢/kWh, 2024)' },
     'Land price': { field: 'land_price', scheme: 'greens', fmt: '$,.0f', unit: '$/acre', title: 'Ag. land value ($/acre, 2026)' },
     'Water stress': { field: 'water_stress', scheme: 'orangered', fmt: '.2f', unit: 'WRI 0–5', title: 'Avg facility water stress (0–5)' },
-    'High-water-stress GW': { field: 'high_ws_gw', scheme: 'reds', fmt: '.1f', unit: 'GW ≥3.0', title: 'Active GW in high water stress (≥3.0)' },
+    'High-water-stress reported GW': { field: 'high_ws_gw', scheme: 'reds', fmt: '.1f', unit: 'rep. GW ≥3.0', title: 'Reported active GW in high water stress (≥3.0)', coverageType: 'high_ws' },
     'State GDP ($B)': { field: 'gdp_billions', scheme: 'greens', fmt: '$,.0f', unit: '$B GDP', title: 'State GDP ($B, BEA 2025)' },
     'County unemployment rate': { field: 'unemployment_rate', scheme: 'oranges', fmt: '.1f', unit: '%', title: 'County unemployment percentile' },
     'Population': { field: 'population', scheme: 'purples', fmt: ',.0f', unit: 'residents', title: 'State population (2025)' },
@@ -2232,12 +2248,10 @@
     { key: 'population', label: 'Population (2025)', fmt: ',.0f' },
     { key: 'power_gen_count', label: 'Dedicated power plants (count)', fmt: ',.0f' },
     { key: 'crypto_count', label: 'Crypto mining facilities (count)', fmt: ',.0f' },
-    { key: 'avg_mw_per_dc', label: 'Avg MW per active DC (scale)', fmt: ',.0f' },
-    { key: 'pipe_mw_per_m_pop', label: 'Planned MW per 1M residents', fmt: ',.0f' },
-    { key: 'pipe_mw_per_b_gdp', label: 'Planned MW per $1B GDP', fmt: ',.1f' },
+    { key: 'pipe_mw_per_m_pop', label: 'Reported planned MW per 1M residents', fmt: ',.0f' },
+    { key: 'pipe_mw_per_b_gdp', label: 'Reported planned MW per $1B GDP', fmt: ',.1f' },
     { key: 'ai_share_pct', label: 'AI share (% of state DCs)', fmt: '.1f' },
-    { key: 'grid_load_pct', label: 'Grid load shock (% of C&I MWh)', fmt: ',.0f' },
-    { key: 'high_ws_gw', label: 'High-water-stress capacity (GW)', fmt: '.1f' },
+    { key: 'high_ws_gw', label: 'High-water-stress reported GW', fmt: '.1f' },
     { key: 'data_center_count', label: 'Raw data center count', fmt: ',.0f' },
     { key: 'op_dc_per_m_pop', label: 'Legacy operational DCs / 1M', fmt: '.1f' },
     { key: 'pipe_dc_per_m_pop', label: 'Pipeline DCs / 1M residents', fmt: '.1f' },
@@ -2246,10 +2260,10 @@
   const STATE_VAR_META = Object.fromEntries(STATE_DRIVER_VARS.map((x) => [x.key, x]));
 
   const DRIVER_PRESETS = {
-    elec_scale: {
+    elec_pipe: {
       x: 'industrial_electricity_price',
-      y: 'avg_mw_per_dc',
-      note: 'Cheaper industrial power attracts 300+ MW mega-campuses (strong negative rank correlation).',
+      y: 'pipe_mw_per_m_pop',
+      note: 'Cheaper industrial power attracts more reported planned pipeline MW per 1M residents.',
     },
     land_ai: {
       x: 'land_price',
@@ -2259,12 +2273,12 @@
     gdp_gos: {
       x: 'gos_share_pct',
       y: 'pipe_mw_per_b_gdp',
-      note: 'Capital/energy-intensive economies (high BEA Operating Surplus share) absorb far more MW per $1B GDP.',
+      note: 'Capital/energy-intensive economies (high BEA Operating Surplus share) absorb more reported planned MW per $1B GDP.',
     },
     water_paradox: {
       x: 'water_stress',
       y: 'pipe_mw_per_m_pop',
-      note: 'Water paradox: arid cheap-power states (UT, NM, WY, AZ, TX) absorb massive planned MW despite high WRI water stress.',
+      note: 'Water paradox: arid cheap-power states (UT, NM, WY, AZ, TX) absorb large reported planned MW despite high WRI water stress.',
     },
     legacy_vs_pop: {
       x: 'population',
@@ -2274,19 +2288,6 @@
   };
 
   const COUNTY_PRESETS = {
-    rural_scale: {
-      x: 'labor_k',
-      xLabel: 'County workforce (thousands, log)',
-      xFmt: ',.0f',
-      xLog: true,
-      y: 'avg_mw_per_dc',
-      yLabel: 'Avg MW per active DC (log)',
-      yFmt: ',.0f',
-      yLog: true,
-      filter: (r) => r.data_center_count > 0 && Number.isFinite(r.labor_k) && r.labor_k > 0 && Number.isFinite(r.avg_mw_per_dc) && r.avg_mw_per_dc > 0,
-      note: 'Rural mega-campuses (ρ = -0.42): tiny rural counties host 500–14,000 MW campuses while big metros host small legacy colos · Drag to brush on map.',
-      labels: ['Pike, OH', 'Pecos, TX', 'Storey, NV', 'Loudoun, VA', 'Santa Clara, CA', 'Cook, IL', 'Maricopa, AZ'],
-    },
     urban_shift: {
       x: 'labor_k',
       xLabel: 'County workforce (thousands, log)',
@@ -2307,11 +2308,11 @@
       xFmt: ',.0f',
       xLog: false,
       y: 'planned_gw',
-      yLabel: 'Active planned pipeline (GW)',
+      yLabel: 'Reported planned pipeline (GW)',
       yFmt: ',.1f',
       yLog: false,
       filter: (r) => r.data_center_count > 0 && (r.op_dc_count > 0 || r.planned_gw > 0),
-      note: '9 of the top 10 gigawatt pipeline counties (Millard UT, Pike OH, Pecos TX, Box Elder UT, Lea NM…) have ZERO legacy data centers · Drag to brush.',
+      note: '9 of the top 10 reported-GW pipeline counties (Millard UT, Pike OH, Pecos TX, Box Elder UT, Lea NM…) have ZERO legacy data centers · Drag to brush.',
       labels: ['Millard, UT', 'Pike, OH', 'Pecos, TX', 'Box Elder, UT', 'Lea, NM', 'Maricopa, AZ', 'Storey, NV', 'Loudoun, VA', 'Santa Clara, CA', 'Cook, IL'],
     },
     county_water: {
@@ -2322,11 +2323,11 @@
       xDomain: [0, 5.15],
       xThreshold: 3.0,
       y: 'planned_gw',
-      yLabel: 'Active planned pipeline (GW)',
+      yLabel: 'Reported planned pipeline (GW)',
       yFmt: ',.1f',
       yLog: false,
       filter: (r) => r.planned_gw > 0 && Number.isFinite(r.water_stress),
-      note: 'Arid GW hotspots: Pecos TX (9.7 GW), Lea NM (7.0 GW), Caldwell TX (6.0 GW) & Maricopa AZ (5.5 GW) sit above WRI 3.0 High Water Stress · Drag to brush.',
+      note: 'Arid reported-GW hotspots: Pecos TX, Lea NM, Caldwell TX & Maricopa AZ sit above WRI 3.0 High Water Stress · Drag to brush.',
       labels: ['Millard, UT', 'Pike, OH', 'Pecos, TX', 'Box Elder, UT', 'Lea, NM', 'Caldwell, TX', 'Maricopa, AZ', 'Webb, TX', 'Storey, NV', 'Reeves, TX'],
     },
   };
@@ -2348,10 +2349,10 @@
     statuses: ['operational', 'under_construction', 'permitted', 'proposed', 'cancelled'],
     opCapacity: { operational: true, planned: true },
     scatterMode: 'state', // 'state' | 'county'
-    statePreset: 'elec_scale',
+    statePreset: 'elec_pipe',
     stateX: 'industrial_electricity_price',
-    stateY: 'avg_mw_per_dc',
-    countyPreset: 'rural_scale',
+    stateY: 'pipe_mw_per_m_pop',
+    countyPreset: 'urban_shift',
     countyScope: 'all',
     bottomTab: 'timeline', // 'timeline' | 'frontier' | 'dist' | 'compare' | 'companies'
     tlMetric: 'count', // 'count' | 'gw'
@@ -2563,7 +2564,7 @@
         if (!facilityMatchesTime(f)) continue;
         let a = timeAgg.get(f.state_id);
         if (!a) {
-          a = { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0, hiWsGw: 0 };
+          a = { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0, hiWsGw: 0, opRep: 0, pipeRep: 0, anyRep: 0, hiWsDc: 0, hiWsRep: 0 };
           timeAgg.set(f.state_id, a);
         }
         a.all++;
@@ -2571,13 +2572,20 @@
         if (PIPELINE_STATUSES.has(f.status)) a.pipe++;
         if (f.is_ai) a.ai++;
         if (f.status === 'cancelled') a.canc++;
-        if (Number.isFinite(f.capacity_operational_mw)) a.opMw += f.capacity_operational_mw;
-        if (Number.isFinite(f.capacity_planned_mw) && PIPELINE_STATUSES.has(f.status)) a.actPlMw += f.capacity_planned_mw;
-        if (Number.isFinite(f.annual_ws) && f.annual_ws >= 3.0 && f.status !== 'cancelled') a.hiWsGw += f.total_mw / 1000;
+        const hasOpMw = Number.isFinite(f.capacity_operational_mw);
+        const hasPlMw = Number.isFinite(f.capacity_planned_mw);
+        if (hasOpMw) { a.opMw += f.capacity_operational_mw; a.opRep++; }
+        if (hasPlMw && PIPELINE_STATUSES.has(f.status)) { a.actPlMw += f.capacity_planned_mw; a.pipeRep++; }
+        if (f.status !== 'cancelled' && (hasOpMw || hasPlMw)) a.anyRep++;
+        if (Number.isFinite(f.annual_ws) && f.annual_ws >= 3.0 && f.status !== 'cancelled') {
+          a.hiWsDc++;
+          if (hasOpMw || hasPlMw) { a.hiWsRep++; a.hiWsGw += f.total_mw / 1000; }
+        }
       }
     }
+    const pctStr = (n, d) => (d > 0 ? `${n} / ${d} (${Math.round((n / d) * 100)}%)` : '0 / 0');
     return states.map((s) => {
-      const a = timeAgg ? (timeAgg.get(s.state_id) || { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0, hiWsGw: 0 }) : null;
+      const a = timeAgg ? (timeAgg.get(s.state_id) || { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0, hiWsGw: 0, opRep: 0, pipeRep: 0, anyRep: 0, hiWsDc: 0, hiWsRep: 0 }) : null;
       const opCnt = a ? a.op : s.op_dc_count;
       const pipeCnt = a ? a.pipe : s.pipe_dc_count;
       const aiCnt = a ? a.ai : s.ai_dc_count;
@@ -2586,17 +2594,25 @@
       const opMw = a ? a.opMw : s.total_operational_mw;
       const actPlMw = a ? a.actPlMw : s.active_planned_mw;
       const hiWsGw = a ? a.hiWsGw : s.high_ws_gw;
+      const opRep = a ? a.opRep : s.op_mw_rep_n;
+      const pipeRep = a ? a.pipeRep : s.pipe_mw_rep_n;
+      const anyRep = a ? a.anyRep : s.any_mw_rep_n;
+      const hiWsDc = a ? a.hiWsDc : s.high_ws_dc_n;
+      const hiWsRep = a ? a.hiWsRep : s.high_ws_mw_rep_n;
       const popM = s.population ? s.population / 1e6 : null;
       const gdpB = s.gdp_billions ? s.gdp_billions : null;
       const allPerM = popM ? allCnt / popM : null;
       const pipeMwPerM = popM ? actPlMw / popM : null;
       const pipeMwPerGdp = gdpB ? actPlMw / gdpB : null;
-      const activeCnt = opCnt + pipeCnt;
-      const avgMw = activeCnt > 0 ? (opMw + actPlMw) / activeCnt : 0;
       const aiShare = allCnt > 0 ? (aiCnt / allCnt) * 100 : 0;
       const cancDen = pipeCnt + cancCnt;
       const cancRate = cancDen > 0 ? (cancCnt / cancDen) * 100 : 0;
-      const gridLoad = s.ci_sales_mwh ? ((actPlMw * 8760 * 0.8) / s.ci_sales_mwh) * 100 : null;
+      const pipeCov = `${pctStr(pipeRep, pipeCnt)} pipeline DCs`;
+      const opCov = `${opRep} DCs report op MW (of ${opCnt} operational)`;
+      const hiWsCov = `${pctStr(hiWsRep, hiWsDc)} high-stress DCs`;
+      const activeCov = meta.coverageType === 'operational' ? opCov
+        : meta.coverageType === 'high_ws' ? hiWsCov
+        : pipeCov;
       const row = {
         ...s,
         suitability_score: computeSuitabilityScore(s),
@@ -2607,11 +2623,18 @@
         active_planned_mw: actPlMw,
         pipe_mw_per_m_pop: pipeMwPerM,
         pipe_mw_per_b_gdp: pipeMwPerGdp,
-        avg_mw_per_dc: avgMw,
         ai_share_pct: aiShare,
         canc_rate_pct: cancRate,
-        grid_load_pct: gridLoad,
         high_ws_gw: hiWsGw,
+        op_mw_rep_n: opRep,
+        pipe_mw_rep_n: pipeRep,
+        any_mw_rep_n: anyRep,
+        high_ws_dc_n: hiWsDc,
+        high_ws_mw_rep_n: hiWsRep,
+        pipe_mw_coverage: pipeCov,
+        op_mw_coverage: opCov,
+        high_ws_mw_coverage: hiWsCov,
+        mw_coverage: activeCov,
         era_dc_count: allCnt,
         era_dc_per_m: allPerM,
       };
@@ -2629,7 +2652,7 @@
         if (f.county_id == null || !facilityMatchesTime(f)) continue;
         let a = timeAgg.get(f.county_id);
         if (!a) {
-          a = { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0 };
+          a = { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0, opRep: 0, pipeRep: 0 };
           timeAgg.set(f.county_id, a);
         }
         a.all++;
@@ -2637,13 +2660,13 @@
         if (PIPELINE_STATUSES.has(f.status)) a.pipe++;
         if (f.is_ai) a.ai++;
         if (f.status === 'cancelled') a.canc++;
-        if (Number.isFinite(f.capacity_operational_mw)) a.opMw += f.capacity_operational_mw;
-        if (Number.isFinite(f.capacity_planned_mw) && PIPELINE_STATUSES.has(f.status)) a.actPlMw += f.capacity_planned_mw;
+        if (Number.isFinite(f.capacity_operational_mw)) { a.opMw += f.capacity_operational_mw; a.opRep++; }
+        if (Number.isFinite(f.capacity_planned_mw) && PIPELINE_STATUSES.has(f.status)) { a.actPlMw += f.capacity_planned_mw; a.pipeRep++; }
       }
     }
     const isUnemp = ctx.metric === 'County unemployment rate';
     return data.counties.map((c) => {
-      const a = timeAgg ? (timeAgg.get(c.county_id) || { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0 }) : null;
+      const a = timeAgg ? (timeAgg.get(c.county_id) || { all: 0, op: 0, pipe: 0, ai: 0, canc: 0, opMw: 0, actPlMw: 0, opRep: 0, pipeRep: 0 }) : null;
       const opCnt = a ? a.op : c.op_dc_count;
       const pipeCnt = a ? a.pipe : c.pipe_dc_count;
       const aiCnt = a ? a.ai : c.ai_dc_count;
@@ -2651,6 +2674,9 @@
       const allCnt = a ? a.all : c.data_center_count;
       const opMw = a ? a.opMw : c.total_operational_mw;
       const actPlMw = a ? a.actPlMw : c.active_planned_mw;
+      const opRep = a ? a.opRep : c.op_mw_rep_n;
+      const pipeRep = a ? a.pipeRep : c.pipe_mw_rep_n;
+      const pipeCov = pipeCnt > 0 ? `${pipeRep} / ${pipeCnt} pipeline DCs (${Math.round((pipeRep / pipeCnt) * 100)}%)` : '0 / 0 pipeline DCs';
       return {
         ...c,
         op_dc_count: opCnt,
@@ -2660,6 +2686,9 @@
         era_dc_count: allCnt,
         total_operational_mw: opMw,
         active_planned_mw: actPlMw,
+        op_mw_rep_n: opRep,
+        pipe_mw_rep_n: pipeRep,
+        pipe_mw_coverage: pipeCov,
         metric_value: isUnemp ? c.unemployment_rate : allCnt,
       };
     });
@@ -2764,15 +2793,19 @@
   // ── Live KPI Header & Chips ─────────────────────────────────────────────
   function updateKPIsAndSummary() {
     const scopeBase = data.facilityDC.filter((f) => facilityMatchesGeo(f));
-    const datedCount = scopeBase.filter((f) => Number.isFinite(f.announced_ms)).length;
+    const datedRows = scopeBase.filter((f) => Number.isFinite(f.announced_ms));
+    const datedCount = datedRows.length;
     const undatedCount = scopeBase.length - datedCount;
+    const datedMwCount = datedRows.filter((f) => Number.isFinite(f.capacity_operational_mw) || Number.isFinite(f.capacity_planned_mw)).length;
     const scopeDC = ctx.timeRange ? scopeBase.filter(facilityMatchesTime) : scopeBase;
 
     $('kpi-count').textContent = scopeDC.length.toLocaleString('en-US');
 
     const tlBadge = $('tl-dated-badge');
     if (tlBadge) {
-      tlBadge.textContent = `${datedCount.toLocaleString('en-US')} dated · ${undatedCount.toLocaleString('en-US')} undated`;
+      tlBadge.textContent = ctx.tlMetric === 'gw'
+        ? `${datedCount.toLocaleString('en-US')} dated · ${datedMwCount.toLocaleString('en-US')} report MW`
+        : `${datedCount.toLocaleString('en-US')} dated · ${undatedCount.toLocaleString('en-US')} undated`;
     }
 
     // State & County selection chips
@@ -2948,6 +2981,24 @@
       minLabel = fmtVal(mn);
       maxLabel = `${fmtVal(mx)} ${meta.unit}`;
     }
+    let covLine = '';
+    if (!isCountyUnemp && meta.coverageType) {
+      if (meta.coverageType === 'planned') {
+        const rep = stateRows.reduce((a, r) => a + (r.pipe_mw_rep_n || 0), 0);
+        const tot = stateRows.reduce((a, r) => a + (r.pipe_dc_count || 0), 0);
+        const pct = tot > 0 ? Math.round((rep / tot) * 100) : 0;
+        covLine = `<div class="legend-sub">Coverage: ${rep.toLocaleString('en-US')} / ${tot.toLocaleString('en-US')} pipeline DCs (${pct}%) report MW</div>`;
+      } else if (meta.coverageType === 'operational') {
+        const rep = stateRows.reduce((a, r) => a + (r.op_mw_rep_n || 0), 0);
+        const tot = stateRows.reduce((a, r) => a + (r.op_dc_count || 0), 0);
+        covLine = `<div class="legend-sub">Coverage: ${rep.toLocaleString('en-US')} DCs report op MW (of ${tot.toLocaleString('en-US')} operational)</div>`;
+      } else if (meta.coverageType === 'high_ws') {
+        const rep = stateRows.reduce((a, r) => a + (r.high_ws_mw_rep_n || 0), 0);
+        const tot = stateRows.reduce((a, r) => a + (r.high_ws_dc_n || 0), 0);
+        const pct = tot > 0 ? Math.round((rep / tot) * 100) : 0;
+        covLine = `<div class="legend-sub">Coverage: ${rep.toLocaleString('en-US')} / ${tot.toLocaleString('en-US')} high-stress DCs (${pct}%) report MW</div>`;
+      }
+    }
     box.innerHTML = `
       <div class="legend-title">${title}</div>
       <div class="legend-row">
@@ -2955,6 +3006,7 @@
         <div class="legend-bar" style="background:linear-gradient(to right,${grad.join(',')})"></div>
         <span>${maxLabel}</span>
       </div>
+      ${covLine}
       ${gridKey}
     `;
   }
@@ -3022,7 +3074,8 @@
                 'suitability_score', 'suit_power', 'suit_grid', 'suit_land', 'suit_water', 'suit_demand',
                 'op_dc_count', 'pipe_dc_count', 'canc_dc_count',
                 'total_operational_mw', 'active_planned_mw', 'pipe_mw_per_b_gdp',
-                'grid_load_pct', 'industrial_electricity_price', 'land_price', 'water_stress', 'gdp_billions', 'btos_ai_current',
+                'pipe_mw_coverage', 'op_mw_coverage', 'mw_coverage',
+                'industrial_electricity_price', 'land_price', 'water_stress', 'gdp_billions', 'btos_ai_current',
               ],
             },
           },
@@ -3058,9 +3111,10 @@
                 { field: 'metric_value', title: meta.title, type: 'quantitative', format: meta.fmt },
                 { field: 'op_dc_count', title: 'Operational DCs', type: 'quantitative', format: ',' },
                 { field: 'pipe_dc_count', title: 'Pipeline DCs (UC/Perm/Prop)', type: 'quantitative', format: ',' },
-                { field: 'active_planned_mw', title: 'Planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
-                { field: 'pipe_mw_per_b_gdp', title: 'Planned MW / $1B GDP', type: 'quantitative', format: ',.1f' },
-                { field: 'grid_load_pct', title: 'Grid shock (% of C&I MWh)', type: 'quantitative', format: ',.0f' },
+                { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
+                { field: 'pipe_mw_coverage', title: 'Planned MW reporting', type: 'nominal' },
+                { field: 'total_operational_mw', title: 'Reported operational (MW)', type: 'quantitative', format: ',.0f' },
+                { field: 'op_mw_coverage', title: 'Operational MW reporting', type: 'nominal' },
                 { field: 'btos_ai_current', title: 'Business AI use (%, BTOS)', type: 'quantitative', format: '.1f' },
                 { field: 'industrial_electricity_price', title: 'Industrial elec. (¢/kWh)', type: 'quantitative', format: '.2f' },
                 { field: 'land_price', title: 'Land price ($/acre)', type: 'quantitative', format: '$,.0f' },
@@ -3086,7 +3140,7 @@
               fields: [
                 'county_id', 'state_id', 'county_name', 'state_name',
                 'unemployment_rate', 'unemployment_percentile', 'era_dc_count',
-                'op_dc_count', 'pipe_dc_count', 'active_planned_mw',
+                'op_dc_count', 'pipe_dc_count', 'active_planned_mw', 'pipe_mw_coverage',
               ],
             },
           },
@@ -3112,7 +3166,8 @@
             { field: 'state_name', title: 'State', type: 'nominal' },
             { field: 'unemployment_rate', title: 'Unemployment (%)', type: 'quantitative', format: '.1f' },
             { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
-            { field: 'active_planned_mw', title: 'Planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
+            { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
+            { field: 'pipe_mw_coverage', title: 'Planned MW reporting', type: 'nominal' },
           ],
         },
       });
@@ -3134,7 +3189,7 @@
               fields: [
                 'county_id', 'state_id', 'state_name', 'county_name',
                 'era_dc_count', 'op_dc_count', 'pipe_dc_count',
-                'total_operational_mw', 'active_planned_mw', 'unemployment_rate',
+                'total_operational_mw', 'active_planned_mw', 'pipe_mw_coverage', 'unemployment_rate',
               ],
             },
           },
@@ -3162,8 +3217,9 @@
             { field: 'era_dc_count', title: 'Data centers', type: 'quantitative', format: ',' },
             { field: 'op_dc_count', title: 'Operational DCs', type: 'quantitative', format: ',' },
             { field: 'pipe_dc_count', title: 'Pipeline DCs (UC/Perm/Prop)', type: 'quantitative', format: ',' },
-            { field: 'total_operational_mw', title: 'Operational MW', type: 'quantitative', format: ',.0f' },
-            { field: 'active_planned_mw', title: 'Planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
+            { field: 'total_operational_mw', title: 'Reported operational (MW)', type: 'quantitative', format: ',.0f' },
+            { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', type: 'quantitative', format: ',.0f' },
+            { field: 'pipe_mw_coverage', title: 'Planned MW reporting', type: 'nominal' },
             { field: 'unemployment_rate', title: 'Unemployment (%)', type: 'quantitative', format: '.1f' },
           ],
         },
@@ -3294,8 +3350,8 @@
             { field: 'announced_date', title: 'Announced', type: 'nominal' },
             { field: 'operational_completion_date', title: 'Operational since', type: 'nominal' },
             { field: 'expansion_dates', title: 'Expansions', type: 'nominal' },
-            { field: 'capacity_operational_mw', title: 'Operational MW', type: 'quantitative', format: ',.1f' },
-            { field: 'capacity_planned_mw', title: 'Planned MW', type: 'quantitative', format: ',.1f' },
+            { field: 'capacity_operational_mw', title: 'Reported operational MW', type: 'quantitative', format: ',.1f' },
+            { field: 'capacity_planned_mw', title: 'Reported planned MW', type: 'quantitative', format: ',.1f' },
             { field: 'annual_ws', title: 'Basin water stress (0–5)', type: 'quantitative', format: '.2f' },
           ],
         },
@@ -3405,9 +3461,12 @@
       if (!facilityMatchesGeo(f)) continue;
       const op = (f.company || f.operator || '').trim();
       if (!op) continue;
-      const cur = map.get(op) || { operator: op, operational_mw: 0, planned_mw: 0, facility_count: 0 };
-      if (Number.isFinite(f.capacity_operational_mw) && f.capacity_operational_mw > 0) cur.operational_mw += f.capacity_operational_mw;
-      if (Number.isFinite(f.capacity_planned_mw) && f.capacity_planned_mw > 0) cur.planned_mw += f.capacity_planned_mw;
+      const cur = map.get(op) || { operator: op, operational_mw: 0, planned_mw: 0, facility_count: 0, op_mw_rep_n: 0, pl_mw_rep_n: 0, any_mw_rep_n: 0 };
+      const hasOp = Number.isFinite(f.capacity_operational_mw) && f.capacity_operational_mw > 0;
+      const hasPl = Number.isFinite(f.capacity_planned_mw) && f.capacity_planned_mw > 0;
+      if (hasOp) { cur.operational_mw += f.capacity_operational_mw; cur.op_mw_rep_n++; }
+      if (hasPl) { cur.planned_mw += f.capacity_planned_mw; cur.pl_mw_rep_n++; }
+      if (hasOp || hasPl) cur.any_mw_rep_n++;
       cur.facility_count++;
       map.set(op, cur);
     }
@@ -3416,6 +3475,7 @@
         ...o,
         active_mw: (includeOp ? o.operational_mw : 0) + (includePl ? o.planned_mw : 0),
         total_mw: o.operational_mw + o.planned_mw,
+        mw_coverage: `${o.any_mw_rep_n} / ${o.facility_count} DCs (${o.facility_count > 0 ? Math.round((o.any_mw_rep_n / o.facility_count) * 100) : 0}%)`,
       }))
       .filter((o) => o.active_mw > 0)
       .sort((a, b) => b.active_mw - a.active_mw);
@@ -3441,10 +3501,10 @@
     const opData = [];
     for (const op of topOps) {
       if (includeOp && op.operational_mw > 0) {
-        opData.push({ operator: op.operator, type: 'Operational MW', mw: op.operational_mw, active_mw: op.active_mw, operational_mw: op.operational_mw, planned_mw: op.planned_mw, facility_count: op.facility_count, order: 1 });
+        opData.push({ operator: op.operator, type: 'Reported operational MW', mw: op.operational_mw, active_mw: op.active_mw, operational_mw: op.operational_mw, planned_mw: op.planned_mw, facility_count: op.facility_count, mw_coverage: op.mw_coverage, order: 1 });
       }
       if (includePl && op.planned_mw > 0) {
-        opData.push({ operator: op.operator, type: 'Planned MW', mw: op.planned_mw, active_mw: op.active_mw, operational_mw: op.operational_mw, planned_mw: op.planned_mw, facility_count: op.facility_count, order: 2 });
+        opData.push({ operator: op.operator, type: 'Reported planned MW', mw: op.planned_mw, active_mw: op.active_mw, operational_mw: op.operational_mw, planned_mw: op.planned_mw, facility_count: op.facility_count, mw_coverage: op.mw_coverage, order: 2 });
       }
     }
     const sortOrder = topOps.map((o) => o.operator);
@@ -3455,8 +3515,8 @@
     }));
     const colorDomain = [];
     const colorRange = [];
-    if (includeOp) { colorDomain.push('Operational MW'); colorRange.push('#0072B2'); }
-    if (includePl) { colorDomain.push('Planned MW'); colorRange.push(includeOp ? '#7ec0ee' : '#2b8cbe'); }
+    if (includeOp) { colorDomain.push('Reported operational MW'); colorRange.push('#0072B2'); }
+    if (includePl) { colorDomain.push('Reported planned MW'); colorRange.push(includeOp ? '#7ec0ee' : '#2b8cbe'); }
     return datasetBase({
       width: Math.max(100, d.width - 145),
       height: Math.max(130, d.height - 28),
@@ -3466,7 +3526,7 @@
           mark: { type: 'bar', cornerRadiusEnd: 2 },
           encoding: {
             y: { field: 'operator', type: 'nominal', sort: sortOrder, title: null, axis: { labelLimit: 120, labelFontSize: 9.5 } },
-            x: { field: 'mw', type: 'quantitative', title: 'Capacity (MW)', stack: 'zero', axis: { tickCount: 4, format: ',.0~s' } },
+            x: { field: 'mw', type: 'quantitative', title: 'Reported capacity (MW)', stack: 'zero', axis: { tickCount: 4, format: ',.0~s' } },
             color: {
               field: 'type',
               type: 'nominal',
@@ -3477,8 +3537,9 @@
             tooltip: [
               { field: 'operator', title: 'Operator' },
               { field: 'facility_count', title: 'Data centers', format: ',' },
-              { field: 'operational_mw', title: 'Operational MW', format: ',.0f' },
-              { field: 'planned_mw', title: 'Planned MW', format: ',.0f' },
+              { field: 'mw_coverage', title: 'MW reporting coverage' },
+              { field: 'operational_mw', title: 'Reported operational MW', format: ',.0f' },
+              { field: 'planned_mw', title: 'Reported planned MW', format: ',.0f' },
             ],
           },
         },
@@ -3537,6 +3598,7 @@
         state_id: s.state_id,
         state_name: s.state_name,
         value: s.metric_value,
+        mw_coverage: s.mw_coverage,
         selected: ctx.selectedStates.includes(s.state_id),
       }))
       .sort((a, b) => b.value - a.value)
@@ -3544,6 +3606,11 @@
     const maxVal = Math.max(1, ...rows.map((r) => r.value));
     const xScale = { domain: [0, maxVal * 1.24], nice: false };
     const sortOrder = rows.map((r) => r.state_name);
+    const rankTooltip = [
+      { field: 'state_name', title: 'State' },
+      { field: 'value', title: meta.title, format: meta.fmt },
+    ];
+    if (meta.coverageType) rankTooltip.push({ field: 'mw_coverage', title: 'MW reporting coverage' });
     return datasetBase({
       width: Math.max(110, d.width - 125),
       height: Math.max(130, d.height - 16),
@@ -3555,10 +3622,7 @@
             y: { field: 'state_name', type: 'nominal', sort: sortOrder, title: null, axis: { labelLimit: 96, labelFontSize: 9.5 } },
             x: { field: 'value', type: 'quantitative', title: null, scale: xScale, axis: { tickCount: 4, format: ',.1~s' } },
             color: { condition: { test: 'datum.selected', value: '#0072b2' }, value: '#7fa8a3' },
-            tooltip: [
-              { field: 'state_name', title: 'State' },
-              { field: 'value', title: meta.title, format: meta.fmt },
-            ],
+            tooltip: rankTooltip,
           },
         },
         {
@@ -3616,6 +3680,7 @@
         op_dc_count: c.op_dc_count,
         pipe_dc_count: c.pipe_dc_count,
         active_planned_mw: c.active_planned_mw,
+        pipe_mw_coverage: c.pipe_mw_coverage,
         unemployment_rate: c.unemployment_rate,
         selected: ctx.selectedCounties.has(c.county_id),
       };
@@ -3640,7 +3705,8 @@
               { field: 'value', title: isUnemp ? 'Unemployment (%)' : 'Data centers', format: fmt },
               { field: 'op_dc_count', title: 'Operational DCs', format: ',' },
               { field: 'pipe_dc_count', title: 'Pipeline DCs', format: ',' },
-              { field: 'active_planned_mw', title: 'Planned pipeline (MW)', format: ',.0f' },
+              { field: 'active_planned_mw', title: 'Reported planned pipeline (MW)', format: ',.0f' },
+              { field: 'pipe_mw_coverage', title: 'Planned MW reporting' },
             ],
           },
         },
@@ -3771,7 +3837,8 @@
               { field: 'state_name', title: 'State' },
               { field: ctx.stateX, title: xMeta.label, format: xMeta.fmt },
               { field: ctx.stateY, title: yMeta.label, format: yMeta.fmt },
-              { field: 'active_planned_mw', title: 'Planned MW', format: ',.0f' },
+              { field: 'active_planned_mw', title: 'Reported planned (MW)', format: ',.0f' },
+              { field: 'pipe_mw_coverage', title: 'Planned MW reporting' },
               { field: 'data_center_count', title: 'Total DCs', format: ',' },
               { field: 'water_stress', title: 'Water stress (0–5)', format: '.2f' },
             ],
@@ -3787,7 +3854,7 @@
   }
 
   function visibleCountyRows() {
-    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.rural_scale;
+    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.urban_shift;
     return data.counties.filter(
       (r) =>
         (ctx.countyScope === 'all' || !ctx.selectedStates.length || ctx.selectedStates.includes(r.state_id)) &&
@@ -3801,11 +3868,11 @@
       const c = countyById.get(id);
       if (c) totGw += c.planned_gw || 0;
     }
-    return `✕ Brush (${ids.size} · ${totGw.toFixed(0)} GW)`;
+    return `✕ Brush (${ids.size} · ${totGw.toFixed(0)} rep. GW)`;
   }
   function buildCountyScatterSpec() {
     const d = getInner('scatter');
-    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.rural_scale;
+    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.urban_shift;
     const labelSet = new Set(p.labels || []);
     const dots = visibleCountyRows().map((r) => ({
       ...r,
@@ -3820,8 +3887,8 @@
         const hiGw = dots.filter((r) => r.water_stress >= 3.0).reduce((a, r) => a + r.planned_gw, 0);
         const totGw = dots.reduce((a, r) => a + r.planned_gw, 0);
         const pct = totGw > 0 ? (hiGw / totGw) * 100 : 0;
-        cBadge.textContent = `${pct.toFixed(0)}% GW ≥3.0`;
-        cBadge.title = `${hiGw.toFixed(1)} of ${totGw.toFixed(1)} planned GW across ${dots.length} counties sits in High/Extreme water stress (WRI ≥3.0)`;
+        cBadge.textContent = `${pct.toFixed(0)}% rep. GW ≥3.0`;
+        cBadge.title = `${hiGw.toFixed(1)} of ${totGw.toFixed(1)} reported planned GW across ${dots.length} counties sits in High/Extreme water stress (WRI ≥3.0)`;
         cBadge.className = 'stat-badge strong';
       } else if (corr.rho != null) {
         const sign = corr.rho >= 0 ? '+' : '';
@@ -3871,7 +3938,8 @@
       { field: 'data_center_count', title: 'Total DCs', format: ',' },
       { field: 'op_dc_count', title: 'Operational DCs', format: ',' },
       { field: 'pipe_dc_count', title: 'Pipeline DCs', format: ',' },
-      { field: 'planned_gw', title: 'Planned pipeline (GW)', format: ',.2f' },
+      { field: 'planned_gw', title: 'Reported planned pipeline (GW)', format: ',.2f' },
+      { field: 'pipe_mw_coverage', title: 'Planned MW reporting' },
       { field: 'water_stress', title: 'Water stress (0–5)', format: '.2f' },
     ];
 
@@ -4002,7 +4070,7 @@
     let store = [];
     try { store = view.data('county_brush_store') || []; } catch { return new Set(); }
     if (!store.length) return new Set();
-    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.rural_scale;
+    const p = COUNTY_PRESETS[ctx.countyPreset] || COUNTY_PRESETS.urban_shift;
     const b = store[0], ranges = {};
     (b.fields || []).forEach((f, i) => {
       if (Array.isArray(b.values?.[i])) ranges[f.field] = b.values[i].map(Number);
@@ -4155,7 +4223,7 @@
     const bucket = new Map();
     for (const m of monthsList) {
       for (const c of categories) {
-        bucket.set(`${m.ym}|${c}`, { date: m.date, date_ms: m.date_ms, ym: m.ym, category: c, count: 0, gw: 0 });
+        bucket.set(`${m.ym}|${c}`, { date: m.date, date_ms: m.date_ms, ym: m.ym, category: c, count: 0, mw_rep: 0, gw: 0 });
       }
     }
 
@@ -4172,25 +4240,32 @@
       const entry = bucket.get(`${f.announced_ym}|${cat}`);
       if (entry) {
         entry.count += 1;
-        entry.gw += (f.total_mw || 0) / 1000;
+        if (Number.isFinite(f.capacity_operational_mw) || Number.isFinite(f.capacity_planned_mw)) {
+          entry.mw_rep += 1;
+          entry.gw += (f.total_mw || 0) / 1000;
+        }
       }
     }
 
     // Build ordered series (and running cumulative totals if Cumulative mode is active)
     const rows = [];
-    const running = new Map(categories.map((c) => [c, { count: 0, gw: 0 }]));
+    const running = new Map(categories.map((c) => [c, { count: 0, mw_rep: 0, gw: 0 }]));
     const hoverRows = [];
     for (const m of monthsList) {
       let monthTotCount = 0;
+      let monthTotMwRep = 0;
       let monthTotGw = 0;
       for (const c of categories) {
         const r = bucket.get(`${m.ym}|${c}`);
         const acc = running.get(c);
         acc.count += r.count;
+        acc.mw_rep += r.mw_rep;
         acc.gw += r.gw;
         const cntVal = isCum ? acc.count : r.count;
+        const mwRepVal = isCum ? acc.mw_rep : r.mw_rep;
         const gwVal = isCum ? acc.gw : r.gw;
         monthTotCount += cntVal;
+        monthTotMwRep += mwRepVal;
         monthTotGw += gwVal;
         rows.push({
           date: m.date,
@@ -4198,6 +4273,7 @@
           month_label: formatMonthYear(m.date_ms),
           category: c,
           count: cntVal,
+          mw_rep: mwRepVal,
           gw: gwVal,
           value: useGw ? gwVal : cntVal,
         });
@@ -4207,6 +4283,7 @@
         date_ms: m.date_ms,
         month_label: formatMonthYear(m.date_ms),
         count: monthTotCount,
+        mw_rep_label: `${monthTotMwRep.toLocaleString('en-US')} / ${monthTotCount.toLocaleString('en-US')} facilities`,
         gw: monthTotGw,
         value: useGw ? monthTotGw : monthTotCount,
       });
@@ -4228,7 +4305,7 @@
     const yAxis = {
       field: 'value',
       type: 'quantitative',
-      title: (isCum ? 'Cumulative ' : 'Monthly ') + (useGw ? 'capacity (GW)' : byType ? 'facilities' : 'data centers'),
+      title: (isCum ? 'Cumulative ' : 'Monthly ') + (useGw ? 'reported capacity (GW)' : byType ? 'facilities' : 'data centers'),
       stack: byType ? 'zero' : null,
       scale: { zero: true, nice: true, padding: showMilestones ? 24 : 4 },
       axis: { tickCount: 5, grid: true, gridColor: '#e3ecec' },
@@ -4316,7 +4393,8 @@
         tooltip: [
           { field: 'month_label', title: 'Month' },
           { field: 'count', title: isCum ? 'Cumulative facilities' : 'Monthly facilities', format: ',' },
-          { field: 'gw', title: isCum ? 'Cumulative capacity (GW)' : 'Monthly capacity (GW)', format: ',.2f' },
+          { field: 'gw', title: isCum ? 'Cumulative reported capacity (GW)' : 'Monthly reported capacity (GW)', format: ',.2f' },
+          { field: 'mw_rep_label', title: 'MW reporting coverage' },
         ],
       },
     });
@@ -4725,7 +4803,7 @@
           { field: 'state', title: 'State' },
           { field: 'sector', title: 'Industry sector' },
           { field: 'share', title: 'Share of GDP (%)', format: '.1f' },
-          { field: 'mw_per_gdp', title: 'Planned MW / $1B GDP', format: ',.1f' },
+          { field: 'mw_per_gdp', title: 'Reported planned MW / $1B GDP', format: ',.1f' },
         ],
       },
     });
@@ -5240,8 +5318,8 @@
 
     // Sub-controls inside Bottom-Right tabs
     $('tl-play').onclick = toggleTimelinePlayback;
-    $('tl-metric-count').onclick = () => { ctx.tlMetric = 'count'; renderComparison(); };
-    $('tl-metric-gw').onclick = () => { ctx.tlMetric = 'gw'; renderComparison(); };
+    $('tl-metric-count').onclick = () => { ctx.tlMetric = 'count'; updateKPIsAndSummary(); renderComparison(); };
+    $('tl-metric-gw').onclick = () => { ctx.tlMetric = 'gw'; updateKPIsAndSummary(); renderComparison(); };
     $('tl-series-monthly').onclick = () => { ctx.tlSeries = 'monthly'; renderComparison(); };
     $('tl-series-cum').onclick = () => { ctx.tlSeries = 'cumulative'; renderComparison(); };
     $('tl-group-total').onclick = () => { ctx.tlGroup = 'total'; renderComparison(); };
@@ -5359,11 +5437,12 @@
       ctx.types = ['data_center'];
       ctx.statuses = ['operational', 'under_construction', 'permitted', 'proposed', 'cancelled'];
       ctx.scatterMode = 'state';
-      ctx.statePreset = 'elec_scale';
+      ctx.statePreset = 'elec_pipe';
       ctx.stateX = 'industrial_electricity_price';
-      ctx.stateY = 'avg_mw_per_dc';
-      ctx.countyPreset = 'rural_scale';
+      ctx.stateY = 'pipe_mw_per_m_pop';
+      ctx.countyPreset = 'urban_shift';
       ctx.bottomTab = 'timeline';
+      ctx.tlMetric = 'count';
       ctx.cmpMode = 'bar';
       ctx.suitPreset = 'ai_campus';
       ctx.suitWeights = { power: 35, grid: 25, land: 20, water: 10, demand: 10 };
@@ -5375,8 +5454,8 @@
       $('grid-toggle').checked = false;
       document.querySelectorAll('#facility-type-filter input').forEach((c) => { c.checked = ctx.types.includes(c.value); });
       document.querySelectorAll('#facility-status-filter input').forEach((c) => { c.checked = ctx.statuses.includes(c.value); });
-      document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.toggle('active', b.dataset.preset === 'elec_scale'));
-      document.querySelectorAll('.preset-btn[data-cpreset]').forEach((b) => b.classList.toggle('active', b.dataset.cpreset === 'rural_scale'));
+      document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.toggle('active', b.dataset.preset === 'elec_pipe'));
+      document.querySelectorAll('.preset-btn[data-cpreset]').forEach((b) => b.classList.toggle('active', b.dataset.cpreset === 'urban_shift'));
       renderAll();
     };
 
