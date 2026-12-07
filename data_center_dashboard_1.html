@@ -825,7 +825,7 @@
         <span id="sidebar-toggle-label">Filters</span>
       </button>
       <div class="brand">
-        DATA CENTER <b>ATLAS</b><span> / US AI Siting, Power, Water &amp; GDP</span>
+        DATA CENTER <b>ATLAS</b>
       </div>
       <div class="kpi-strip" aria-live="polite">
         <div class="kpi-pill" title="Data centers matching current state and year filters">
@@ -919,21 +919,23 @@
           </select>
         </div>
 
-        <label for="state-search">Compare states (up to 4)</label>
-        <input
-          id="state-search"
-          type="search"
-          placeholder="Search states..."
-          autocomplete="off"
-          aria-label="Filter state list"
-        />
-        <select id="state-select" aria-label="Add a state">
-          <option value="">+ Add state</option>
-        </select>
+        <div id="state-picker-wrap" hidden>
+          <label for="state-search">Compare states (up to 4)</label>
+          <input
+            id="state-search"
+            type="search"
+            placeholder="Search states..."
+            autocomplete="off"
+            aria-label="Filter state list"
+          />
+          <select id="state-select" aria-label="Add a state">
+            <option value="">+ Add state</option>
+          </select>
+        </div>
         <div id="state-chips" class="chip-row" aria-live="polite"></div>
         <div id="time-chip-wrap" class="chip-row" aria-live="polite"></div>
 
-        <div class="subheading">MAP MARKERS (COMPUTE ATLAS)</div>
+        <div class="subheading">MAP MARKERS</div>
         <label class="check">
           <input id="facilities-toggle" type="checkbox" checked /> Show facility locations
         </label>
@@ -954,7 +956,7 @@
           </div>
         </div>
 
-        <div class="subheading">POWER GRID OVERLAY (HIFLD)</div>
+        <div class="subheading">POWER GRID OVERLAY</div>
         <label class="check">
           <input id="grid-toggle" type="checkbox" /> Show power grid
         </label>
