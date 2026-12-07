@@ -1046,8 +1046,8 @@
             <div class="card-head-actions">
               <div role="tablist" aria-label="Analysis view" class="tabs">
                 <button id="tab-timeline" role="tab" aria-selected="true" class="active">Timeline</button>
-                <button id="tab-frontier" role="tab" aria-selected="false">Frontier AI</button>
-                <button id="tab-dist" role="tab" aria-selected="false">Types &amp; GDP</button>
+                <button id="tab-frontier" role="tab" aria-selected="false" hidden>Frontier AI</button>
+                <button id="tab-dist" role="tab" aria-selected="false">Status</button>
                 <button id="tab-compare" role="tab" aria-selected="false">States</button>
                 <button id="tab-companies" role="tab" aria-selected="false">Companies</button>
               </div>
@@ -1090,29 +1090,23 @@
 
           <div class="card-subbar" id="subbar-frontier" hidden>
             <div class="tabs">
-              <button id="fr-metric-h100" class="active">H100 equiv (M)</button>
-              <button id="fr-metric-mw">Power (MW)</button>
-              <button id="fr-metric-capex">CapEx ($B)</button>
+              <button id="fr-metric-count" class="active">Clusters (#)</button>
+              <button id="fr-metric-capex">Reported CapEx ($B)</button>
             </div>
-            <div class="tabs">
-              <button id="fr-mode-clusters" class="active">Top US clusters</button>
-              <button id="fr-mode-owners">Cumulative by owner</button>
-            </div>
-            <span class="head-meta" style="margin-left:auto">Epoch AI · 45 US clusters (2018–2030)</span>
+            <span id="frontier-badge" class="head-meta" style="margin-left:auto">Epoch AI · 45 US clusters</span>
           </div>
 
           <div class="card-subbar" id="subbar-dist" hidden>
             <div class="tabs">
-              <button id="dist-mode-gdp" class="active">GDP Histogram &amp; Formula</button>
-              <button id="dist-mode-sector">BEA GDP Sectors</button>
-              <button id="dist-mode-types">Facility &amp; AI Types</button>
+              <button id="dist-mode-stage" class="active">By stage</button>
+              <button id="dist-mode-state-count">By state (#)</button>
+              <button id="dist-mode-state-pct">By state (%)</button>
             </div>
-            <select id="hist-metric" aria-label="Histogram variable" style="margin-left:auto"></select>
+            <span id="status-badge" class="head-meta" style="margin-left:auto"></span>
           </div>
 
           <div class="card-subbar" id="subbar-compare" hidden>
             <div class="tabs">
-              <button id="cmp-suitability">Suitability</button>
               <button id="cmp-bar" class="active">Percentile bars</button>
               <button id="cmp-parallel">Parallel coordinates</button>
             </div>
@@ -1300,16 +1294,17 @@
     const a = String(addr ?? '');
     const m = a.match(/(?:,|\s)\s*([A-Z]{2})\s+\d{5}\b/) || a.match(/,\s*([A-Z]{2})\b/);
     if (m && ABBR_TO_ID.has(m[1])) return ABBR_TO_ID.get(m[1]);
+    const nm = String(name ?? '').toLowerCase();
+    if (nm.includes('kansas city')) return ABBR_TO_ID.get('MO');
+    if (nm.includes('storey county')) return ABBR_TO_ID.get('NV');
+    if (nm.includes('phoenix')) return ABBR_TO_ID.get('AZ');
+    if (nm.includes('milam')) return ABBR_TO_ID.get('TX');
     const combined = `${a} ${name ?? ''}`.toLowerCase();
     for (const [fullName, abbr] of [...STATE_NAME_TO_ABBR.entries()].sort((x, y) => y[0].length - x[0].length)) {
       if (new RegExp(`\\b${fullName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(combined)) {
         return ABBR_TO_ID.get(abbr);
       }
     }
-    const nm = String(name ?? '').toLowerCase();
-    if (nm.includes('storey county')) return ABBR_TO_ID.get('NV');
-    if (nm.includes('phoenix')) return ABBR_TO_ID.get('AZ');
-    if (nm.includes('milam')) return ABBR_TO_ID.get('TX');
     return null;
   }
 
@@ -1924,6 +1919,7 @@
         current_mw: number(rec['Current power (MW)']),
         current_h100: number(rec['Current H100 equivalents']),
         current_capex: number(rec['Current total capital cost (2025 USD billions)']),
+        peak_capex_b: Math.max(0, number(rec['Current total capital cost (2025 USD billions)']) || 0),
       });
     }
     const epochTimelines = [];
@@ -1934,6 +1930,7 @@
       const mw = number(rec['Power (MW)']) ?? 0;
       const h100 = (number(rec['H100 equivalents']) ?? 0) / 1e6; // in millions
       const capex = number(rec['Total capital cost (2025 USD billions)']) ?? 0;
+      if (capex > meta.peak_capex_b) meta.peak_capex_b = capex;
       epochTimelines.push({
         cluster,
         owner: meta.owner,
@@ -1952,8 +1949,6 @@
 
     // 10. State comparison profile & parallel coordinates (with normalized & GDP metrics!)
     const cmpFields = [
-      ['Rep. MW/1M', 'pipe_mw_per_m_pop', 'rep. MW/1M'],
-      ['Rep. MW/$B', 'pipe_mw_per_b_gdp', 'rep. MW/$B'],
       ['AI Share', 'ai_share_pct', '%'],
       ['Ind. Elec.', 'industrial_electricity_price', '¢/kWh'],
       ['Land Price', 'land_price', '$/ac'],
@@ -2353,11 +2348,9 @@
     tlGroup: 'total', // 'total' | 'type'
     tlSpan: 'recent', // 'recent' (2018-2026) | 'all' (1998-2026)
     tlMilestoneFilter: 'highlights', // 'highlights' | 'all_models' | 'openai' | 'anthropic' | 'google' | 'meta' | 'xai_deepseek' | 'infra' | 'off'
-    frMetric: 'h100_m', // 'h100_m' | 'mw' | 'capex_b'
-    frMode: 'clusters', // 'clusters' | 'owners'
-    distMode: 'gdp', // 'gdp' | 'sector' | 'types'
-    histMetric: 'gdp_billions',
-    cmpMode: 'bar', // 'suitability' | 'bar' | 'parallel'
+    frMetric: 'count', // 'count' | 'capex_b'
+    distMode: 'stage', // 'stage' | 'state_count' | 'state_pct'
+    cmpMode: 'bar', // 'bar' | 'parallel'
     suitPreset: 'ai_campus',
     suitWeights: { power: 35, grid: 25, land: 20, water: 10, demand: 10 },
     coMode: 'ops', // 'ops' | 'offtakers'
@@ -2528,7 +2521,7 @@
   function syncSuitabilityControls() {
     const box = $('suitability-controls');
     if (!box) return;
-    const show = ctx.metric === 'Site suitability score' || (ctx.bottomTab === 'compare' && ctx.cmpMode === 'suitability');
+    const show = ctx.metric === 'Site suitability score';
     box.hidden = !show;
     const nw = normalizedSuitWeights();
     for (const p of SUITABILITY_PILLARS) {
@@ -4483,375 +4476,386 @@
     });
   }
 
-  // Tab 2: Epoch AI Frontier Clusters Timeline (2018–2030, H100 / MW / $B CapEx)
+  // Tab 2: Epoch AI Frontier AI Mega-Clusters by State (two-way linked with map; never blank)
   function buildFrontierSpec() {
     const d = getInner('comparison');
-    const field = ctx.frMetric;
-    const yTitle = field === 'h100_m' ? 'Compute (Millions of H100 equiv.)' : field === 'mw' ? 'Facility Power (MW)' : 'Total Capital Cost ($B, 2025 USD)';
-    const fmt = field === 'mw' ? ',.0f' : ',.2f';
-    let rows = data.epochTimelines.filter((r) => !ctx.selectedStates.length || ctx.selectedStates.includes(r.state_id));
-    if (!rows.length) return null;
+    const isCapex = ctx.frMetric === 'capex_b';
+    const byState = new Map();
+    let totalClusters = 0;
+    let totalCapexReported = 0;
 
-    if (ctx.frMode === 'clusters') {
-      // Pick top 8 clusters by peak value of the selected metric
-      const peakByCluster = new Map();
-      for (const r of rows) peakByCluster.set(r.cluster, Math.max(peakByCluster.get(r.cluster) || 0, r[field] || 0));
-      const topClusters = new Set([...peakByCluster.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]));
-      const plotRows = rows.filter((r) => topClusters.has(r.cluster) && r[field] > 0);
-      return datasetBase({
-        width: Math.max(140, d.width - 175),
-        height: Math.max(115, d.height - 46),
-        data: { values: plotRows },
-        mark: { type: 'line', point: { filled: true, size: 32 }, strokeWidth: 2, interpolate: 'monotone' },
-        encoding: {
-          x: { field: 'date', type: 'temporal', title: 'Milestone date (actual & projected)', axis: { format: '%Y', tickCount: 6 } },
-          y: { field, type: 'quantitative', title: yTitle, axis: { tickCount: 5 } },
-          color: {
-            field: 'cluster',
-            type: 'nominal',
-            title: 'Frontier Cluster',
-            scale: { scheme: 'tableau10' },
-            legend: { orient: 'right', labelLimit: 135, labelFontSize: 9, symbolSize: 40 },
-          },
-          tooltip: [
-            { field: 'cluster', title: 'Cluster' },
-            { field: 'owner', title: 'Owner' },
-            { field: 'state_abbr', title: 'State' },
-            { field: 'date', title: 'Date', type: 'temporal', format: '%Y-%m-%d' },
-            { field: 'h100_m', title: 'H100 equiv (M)', format: ',.2f' },
-            { field: 'mw', title: 'Power (MW)', format: ',.0f' },
-            { field: 'capex_b', title: 'CapEx ($B)', format: '$,.1f' },
-          ],
-        },
-      });
-    }
-
-    // Cumulative US Frontier Total by Owner across years 2022–2029 (last milestone per cluster <= year)
-    const years = [2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029];
-    const byCluster = new Map();
-    for (const r of rows) {
-      if (!byCluster.has(r.cluster)) byCluster.set(r.cluster, []);
-      byCluster.get(r.cluster).push(r);
-    }
-    const aggRows = [];
-    for (const yr of years) {
-      const ownerSum = new Map();
-      for (const [, pts] of byCluster) {
-        const latest = pts.filter((p) => p.year <= yr).at(-1);
-        if (!latest || !(latest[field] > 0)) continue;
-        ownerSum.set(latest.owner, (ownerSum.get(latest.owner) || 0) + latest[field]);
+    for (const cl of data.epochClusters) {
+      if (!cl.state_id) continue;
+      totalClusters++;
+      const hasCapex = Number.isFinite(cl.peak_capex_b) && cl.peak_capex_b > 0;
+      if (hasCapex) totalCapexReported++;
+      const st = stateById.get(cl.state_id);
+      let entry = byState.get(cl.state_id);
+      if (!entry) {
+        entry = {
+          state_id: cl.state_id,
+          state_name: st?.state_name || cl.state_abbr,
+          state_abbr: st?.state_abbr || cl.state_abbr,
+          cluster_count: 0,
+          capex_b: 0,
+          capex_rep_n: 0,
+          clusters: [],
+          owners: new Set(),
+          total_dcs: st?.data_center_count || 0,
+        };
+        byState.set(cl.state_id, entry);
       }
-      for (const [owner, val] of ownerSum) aggRows.push({ year: yr, owner, value: val });
+      entry.cluster_count++;
+      if (hasCapex) {
+        entry.capex_b += cl.peak_capex_b;
+        entry.capex_rep_n++;
+      }
+      entry.clusters.push(cl.name);
+      if (cl.owner && cl.owner !== 'Undisclosed') entry.owners.add(cl.owner);
     }
+
+    const allWithClusters = [...byState.values()].sort((a, b) =>
+      isCapex
+        ? b.capex_b - a.capex_b || b.cluster_count - a.cluster_count || a.state_name.localeCompare(b.state_name)
+        : b.cluster_count - a.cluster_count || b.capex_b - a.capex_b || a.state_name.localeCompare(b.state_name),
+    );
+    const picked = allWithClusters.slice(0, 12);
+    const pickedIds = new Set(picked.map((r) => r.state_id));
+
+    // Always include any selected state(s) — even those with 0 frontier clusters (e.g. CA)
+    const zeroSelected = [];
+    for (const sid of ctx.selectedStates) {
+      if (pickedIds.has(sid)) continue;
+      const existing = byState.get(sid);
+      if (existing) {
+        picked.push(existing);
+        pickedIds.add(sid);
+      } else {
+        const st = stateById.get(sid);
+        if (!st) continue;
+        const zeroRow = {
+          state_id: sid,
+          state_name: st.state_name,
+          state_abbr: st.state_abbr,
+          cluster_count: 0,
+          capex_b: 0,
+          capex_rep_n: 0,
+          clusters: [],
+          owners: new Set(),
+          total_dcs: st.data_center_count || 0,
+        };
+        picked.push(zeroRow);
+        pickedIds.add(sid);
+        zeroSelected.push(zeroRow);
+      }
+    }
+
+    // Update dynamic subbar badge (turns 0-cluster states like CA into a visible insight)
+    const badge = $('frontier-badge');
+    if (badge) {
+      if (zeroSelected.length) {
+        const z = zeroSelected[0];
+        badge.textContent = `${z.state_abbr}: 0 of ${totalClusters} frontier clusters (${z.total_dcs.toLocaleString('en-US')} total DCs)`;
+        badge.style.color = '#b54a00';
+        badge.style.fontWeight = '700';
+      } else {
+        badge.style.color = '';
+        badge.style.fontWeight = '';
+        badge.textContent = isCapex
+          ? `${totalCapexReported} / ${totalClusters} clusters report CapEx (2025 $B)`
+          : `${totalClusters} US clusters across ${allWithClusters.length} states · click bar to select`;
+      }
+    }
+
+    const rows = picked.map((r) => {
+      const value = isCapex ? r.capex_b : r.cluster_count;
+      const selected = ctx.selectedStates.includes(r.state_id);
+      const clustersPreview = r.clusters.length
+        ? (r.clusters.length > 4 ? `${r.clusters.slice(0, 4).join(', ')} (+${r.clusters.length - 4} more)` : r.clusters.join(', '))
+        : 'None in Epoch AI';
+      const ownersPreview = r.owners.size ? [...r.owners].slice(0, 5).join(', ') : '—';
+      let valueLabel;
+      if (r.cluster_count === 0) {
+        valueLabel = `0 (${r.total_dcs} total DCs)`;
+      } else if (isCapex) {
+        valueLabel = r.capex_rep_n > 0 ? `$${r.capex_b.toFixed(1)}B` : 'Not reported';
+      } else {
+        valueLabel = `${r.cluster_count}`;
+      }
+      return {
+        state_id: r.state_id,
+        state_name: r.state_name,
+        value,
+        value_label: valueLabel,
+        cluster_count: r.cluster_count,
+        capex_b: r.capex_b,
+        capex_coverage: r.cluster_count > 0 ? `${r.capex_rep_n} / ${r.cluster_count} clusters report CapEx` : '0 frontier clusters',
+        total_dcs: r.total_dcs,
+        clusters_list: clustersPreview,
+        owners_list: ownersPreview,
+        selected,
+      };
+    });
+
+    const sortOrder = rows.map((r) => r.state_name);
+    const maxVal = Math.max(1, ...rows.map((r) => r.value));
+    const xScale = { domain: [0, maxVal * 1.28], nice: false };
+
     return datasetBase({
-      width: Math.max(140, d.width - 140),
-      height: Math.max(115, d.height - 46),
-      data: { values: aggRows },
-      mark: { type: 'area', interpolate: 'monotone', opacity: 0.88 },
-      encoding: {
-        x: { field: 'year', type: 'ordinal', title: 'Year (cumulative frontier ramp)', axis: { labelAngle: 0 } },
-        y: { field: 'value', type: 'quantitative', title: yTitle, stack: 'zero', axis: { tickCount: 5 } },
-        color: {
-          field: 'owner',
-          type: 'nominal',
-          title: 'Owner',
-          scale: { scheme: 'tableau10' },
-          legend: { orient: 'right', labelLimit: 105, labelFontSize: 9 },
+      width: Math.max(140, d.width - 138),
+      height: Math.max(115, d.height - 34),
+      data: { values: rows },
+      layer: [
+        {
+          mark: { type: 'bar', cornerRadiusEnd: 2, cursor: 'pointer' },
+          encoding: {
+            y: { field: 'state_name', type: 'nominal', sort: sortOrder, title: null, axis: { labelLimit: 100, labelFontSize: 9.5 } },
+            x: {
+              field: 'value',
+              type: 'quantitative',
+              title: isCapex ? 'Reported CapEx (2025 $B, current/projected)' : 'Frontier AI mega-clusters (Epoch AI)',
+              scale: xScale,
+              axis: { tickCount: 5, tickMinStep: isCapex ? 10 : 1, format: isCapex ? '$,.0f' : ',.0f' },
+            },
+            color: { condition: { test: 'datum.selected', value: '#0072b2' }, value: '#7fa8a3' },
+            tooltip: [
+              { field: 'state_name', title: 'State' },
+              { field: 'cluster_count', title: 'Frontier AI clusters', format: ',' },
+              { field: 'capex_b', title: 'Reported CapEx (2025 $B)', format: '$,.1f' },
+              { field: 'capex_coverage', title: 'CapEx reporting' },
+              { field: 'total_dcs', title: 'All Compute Atlas DCs', format: ',' },
+              { field: 'clusters_list', title: 'Named clusters' },
+              { field: 'owners_list', title: 'Owners' },
+            ],
+          },
         },
-        tooltip: [
-          { field: 'year', title: 'Year' },
-          { field: 'owner', title: 'Owner' },
-          { field: 'value', title: yTitle, format: fmt },
-        ],
-      },
+        {
+          mark: { type: 'text', align: 'left', dx: 4, fontSize: 9, fontWeight: 600 },
+          encoding: {
+            y: { field: 'state_name', type: 'nominal', sort: sortOrder },
+            x: { field: 'value', type: 'quantitative', scale: xScale },
+            text: { field: 'value_label', type: 'nominal' },
+            color: { condition: { test: 'datum.cluster_count === 0', value: '#b54a00' }, value: '#334e5c' },
+          },
+        },
+      ],
+      resolve: { scale: { x: 'shared', y: 'shared' } },
     });
   }
 
-  // Tab 3: BEA GDP Histogram / Formula, Industry Sectors & Facility/AI Type Distribution
+  // Tab 3: Build-out Status (Operational vs. Building / Permitted / Proposed / Cancelled)
+  const STATUS_STAGES = [
+    { key: 'operational', label: 'Operational', color: '#238b45', order: 0 },
+    { key: 'under_construction', label: 'Building', color: '#ff7f0e', order: 1 },
+    { key: 'permitted', label: 'Permitted', color: '#9467bd', order: 2 },
+    { key: 'proposed', label: 'Proposed', color: '#1f77b4', order: 3 },
+    { key: 'cancelled', label: 'Cancelled', color: '#7f7f7f', order: 4 },
+  ];
+  const STATUS_DOMAIN = STATUS_STAGES.map((s) => s.label);
+  const STATUS_COLORS = STATUS_STAGES.map((s) => s.color);
+  const ALL_STATUS_KEYS = STATUS_STAGES.map((s) => s.key);
+  const STATUS_META = new Map(STATUS_STAGES.map((s) => [s.key, s]));
+
+  function toggleStatusFilter(statusKey, multi) {
+    if (!statusKey || !ALL_STATUS_KEYS.includes(statusKey)) return;
+    if (multi) {
+      if (ctx.statuses.length === ALL_STATUS_KEYS.length) {
+        ctx.statuses = [statusKey];
+      } else if (ctx.statuses.includes(statusKey)) {
+        const next = ctx.statuses.filter((k) => k !== statusKey);
+        ctx.statuses = next.length ? next : ALL_STATUS_KEYS.slice();
+      } else {
+        ctx.statuses = [...ctx.statuses, statusKey];
+      }
+    } else {
+      ctx.statuses = (ctx.statuses.length === 1 && ctx.statuses[0] === statusKey)
+        ? ALL_STATUS_KEYS.slice()
+        : [statusKey];
+    }
+    if (!ctx.showFacilities) {
+      ctx.showFacilities = true;
+      $('facilities-toggle').checked = true;
+    }
+    document.querySelectorAll('#facility-status-filter input').forEach((c) => {
+      c.checked = ctx.statuses.includes(c.value);
+    });
+    renderMap();
+    if (ctx.bottomTab === 'dist') renderComparison();
+  }
+
   function buildDistSpec() {
     const d = getInner('comparison');
-    const dcSet = data.facilityDC.filter((f) => facilityMatchesGeo(f));
+    const dcSet = data.facilityDC.filter((f) => facilityMatchesGeo(f) && facilityMatchesTime(f));
+    const totalScope = dcSet.length;
+    const opN = dcSet.filter((f) => f.status === 'operational').length;
+    const pipeN = dcSet.filter((f) => PIPELINE_STATUSES.has(f.status)).length;
+    const cancN = dcSet.filter((f) => f.status === 'cancelled').length;
 
-    if (ctx.distMode === 'types') {
-      const allSet = data.facilities.filter((f) => facilityMatchesGeo(f));
-      const aiOrder = ['Confirmed AI', 'Likely AI', 'Mixed Use', 'Traditional / Unclassified'];
-      const aiColors = ['#0072B2', '#56B4E9', '#E69F00', '#9ab0b8'];
-      const aiCounts = new Map(aiOrder.map((k) => [k, { count: 0, gw: 0 }]));
+    const badge = $('status-badge');
+    if (badge) {
+      if (totalScope > 0) {
+        const pOp = Math.round((opN / totalScope) * 100);
+        const pPipe = Math.round((pipeN / totalScope) * 100);
+        const pCanc = Math.round((cancN / totalScope) * 100);
+        badge.textContent = `${geoScopeLabel()} · ${pOp}% built · ${pPipe}% pipeline · ${pCanc}% cancelled`;
+      } else {
+        badge.textContent = `${geoScopeLabel()} · 0 data centers`;
+      }
+    }
+
+    if (ctx.distMode === 'stage') {
+      const acc = new Map(STATUS_STAGES.map((s) => [s.key, { count: 0, mw: 0, mw_rep: 0 }]));
       for (const f of dcSet) {
-        const entry = aiCounts.get(f.ai_group);
-        if (entry) {
-          entry.count++;
-          entry.gw += (f.total_mw || 0) / 1000;
+        const slot = acc.get(f.status);
+        if (!slot) continue;
+        slot.count++;
+        const val = f.status === 'operational'
+          ? (Number.isFinite(f.capacity_operational_mw) ? f.capacity_operational_mw : null)
+          : (Number.isFinite(f.capacity_planned_mw) ? f.capacity_planned_mw : null);
+        if (val != null) {
+          slot.mw += val;
+          slot.mw_rep++;
         }
       }
-      const fmtGwTag = (v) => (v >= 10 ? v.toFixed(0) : v.toFixed(1));
-      const aiRows = aiOrder.map((label) => ({
-        label,
-        count: aiCounts.get(label).count,
-        gw: aiCounts.get(label).gw,
-        tag: `${aiCounts.get(label).count.toLocaleString()} (${fmtGwTag(aiCounts.get(label).gw)} GW)`,
-      }));
-
-      const typeOrder = ['Data center', 'Power generation', 'Crypto mining'];
-      const typeColors = ['#0f6d61', '#D55E00', '#6c4ce6'];
-      const typeCounts = new Map(typeOrder.map((k) => [k, { count: 0, gw: 0 }]));
-      for (const f of allSet) {
-        const lbl = f.facility_type === 'data_center' ? 'Data center' : f.facility_type === 'power_generation' ? 'Power generation' : 'Crypto mining';
-        const entry = typeCounts.get(lbl);
-        if (entry) {
-          entry.count++;
-          entry.gw += (f.total_mw || 0) / 1000;
-        }
-      }
-      const typeRows = typeOrder.map((label) => ({
-        label,
-        count: typeCounts.get(label).count,
-        gw: typeCounts.get(label).gw,
-        tag: `${typeCounts.get(label).count.toLocaleString()} (${fmtGwTag(typeCounts.get(label).gw)} GW)`,
-      }));
-
-      const halfW = Math.max(125, Math.floor((d.width - 235) / 2));
-      const makeCountBar = (rows, title, domain, range) => {
-        const maxCount = Math.max(1, ...rows.map((r) => r.count));
-        const xScale = { domain: [0, Math.ceil(maxCount * 1.55)], nice: false };
+      const isFiltered = ctx.statuses.length < ALL_STATUS_KEYS.length;
+      const rows = STATUS_STAGES.map((st) => {
+        const a = acc.get(st.key);
+        const pct = totalScope > 0 ? (a.count / totalScope) * 100 : 0;
+        const covPct = a.count > 0 ? Math.round((a.mw_rep / a.count) * 100) : 0;
         return {
-          title: { text: title, fontSize: 10, color: '#2e4b55', anchor: 'start' },
-          width: halfW,
-          height: Math.max(95, d.height - 54),
-          data: { values: rows },
-          layer: [
-            {
-              mark: { type: 'bar', cornerRadiusEnd: 2 },
-              encoding: {
-                y: { field: 'label', type: 'nominal', sort: domain, title: null, axis: { labelLimit: 105, labelFontSize: 9.5 } },
-                x: { field: 'count', type: 'quantitative', title: 'Facilities', scale: xScale, axis: { tickCount: 4 } },
-                color: { field: 'label', type: 'nominal', legend: null, scale: { domain, range } },
-                tooltip: [
-                  { field: 'label', title: 'Category' },
-                  { field: 'count', title: 'Facilities', format: ',' },
-                  { field: 'gw', title: 'Reported capacity (GW)', format: ',.1f' },
-                ],
-              },
-            },
-            {
-              mark: { type: 'text', align: 'left', dx: 4, fontSize: 8.8, color: '#334e5c', fontWeight: 600 },
-              encoding: {
-                y: { field: 'label', type: 'nominal', sort: domain },
-                x: { field: 'count', type: 'quantitative', scale: xScale },
-                text: { field: 'tag', type: 'nominal' },
-              },
-            },
-          ],
-          resolve: { scale: { x: 'shared', y: 'shared' } },
+          status_key: st.key,
+          stage: st.label,
+          active: ctx.statuses.includes(st.key),
+          count: a.count,
+          share_pct: pct,
+          gw: a.mw / 1000,
+          mw_coverage: a.count > 0 ? `${a.mw_rep} / ${a.count} DCs (${covPct}%)` : '0 / 0 DCs',
+          tag: `${a.count.toLocaleString('en-US')} (${pct.toFixed(0)}%)`,
         };
-      };
+      });
+      const maxCount = Math.max(1, ...rows.map((r) => r.count));
+      const xScale = { domain: [0, Math.ceil(maxCount * 1.28)], nice: false };
       return datasetBase({
-        spacing: 22,
-        hconcat: [
-          makeCountBar(aiRows, 'Data Centers by AI Classification', aiOrder, aiColors),
-          makeCountBar(typeRows, 'All Compute Atlas Facility Types', typeOrder, typeColors),
+        width: Math.max(140, d.width - 130),
+        height: Math.max(115, d.height - 36),
+        data: { values: rows },
+        layer: [
+          {
+            mark: { type: 'bar', cornerRadiusEnd: 2, cursor: 'pointer', stroke: isFiltered ? '#1c313a' : null },
+            encoding: {
+              y: { field: 'stage', type: 'nominal', sort: STATUS_DOMAIN, title: null, axis: { labelLimit: 95, labelFontSize: 10 } },
+              x: { field: 'count', type: 'quantitative', title: 'Data centers (click bar to filter map · Ctrl+click multi)', scale: xScale, axis: { tickCount: 5, format: ',.0f' } },
+              color: { field: 'stage', type: 'nominal', legend: null, scale: { domain: STATUS_DOMAIN, range: STATUS_COLORS } },
+              opacity: { condition: { test: 'datum.active', value: 0.96 }, value: 0.22 },
+              strokeWidth: { condition: { test: `${isFiltered ? 'datum.active' : 'false'}`, value: 1.2 }, value: 0 },
+              tooltip: [
+                { field: 'stage', title: 'Build-out stage' },
+                { field: 'count', title: 'Data centers', format: ',' },
+                { field: 'share_pct', title: 'Share of scope (%)', format: '.1f' },
+                { field: 'gw', title: 'Reported capacity (GW)', format: ',.1f' },
+                { field: 'mw_coverage', title: 'MW reporting coverage' },
+              ],
+            },
+          },
+          {
+            mark: { type: 'text', align: 'left', dx: 5, fontSize: 9.5, color: '#334e5c', fontWeight: 600, cursor: 'pointer' },
+            encoding: {
+              y: { field: 'stage', type: 'nominal', sort: STATUS_DOMAIN },
+              x: { field: 'count', type: 'quantitative', scale: xScale },
+              text: { field: 'tag', type: 'nominal' },
+              opacity: { condition: { test: 'datum.active', value: 1 }, value: 0.42 },
+            },
+          },
         ],
-        resolve: { scale: { color: 'independent', stroke: 'independent' } },
+        resolve: { scale: { x: 'shared', y: 'shared' } },
       });
     }
 
-    if (ctx.distMode === 'gdp') {
-      // Left: Histogram of State GDP (or selected metric) across 51 states
-      // Right: BEA GDP Income Formula (Compensation + Gross Operating Surplus + Net Taxes = GDP)
-      const hMeta = STATE_VAR_META[ctx.histMetric] || STATE_VAR_META.gdp_billions;
-      const histRows = states
-        .filter((s) => Number.isFinite(s[ctx.histMetric]))
-        .map((s) => ({
-          state_name: s.state_name,
-          value: s[ctx.histMetric],
-          selected: ctx.selectedStates.includes(s.state_id) ? 'Selected' : 'Other states',
-        }));
-
-      // BEA GDP Income Formula breakdown for selected states (or Top 5 + US Average)
-      const targetStates = ctx.selectedStates.length
-        ? ctx.selectedStates.map((id) => stateById.get(id)).filter(Boolean)
-        : ['CA', 'TX', 'VA', 'WY', 'NM'].map((ab) => stateById.get(ABBR_TO_ID.get(ab))).filter(Boolean);
-      const formulaRows = [];
-      for (const s of targetStates) {
-        if (!Number.isFinite(s.gdp_billions)) continue;
-        const tot = s.gdp_billions;
-        formulaRows.push(
-          { state: s.state_abbr, component: 'Compensation (wages)', pct: (s.gdp_compensation_b / tot) * 100, dollars_b: s.gdp_compensation_b, gdp_b: tot },
-          { state: s.state_abbr, component: 'Gross Operating Surplus', pct: (s.gdp_gos_b / tot) * 100, dollars_b: s.gdp_gos_b, gdp_b: tot },
-          { state: s.state_abbr, component: 'Net Taxes (TOPI)', pct: (s.gdp_taxes_b / tot) * 100, dollars_b: s.gdp_taxes_b, gdp_b: tot },
-        );
+    // By state (# or %): Top 10 states by total DCs + any selected state(s)
+    const isPct = ctx.distMode === 'state_pct';
+    const byState = new Map();
+    for (const f of data.facilityDC) {
+      if (!facilityMatchesTime(f)) continue;
+      let sEntry = byState.get(f.state_id);
+      if (!sEntry) {
+        const st = stateById.get(f.state_id);
+        sEntry = {
+          state_id: f.state_id,
+          state_name: st?.state_name || f.state,
+          state_abbr: st?.state_abbr || f.state,
+          total: 0,
+          counts: new Map(STATUS_STAGES.map((x) => [x.key, 0])),
+        };
+        byState.set(f.state_id, sEntry);
       }
-
-      const halfW = Math.max(120, Math.floor((d.width - 115) / 2));
-      return datasetBase({
-        hconcat: [
-          {
-            title: { text: `Distribution: ${hMeta.label}`, fontSize: 10, color: '#2e4b55', anchor: 'start' },
-            width: halfW,
-            height: Math.max(95, d.height - 56),
-            data: { values: histRows },
-            mark: { type: 'bar', cornerRadiusTopLeft: 2, cornerRadiusTopRight: 2 },
-            encoding: {
-              x: { field: 'value', bin: { maxbins: 12 }, title: hMeta.label, axis: { tickCount: 5 } },
-              y: { aggregate: 'count', title: 'States', axis: { tickMinStep: 1 } },
-              color: {
-                field: 'selected',
-                type: 'nominal',
-                scale: { domain: ['Selected', 'Other states'], range: ['#D55E00', '#69a2b0'] },
-                legend: null,
-              },
-              tooltip: [
-                { field: 'value', bin: { maxbins: 12 }, title: hMeta.label },
-                { aggregate: 'count', title: 'Number of states' },
-              ],
-            },
-          },
-          {
-            title: { text: 'How BEA Calculates GDP (Income Share %)', fontSize: 10, color: '#2e4b55', anchor: 'start' },
-            width: halfW,
-            height: Math.max(95, d.height - 56),
-            data: { values: formulaRows },
-            mark: { type: 'bar' },
-            encoding: {
-              y: { field: 'state', type: 'nominal', title: null, sort: targetStates.map((s) => s.state_abbr) },
-              x: { field: 'pct', type: 'quantitative', title: '% of State GDP', stack: 'zero', scale: { domain: [0, 100] } },
-              color: {
-                field: 'component',
-                type: 'nominal',
-                title: null,
-                scale: {
-                  domain: ['Compensation (wages)', 'Gross Operating Surplus', 'Net Taxes (TOPI)'],
-                  range: ['#0072B2', '#009E73', '#E69F00'],
-                },
-                legend: { orient: 'bottom', columns: 2, labelFontSize: 8.5, symbolSize: 36 },
-              },
-              tooltip: [
-                { field: 'state', title: 'State' },
-                { field: 'component', title: 'GDP Component' },
-                { field: 'pct', title: 'Share (%)', format: '.1f' },
-                { field: 'dollars_b', title: '2025 Value ($B)', format: '$,.1f' },
-                { field: 'gdp_b', title: 'Total State GDP ($B)', format: '$,.1f' },
-              ],
-            },
-          },
-        ],
-        resolve: { scale: { color: 'independent', stroke: 'independent' } },
-      });
+      sEntry.total++;
+      if (sEntry.counts.has(f.status)) sEntry.counts.set(f.status, sEntry.counts.get(f.status) + 1);
     }
-
-    // BEA GDP Industry Sector Mix (SAGDP2 2025) for selected states or key contrast states
-    const targetStates = ctx.selectedStates.length
-      ? ctx.selectedStates.map((id) => stateById.get(id)).filter(Boolean)
-      : ['CA', 'VA', 'TX', 'WY', 'NM', 'OH'].map((ab) => stateById.get(ABBR_TO_ID.get(ab))).filter(Boolean);
-    const secRows = [];
-    const sectors = [
-      ['Information (Tech)', 'info_share_pct'],
-      ['Finance & Real Estate', 'fire_share_pct'],
-      ['Prof. & Tech Services', 'prof_tech_share_pct'],
-      ['Manufacturing', 'mfg_share_pct'],
-      ['Mining & Energy', 'mining_share_pct'],
-      ['Construction', 'construction_share_pct'],
-      ['Utilities', 'utilities_share_pct'],
-    ];
-    for (const s of targetStates) {
-      for (const [label, key] of sectors) {
-        if (Number.isFinite(s[key])) {
-          secRows.push({ state: s.state_abbr, sector: label, share: s[key], mw_per_gdp: s.pipe_mw_per_b_gdp });
-        }
+    const allSorted = [...byState.values()].sort((a, b) => b.total - a.total || a.state_name.localeCompare(b.state_name));
+    const picked = allSorted.slice(0, 10);
+    const pickedIds = new Set(picked.map((r) => r.state_id));
+    for (const sid of ctx.selectedStates) {
+      if (pickedIds.has(sid)) continue;
+      const found = byState.get(sid);
+      if (found) {
+        picked.push(found);
+        pickedIds.add(sid);
+      }
+    }
+    const sortOrder = picked.map((r) => r.state_name);
+    const rows = [];
+    for (const r of picked) {
+      for (const st of STATUS_STAGES) {
+        const cnt = r.counts.get(st.key) || 0;
+        if (cnt === 0) continue;
+        rows.push({
+          state_id: r.state_id,
+          state_name: r.state_name,
+          stage: st.label,
+          order: st.order,
+          count: cnt,
+          total: r.total,
+          share_pct: r.total > 0 ? (cnt / r.total) * 100 : 0,
+          selected: ctx.selectedStates.includes(r.state_id),
+        });
       }
     }
     return datasetBase({
-      width: Math.max(140, d.width - 155),
-      height: Math.max(115, d.height - 46),
-      data: { values: secRows },
-      mark: { type: 'bar' },
+      width: Math.max(140, d.width - 130),
+      height: Math.max(115, d.height - 52),
+      data: { values: rows },
+      mark: { type: 'bar', cursor: 'pointer' },
       encoding: {
-        y: { field: 'state', type: 'nominal', title: null, sort: targetStates.map((s) => s.state_abbr) },
-        x: { field: 'share', type: 'quantitative', title: 'Selected BEA Industry Sectors (% of State GDP)', stack: 'zero' },
+        y: { field: 'state_name', type: 'nominal', sort: sortOrder, title: null, axis: { labelLimit: 98, labelFontSize: 9.5 } },
+        x: isPct
+          ? { field: 'share_pct', type: 'quantitative', title: 'Share of state data centers (%)', stack: 'normalize', axis: { format: '.0%', tickCount: 5 } }
+          : { field: 'count', type: 'quantitative', title: 'Data centers by build-out stage', stack: 'zero', axis: { tickCount: 5, format: ',.0f' } },
         color: {
-          field: 'sector',
+          field: 'stage',
           type: 'nominal',
-          title: 'BEA Sector',
-          scale: { scheme: 'tableau10' },
-          legend: { orient: 'right', labelLimit: 115, labelFontSize: 8.5, symbolSize: 38 },
+          title: null,
+          scale: { domain: STATUS_DOMAIN, range: STATUS_COLORS },
+          legend: { orient: 'top', direction: 'horizontal', columns: 5, labelFontSize: 8.8, symbolSize: 42, offset: 4 },
+        },
+        order: { field: 'order', type: 'quantitative', sort: 'ascending' },
+        opacity: {
+          condition: { test: `${ctx.selectedStates.length === 0 ? 'true' : 'datum.selected'}`, value: 0.95 },
+          value: 0.42,
         },
         tooltip: [
-          { field: 'state', title: 'State' },
-          { field: 'sector', title: 'Industry sector' },
-          { field: 'share', title: 'Share of GDP (%)', format: '.1f' },
-          { field: 'mw_per_gdp', title: 'Reported planned MW / $1B GDP', format: ',.1f' },
+          { field: 'state_name', title: 'State' },
+          { field: 'stage', title: 'Build-out stage' },
+          { field: 'count', title: 'Data centers', format: ',' },
+          { field: 'share_pct', title: 'Share of state (%)', format: '.1f' },
+          { field: 'total', title: 'Total state DCs', format: ',' },
         ],
       },
     });
   }
 
-  // Tab 4: State Comparison (Suitability Scorecard | Grouped Percentile Bars | Parallel Coordinates)
+  // Tab 4: State Comparison (Grouped Percentile Bars | Parallel Coordinates)
   function buildStateCompareSpec() {
     const d = getInner('comparison');
-    if (ctx.cmpMode === 'suitability') {
-      const nw = normalizedSuitWeights();
-      const scored = states
-        .map((s) => ({ ...s, suitability_score: computeSuitabilityScore(s) }))
-        .filter((s) => Number.isFinite(s.suitability_score))
-        .sort((a, b) => b.suitability_score - a.suitability_score);
-      const targetStates = ctx.selectedStates.length
-        ? ctx.selectedStates.map((id) => scored.find((s) => s.state_id === id)).filter(Boolean)
-        : scored.slice(0, 4);
-      const orderCats = ['Overall', ...SUITABILITY_PILLARS.map((p) => p.label)];
-      const rows = [];
-      targetStates.forEach((s, slot) => {
-        rows.push({
-          state_id: s.state_id,
-          state_name: s.state_name,
-          state_short: s.state_abbr,
-          slot,
-          pillar: 'Overall',
-          score: s.suitability_score,
-          weight_label: '100% total',
-          raw_label: `${s.suitability_score.toFixed(1)} / 100`,
-        });
-        for (const p of SUITABILITY_PILLARS) {
-          if (!Number.isFinite(s[p.field])) continue;
-          const rawVal = s[p.rawField];
-          rows.push({
-            state_id: s.state_id,
-            state_name: s.state_name,
-            state_short: s.state_abbr,
-            slot,
-            pillar: p.label,
-            score: s[p.field],
-            weight_label: `${Math.round(nw[p.key])}% weight`,
-            raw_label: Number.isFinite(rawVal) ? p.rawFmt(rawVal) : '—',
-          });
-        }
-      });
-      return datasetBase({
-        width: Math.max(130, d.width - 118),
-        height: Math.max(115, d.height - 46),
-        data: { values: rows },
-        mark: { type: 'bar', cornerRadiusEnd: 2 },
-        encoding: {
-          x: { field: 'pillar', type: 'nominal', sort: orderCats, title: null, axis: { labelAngle: 0, labelLimit: 72, labelFontSize: 9.5 } },
-          xOffset: { field: 'state_short', type: 'nominal', sort: targetStates.map((s) => s.state_abbr) },
-          y: { field: 'score', type: 'quantitative', scale: { domain: [0, 100] }, title: 'Suitability score (0–100)', axis: { tickCount: 5 } },
-          color: {
-            field: 'state_short',
-            type: 'nominal',
-            sort: targetStates.map((s) => s.state_abbr),
-            title: ctx.selectedStates.length ? 'Selected' : 'Top 4',
-            scale: { range: orderedColors },
-            legend: { orient: 'right', symbolSize: 52, labelFontSize: 9.5, titleFontSize: 9.5 },
-          },
-          tooltip: [
-            { field: 'state_name', title: 'State' },
-            { field: 'pillar', title: 'RSP Pillar' },
-            { field: 'score', title: 'Score (0–100)', format: '.1f' },
-            { field: 'raw_label', title: 'Underlying value' },
-            { field: 'weight_label', title: 'Active weight' },
-          ],
-        },
-      });
-    }
     if (ctx.cmpMode === 'bar') {
       const rows = data.profile
         .filter((r) => ctx.selectedStates.includes(r.state_id) && r.percentile_rank != null)
@@ -4925,8 +4929,8 @@
   async function renderComparison() {
     const tabMap = {
       timeline: ['tab-timeline', 'subbar-timeline', 'ANNOUNCEMENT TIMELINE (2018–2026)'],
-      frontier: ['tab-frontier', 'subbar-frontier', 'EPOCH AI FRONTIER COMPUTE (2018–2030)'],
-      dist: ['tab-dist', 'subbar-dist', 'TYPE DISTRIBUTION & BEA GDP'],
+      frontier: ['tab-frontier', 'subbar-frontier', 'FRONTIER AI CLUSTERS (EPOCH AI)'],
+      dist: ['tab-dist', 'subbar-dist', 'BUILD-OUT STATUS (COMPUTE ATLAS)'],
       compare: ['tab-compare', 'subbar-compare', 'STATE PROFILE COMPARISON'],
       companies: ['tab-companies', 'subbar-companies', 'OPERATORS & POWER OFFTAKERS'],
     };
@@ -4981,34 +4985,44 @@
     }
 
     if (ctx.bottomTab === 'frontier') {
-      $('fr-metric-h100').classList.toggle('active', ctx.frMetric === 'h100_m');
-      $('fr-metric-mw').classList.toggle('active', ctx.frMetric === 'mw');
+      $('fr-metric-count').classList.toggle('active', ctx.frMetric === 'count');
       $('fr-metric-capex').classList.toggle('active', ctx.frMetric === 'capex_b');
-      $('fr-mode-clusters').classList.toggle('active', ctx.frMode === 'clusters');
-      $('fr-mode-owners').classList.toggle('active', ctx.frMode === 'owners');
-      const spec = buildFrontierSpec();
-      if (!spec) {
-        showMessage(nodes.comparison, 'No Epoch AI frontier clusters located in the selected state(s). Clear state selection to see all 45 US clusters.');
-        return;
+      const v = await embed('comparison', buildFrontierSpec());
+      if (v) {
+        v.addEventListener('pointermove', (_, item) => setHoveredState(item?.datum?.state_id ?? null));
+        v.addEventListener('click', (event, item) => {
+          const id = item?.datum?.state_id;
+          if (id != null) selectState(id, event.ctrlKey || event.metaKey);
+        });
       }
-      await embed('comparison', spec);
       return;
     }
 
     if (ctx.bottomTab === 'dist') {
-      $('dist-mode-gdp').classList.toggle('active', ctx.distMode === 'gdp');
-      $('dist-mode-sector').classList.toggle('active', ctx.distMode === 'sector');
-      $('dist-mode-types').classList.toggle('active', ctx.distMode === 'types');
-      $('hist-metric').hidden = ctx.distMode !== 'gdp';
-      await embed('comparison', buildDistSpec());
+      $('dist-mode-stage').classList.toggle('active', ctx.distMode === 'stage');
+      $('dist-mode-state-count').classList.toggle('active', ctx.distMode === 'state_count');
+      $('dist-mode-state-pct').classList.toggle('active', ctx.distMode === 'state_pct');
+      const v = await embed('comparison', buildDistSpec());
+      if (v) {
+        if (ctx.distMode === 'stage') {
+          v.addEventListener('click', (event, item) => {
+            const key = item?.datum?.status_key;
+            if (key) toggleStatusFilter(key, event.ctrlKey || event.metaKey);
+          });
+        } else {
+          v.addEventListener('pointermove', (_, item) => setHoveredState(item?.datum?.state_id ?? null));
+          v.addEventListener('click', (event, item) => {
+            const id = item?.datum?.state_id;
+            if (id != null) selectState(id, event.ctrlKey || event.metaKey);
+          });
+        }
+      }
       return;
     }
 
     if (ctx.bottomTab === 'compare') {
-      $('cmp-suitability').classList.toggle('active', ctx.cmpMode === 'suitability');
       $('cmp-bar').classList.toggle('active', ctx.cmpMode === 'bar');
       $('cmp-parallel').classList.toggle('active', ctx.cmpMode === 'parallel');
-      syncSuitabilityControls();
       if (!ctx.selectedStates.length && ctx.cmpMode === 'bar') {
         if (views.comparison) { views.comparison.finalize(); views.comparison = null; }
         showMessage(nodes.comparison, 'No states selected.');
@@ -5180,15 +5194,6 @@
       countySelect.value = '';
     };
 
-    // Populate histogram metric select (Types & GDP tab)
-    for (const v of STATE_DRIVER_VARS) {
-      const opt = document.createElement('option');
-      opt.value = v.key;
-      opt.textContent = v.label;
-      $('hist-metric').append(opt);
-    }
-    $('hist-metric').value = ctx.histMetric;
-
     // Map metric & granularity
     $('metric').onchange = () => {
       ctx.metric = $('metric').value;
@@ -5230,6 +5235,7 @@
       ctx.types = checkedValues('facility-type-filter');
       ctx.statuses = checkedValues('facility-status-filter');
       renderMap();
+      if (ctx.bottomTab === 'dist' && ctx.distMode === 'stage') renderComparison();
     };
     $('facility-type-filter').addEventListener('change', onFacilityFilter);
     $('facility-status-filter').addEventListener('change', onFacilityFilter);
@@ -5305,20 +5311,15 @@
       renderComparison();
     };
 
-    $('fr-metric-h100').onclick = () => { ctx.frMetric = 'h100_m'; renderComparison(); };
-    $('fr-metric-mw').onclick = () => { ctx.frMetric = 'mw'; renderComparison(); };
+    $('fr-metric-count').onclick = () => { ctx.frMetric = 'count'; renderComparison(); };
     $('fr-metric-capex').onclick = () => { ctx.frMetric = 'capex_b'; renderComparison(); };
-    $('fr-mode-clusters').onclick = () => { ctx.frMode = 'clusters'; renderComparison(); };
-    $('fr-mode-owners').onclick = () => { ctx.frMode = 'owners'; renderComparison(); };
 
-    $('dist-mode-gdp').onclick = () => { ctx.distMode = 'gdp'; renderComparison(); };
-    $('dist-mode-sector').onclick = () => { ctx.distMode = 'sector'; renderComparison(); };
-    $('dist-mode-types').onclick = () => { ctx.distMode = 'types'; renderComparison(); };
-    $('hist-metric').onchange = () => { ctx.histMetric = $('hist-metric').value; renderComparison(); };
+    $('dist-mode-stage').onclick = () => { ctx.distMode = 'stage'; renderComparison(); };
+    $('dist-mode-state-count').onclick = () => { ctx.distMode = 'state_count'; renderComparison(); };
+    $('dist-mode-state-pct').onclick = () => { ctx.distMode = 'state_pct'; renderComparison(); };
 
-    $('cmp-suitability').onclick = () => { ctx.cmpMode = 'suitability'; syncSuitabilityControls(); renderComparison(); };
-    $('cmp-bar').onclick = () => { ctx.cmpMode = 'bar'; syncSuitabilityControls(); renderComparison(); };
-    $('cmp-parallel').onclick = () => { ctx.cmpMode = 'parallel'; syncSuitabilityControls(); renderComparison(); };
+    $('cmp-bar').onclick = () => { ctx.cmpMode = 'bar'; renderComparison(); };
+    $('cmp-parallel').onclick = () => { ctx.cmpMode = 'parallel'; renderComparison(); };
 
     // Site Suitability presets & weight sliders (RSP Index)
     let suitTimer = null;
@@ -5329,9 +5330,6 @@
         if (ctx.metric === 'Site suitability score') {
           renderMap();
           renderRanking();
-        }
-        if (ctx.bottomTab === 'compare' && ctx.cmpMode === 'suitability') {
-          renderComparison();
         }
       }, 60);
     };
@@ -5412,6 +5410,8 @@
       ctx.countyPreset = 'urban_shift';
       ctx.bottomTab = 'timeline';
       ctx.tlMetric = 'count';
+      ctx.frMetric = 'count';
+      ctx.distMode = 'stage';
       ctx.cmpMode = 'bar';
       ctx.suitPreset = 'ai_campus';
       ctx.suitWeights = { power: 35, grid: 25, land: 20, water: 10, demand: 10 };
@@ -5431,6 +5431,7 @@
     nodes.map.addEventListener('pointerleave', () => clearHoveredGeo());
     nodes.ranking.addEventListener('pointerleave', () => clearHoveredGeo());
     nodes.scatter.addEventListener('pointerleave', () => clearHoveredGeo());
+    nodes.comparison.addEventListener('pointerleave', () => clearHoveredGeo());
     nodes.map.addEventListener('wheel', (ev) => {
       ev.preventDefault();
       ctx.zoom = Math.min(9, Math.max(0.7, ctx.zoom * (ev.deltaY > 0 ? 0.86 : 1.16)));
