@@ -443,15 +443,6 @@
         border-radius: 50%;
         flex: none;
       }
-      .era-note {
-        font-size: 9.5px;
-        color: #5f757e;
-        background: #f5f9f9;
-        border-left: 2.5px solid var(--teal);
-        padding: 4px 6px;
-        border-radius: 0 4px 4px 0;
-        line-height: 1.3;
-      }
 
       /* ── 2×2 Coordinated Dashboard Grid ──────────────────────────────── */
       #grid {
@@ -837,7 +828,7 @@
         DATA CENTER <b>ATLAS</b><span> / US AI Siting, Power, Water &amp; GDP</span>
       </div>
       <div class="kpi-strip" aria-live="polite">
-        <div class="kpi-pill" title="Data centers matching current era, state, and year filters">
+        <div class="kpi-pill" title="Data centers matching current state and year filters">
           <strong id="kpi-count">—</strong><span>Data centers</span>
         </div>
       </div>
@@ -852,15 +843,6 @@
           <span>SITING FILTERS</span>
           <button id="sidebar-collapse" class="sidebar-collapse-btn" type="button" title="Hide filters sidebar" aria-label="Hide filters sidebar">‹</button>
         </div>
-
-        <label for="era-select">Data center era / slice</label>
-        <select id="era-select" aria-label="Data center era filter">
-          <option value="all">All data centers (1,780)</option>
-          <option value="operational">Legacy operational (median 14 MW)</option>
-          <option value="pipeline">AI &amp; pipeline wave (median 300 MW)</option>
-          <option value="ai">AI-classified only (confirmed/likely)</option>
-          <option value="cancelled">Cancelled projects (104 · 12.3 GW)</option>
-        </select>
 
         <label for="metric">Map &amp; ranking metric</label>
         <select id="metric">
@@ -2349,17 +2331,8 @@
     },
   };
 
-  const ERA_DESCRIPTIONS = {
-    all: 'All 1,780 Compute Atlas US data centers (operational + pipeline + cancelled).',
-    operational: 'Legacy operational base (832 DCs, 11.4 GW, median 13.8 MW) — tracks population & fiber hubs.',
-    pipeline: 'Active pipeline (844 DCs under construction/permitted/proposed, 294.9 GW, median 300 MW) — shifts inland.',
-    ai: 'AI-classified DCs (428 confirmed/likely, 189.3 GW planned, 42.8% in High water stress).',
-    cancelled: '104 cancelled projects (12.3 GW) — skewed toward pricier power, costlier land, and dry basins.',
-  };
-
   // ── Shared Application State ────────────────────────────────────────────
   const ctx = {
-    era: 'all',
     metric: 'Data center count',
     granularity: 'state',
     selectedStates: [],
@@ -2532,25 +2505,10 @@
     return true;
   }
 
-  // ── Era-Aware State & Facility Slices ───────────────────────────────────
-  function facilityMatchesEra(f) {
-    if (f.facility_type !== 'data_center') return true;
-    if (ctx.era === 'operational') return f.status === 'operational';
-    if (ctx.era === 'pipeline') return PIPELINE_STATUSES.has(f.status);
-    if (ctx.era === 'ai') return f.is_ai;
-    if (ctx.era === 'cancelled') return f.status === 'cancelled';
-    return true;
-  }
+  // ── Time & Suitability Helpers ──────────────────────────────────────────
   function facilityMatchesTime(f) {
     if (!ctx.timeRange) return true;
     return Number.isFinite(f.announced_ms) && f.announced_ms >= ctx.timeRange[0] && f.announced_ms <= ctx.timeRange[1];
-  }
-  function eraCountForState(s) {
-    if (ctx.era === 'operational') return s.op_dc_count;
-    if (ctx.era === 'pipeline') return s.pipe_dc_count;
-    if (ctx.era === 'ai') return s.ai_dc_count;
-    if (ctx.era === 'cancelled') return s.canc_dc_count;
-    return s.data_center_count;
   }
   function normalizedSuitWeights() {
     const w = ctx.suitWeights;
@@ -2625,17 +2583,12 @@
       const aiCnt = a ? a.ai : s.ai_dc_count;
       const cancCnt = a ? a.canc : s.canc_dc_count;
       const allCnt = a ? a.all : s.data_center_count;
-      const eraCnt = ctx.era === 'operational' ? opCnt
-        : ctx.era === 'pipeline' ? pipeCnt
-        : ctx.era === 'ai' ? aiCnt
-        : ctx.era === 'cancelled' ? cancCnt
-        : allCnt;
       const opMw = a ? a.opMw : s.total_operational_mw;
       const actPlMw = a ? a.actPlMw : s.active_planned_mw;
       const hiWsGw = a ? a.hiWsGw : s.high_ws_gw;
       const popM = s.population ? s.population / 1e6 : null;
       const gdpB = s.gdp_billions ? s.gdp_billions : null;
-      const eraPerM = popM ? eraCnt / popM : null;
+      const allPerM = popM ? allCnt / popM : null;
       const pipeMwPerM = popM ? actPlMw / popM : null;
       const pipeMwPerGdp = gdpB ? actPlMw / gdpB : null;
       const activeCnt = opCnt + pipeCnt;
@@ -2659,11 +2612,11 @@
         canc_rate_pct: cancRate,
         grid_load_pct: gridLoad,
         high_ws_gw: hiWsGw,
-        era_dc_count: eraCnt,
-        era_dc_per_m: eraPerM,
+        era_dc_count: allCnt,
+        era_dc_per_m: allPerM,
       };
-      row.metric_value = meta.field === 'era_dc_count' ? eraCnt
-        : meta.field === 'era_dc_per_m' ? eraPerM
+      row.metric_value = meta.field === 'era_dc_count' ? allCnt
+        : meta.field === 'era_dc_per_m' ? allPerM
         : row[meta.field];
       return row;
     });
@@ -2696,11 +2649,6 @@
       const aiCnt = a ? a.ai : c.ai_dc_count;
       const cancCnt = a ? a.canc : c.canc_dc_count;
       const allCnt = a ? a.all : c.data_center_count;
-      const eraCnt = ctx.era === 'operational' ? opCnt
-        : ctx.era === 'pipeline' ? pipeCnt
-        : ctx.era === 'ai' ? aiCnt
-        : ctx.era === 'cancelled' ? cancCnt
-        : allCnt;
       const opMw = a ? a.opMw : c.total_operational_mw;
       const actPlMw = a ? a.actPlMw : c.active_planned_mw;
       return {
@@ -2709,10 +2657,10 @@
         pipe_dc_count: pipeCnt,
         ai_dc_count: aiCnt,
         canc_dc_count: cancCnt,
-        era_dc_count: eraCnt,
+        era_dc_count: allCnt,
         total_operational_mw: opMw,
         active_planned_mw: actPlMw,
-        metric_value: isUnemp ? c.unemployment_rate : eraCnt,
+        metric_value: isUnemp ? c.unemployment_rate : allCnt,
       };
     });
   }
@@ -2722,7 +2670,6 @@
     return data.facilities.filter((f) => {
       if (!ctx.types.includes(f.facility_type)) return false;
       if (!ctx.statuses.includes(f.status)) return false;
-      if (!facilityMatchesEra(f)) return false;
       return true;
     });
   }
@@ -2816,11 +2763,7 @@
 
   // ── Live KPI Header & Chips ─────────────────────────────────────────────
   function updateKPIsAndSummary() {
-    const scopeBase = data.facilityDC.filter((f) => {
-      if (!facilityMatchesGeo(f)) return false;
-      if (!facilityMatchesEra(f)) return false;
-      return true;
-    });
+    const scopeBase = data.facilityDC.filter((f) => facilityMatchesGeo(f));
     const datedCount = scopeBase.filter((f) => Number.isFinite(f.announced_ms)).length;
     const undatedCount = scopeBase.length - datedCount;
     const scopeDC = ctx.timeRange ? scopeBase.filter(facilityMatchesTime) : scopeBase;
@@ -3017,13 +2960,11 @@
   }
 
   function updateMapControls() {
-    const eraTag = ctx.era === 'all' ? '' : ` · ${ctx.era.toUpperCase()}`;
     const timeTag = ctx.timeRange ? ` · ${formatTimeRangeLabel(ctx.timeRange)} (dated only)` : '';
     const gridTag = ctx.showGrid ? ` · EHV ${ctx.gridTier === '500' ? '500–765 kV' : '≥345 kV'}` : '';
     $('map-title').textContent =
       ctx.metric +
       (ctx.metric === 'Data center count' ? ` · ${ctx.granularity === 'state' ? 'States' : 'Counties'}` : '') +
-      eraTag +
       timeTag +
       gridTag;
     $('granularity-wrapper').hidden = ctx.metric !== 'Data center count';
@@ -3462,7 +3403,6 @@
     const includePl = ctx.opCapacity.planned;
     for (const f of data.facilityDC) {
       if (!facilityMatchesGeo(f)) continue;
-      if (!facilityMatchesEra(f)) continue;
       const op = (f.company || f.operator || '').trim();
       if (!op) continue;
       const cur = map.get(op) || { operator: op, operational_mw: 0, planned_mw: 0, facility_count: 0 };
@@ -5195,14 +5135,6 @@
     }
     $('hist-metric').value = ctx.histMetric;
 
-    // Era selector
-    $('era-select').onchange = () => {
-      ctx.era = $('era-select').value;
-      updateKPIsAndSummary();
-      renderMap();
-      renderRanking();
-    };
-
     // Map metric & granularity
     $('metric').onchange = () => {
       ctx.metric = $('metric').value;
@@ -5412,7 +5344,6 @@
     $('reset-all').onclick = () => {
       stopTimelinePlayback();
       playCursorMs = null;
-      ctx.era = 'all';
       ctx.metric = 'Data center count';
       ctx.granularity = 'state';
       ctx.selectedStates = [];
@@ -5439,7 +5370,6 @@
       ctx.tlSpan = 'recent';
       ctx.tlMilestoneFilter = 'highlights';
       ctx.zoom = 1; ctx.panX = 0; ctx.panY = 0;
-      $('era-select').value = ctx.era;
       $('metric').value = ctx.metric;
       $('facilities-toggle').checked = true;
       $('grid-toggle').checked = false;
