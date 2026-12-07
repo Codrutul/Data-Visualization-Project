@@ -24,24 +24,49 @@
 \section{Introduction and Motivation}
 % ~0.5 page. Who is the user, what do they decide, why does a visualization help,
 % and what data exists. End with one sentence on what you built.
-Data centers provide the physical infrastructure behind cloud services and increasingly AI systems. 
+Data centers provide the physical infrastructure behind cloud services, online services and AI systems. 
 Their expansion depends on more than demand: facilities require electricity, access to transmission capacity, suitable land and, depending on cooling technology and location, water. 
 These resources and their costs vary across the United States. 
 Facility counts alone therefore provide an incomplete picture: a state with many sites may have less planned capacity per resident, higher electricity or land costs, or greater water stress than a state with fewer facilities.
 
 \noindent
-DATA VIS EXPLANATION.
+However, data center development cannot be understood through facility locations alone. 
+Electricity prices, grid infrastructure, land values, water stress and local economic conditions all contribute to the context in which facilities are established. 
+These factors vary considerably across geographical regions and are documented in separate datasets.
+
+This project addresses this problem through an interactive visualization dashboard that combines data center locations, development timelines and regional indicators across the United States. Its purpose is to support the exploration and comparison of geographical patterns, infrastructure conditions and potential relationships between data center development and its surrounding environment.
 
 \section{Requirements elicitation}
 % Optional section (not in the guideline list, but often where the work was).
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
 
 \section{The visualization problem: data and task abstraction}
 % ~1 page. Data abstraction: attributes and their types (Stevens; L02/L05), size, what is
 % missing. Task abstraction: use a framework from L05 (Andrienko; Gotz & Zhou; Munzner's
 % what/why/how) and state each task in abstract terms.
+
 \subsection{Data}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+Our primary dataset is the Compute Atlas facility inventory, which contains information about the data center infrastructure across the U.S. 
+Containing 2307 facility records, with each record containing its name, operator, facility type, development status, geographical coordinates, county, state, operational and planned power capacity, announcement date and source information. 
+The dataset also distinguishes between confirmed and reported information, allowing the reliability of individual records to be considered.
+Our current dashboard displays approximately 1,780 data centers. These facilities also includes related infrastructure categories such as power generation and cryptocurrency mining besides just data centers.
+
+\noindent
+To provide geographical and economic context, we combined this dataset with several external datasets:
+\begin{itemize}
+  \item \textbf{Electricity prices:} State-level commercial and industrial electricity prices from the U.S. Energy Information Administration (EIA).
+  \item \textbf{Land values:} Agricultural land and farm real estate values from the U.S. Department of Agriculture (USDA), used as an indicator of regional land costs.
+  \item \textbf{Population:} State and county population estimates from the U.S. Census Bureau.
+  \item \textbf{Economic indicators:} County-level GDP and other regional economic statistics from the Bureau of Economic Analysis (BEA).
+  \item \textbf{Unemployment:} State and county unemployment statistics from the Bureau of Labor Statistics (BLS).
+  \item \textbf{Water stress:} Monthly baseline water-stress indicators from the World Resources Institute's Aqueduct 4.0 dataset (Kuzma et al., 2023).
+  \item \textbf{Power infrastructure:} Geographical information about electricity transmission lines from the Homeland Infrastructure Foundation-Level Data (HIFLD).
+\end{itemize}
+
+
+
+
+
 
 \subsection{Tasks}
 \begin{table}[h]
