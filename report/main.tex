@@ -84,36 +84,31 @@ To provide geographical and economic context, we combined this dataset with seve
 \end{table}
 
 \section{Related work}
-
-\textbf{Aarhus University Visualization Research Repository:}
- We were inspired by Spatial-Temporal Distributions of Bigfoot
-   Sightings in the US by Stinna Weisberg Danger and Johannes Ellemose.
-    Their project combines geographical and temporal visualizations to 
-    explore patterns across the United States. It also demonstrates how 
-    multiple coordinated views and interactive filtering can support data 
-    exploration. 
-
-\noindent
-\textbf{Atlas:} Our main inspiration was ATLAS – Global Data Center Map, which provides an 
-interactive map of data center locations around the world. Its geographical 
-approach influenced the central concept of our project. 
-
-\noindent
-\textbf{Data Center Map:} We also explored 
-Data Center Map, a platform that provides information about data center 
-facilities, operators and locations. It helped us understand how data center 
-information can be organized and presented.
-
-    \noindent
-    These ideas influenced our approach to combining maps with 
-    complementary charts. However, our project goes beyond displaying facility 
-    locations. Data Center Atlas connects geographical information with 
-    economic, demographic and environmental indicators. This allows users to 
-    explore not only where data centers are located, but also the factors 
-    associated with their distribution.
-
 % ~0.5 page. Existing solutions and the idioms you borrow, with references from the slides
 % or readings. Earlier course projects count (https://vis-au.github.io/student_projects/).
+Several existing projects and tools influenced the design of our visualization.
+
+\noindent
+\textbf{Data Center Mapping Platforms:}
+We examined Data Center Map and ATLAS, two interactive platforms for exploring global data center locations. 
+Data Center Map provides individual facility profiles with information about operators, services and technical specifications, 
+while ATLAS offers marker clustering, heatmaps and aggregated statistics about geographical distributions. 
+Together, they influenced our approach to combining individual facility locations with aggregated geographical information \parencite{datacentermap,atlas_global_map}.
+
+\noindent
+\textbf{Spatial-Temporal Distributions of Bigfoot Sightings in the US:}
+This Aarhus University student project was a major source of inspiration. 
+It combines an interactive choropleth map, individual location markers, geographical filtering and a timeline with coordinated radial charts to explore spatial and temporal patterns in Bigfoot sightings \parencite{danger2022bigfoot}. 
+Particularly influential was how selections in one view filter the others, allowing users to explore geographical changes over time. 
+We adopted similar ideas, including multiple geographical scales, location markers and an interactive timeline, adapting them to data center development. 
+This approach follows established principles for coordinated multiple views \parencite{baldonado2000_multiple_views}.
+
+\noindent
+\textbf{Our contribution:}
+Our visualization builds on these ideas by connecting data center locations and development over time with regional economic, demographic and environmental indicators. Unlike existing platforms that primarily focus on locating facilities, ours allows users to explore how data center development relates to the characteristics of different regions.
+
+
+
 
 \section{The solution}
 % ~1.5 pages. Describe each view, and justify every design decision with a first principle
@@ -330,6 +325,8 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit.
   \end{tabularx}
 \end{table}
 
+\newpage
+
 \section{AI declaration}
 % Mandatory. Declare non-use explicitly as well. The DAISY categories below give a compact,
 % comparable format: state the level (none / low / medium / high) and what the tool did.
@@ -353,6 +350,7 @@ Declared following the DAISY disclosure categories. Tool(s) used: \ldots
 
 \printbibliography[title=Bibliography]
 
+
 % =====================================================================
 %  APPENDICES — do not count towards the page limit
 % =====================================================================
@@ -362,9 +360,121 @@ Declared following the DAISY disclosure categories. Tool(s) used: \ldots
 Lorem ipsum dolor sit amet.
 
 \section{Data sources and cleaning}\label{app:data}
-Lorem ipsum dolor sit amet.
+
+
+\subsection{Data sources}
+
+The visualization combines several publicly available datasets to describe data center infrastructure and the regional conditions that influence its development in the United States.
+
+\begin{itemize}\setlength{\itemsep}{0.9em}
+    \item \textbf{Data center facilities (\texttt{compute-atlas-facilities.csv}):} \\
+    The primary dataset is Compute Atlas, an open, source-cited inventory of data centers and related infrastructure across the United States. 
+    It provides facility names, operators, locations, development status, geographical coordinates, operational and planned power capacity, and source information. \\
+    \textbf{Source:} \url{https://www.compute-atlas.com/data} \\
+    Note: Dataset no longer downloadable for free.
+
+    \item \textbf{AI data center development timelines (\texttt{data\_centers.csv} and \texttt{data\_center\_timelines.csv}):} \\
+    Data on major AI data center campuses was obtained from Epoch AI's AI Data Centers dataset. 
+    The files contain information about facility ownership, users, power capacity, estimated compute capacity, capital costs, and dated construction milestones. \\
+    \textbf{Source:} \url{https://epoch.ai/data/ai-data-centers}
+
+    \item \textbf{Electricity prices (\texttt{electricity\_price.csv}):}\\
+    State-level commercial and industrial electricity prices were obtained from the U.S. Energy Information Administration (EIA). 
+    These figures provide an indication of the regional electricity costs relevant to data center operation. \\
+    \textbf{Source:} \url{https://www.eia.gov/state/seds/seds-data-complete.php}
+
+    \item \textbf{Land values (\texttt{land\_price.csv}):} \\
+    Agricultural land and farm real estate values were obtained from the U.S. Department of Agriculture's National Agricultural Statistics Service (USDA NASS). 
+    The dataset provides state-level estimates of land values per acre. 
+    These values are used as a regional indicator of land costs, rather than a direct measurement of commercial or industrial property prices. \\
+    \textbf{Source:} \url{https://quickstats.nass.usda.gov/}
+
+    \item \textbf{Population (\texttt{population.csv}):} \\
+    State-level population estimates were obtained from the U.S. Census Bureau's Population Estimates Program. 
+    Population provides demographic context for comparing the states in which data centers are located. \\
+    \textbf{Source:} \url{https://www.census.gov/data/tables/time-series/demo/popest/2020s-state-total.html}
+
+    \item \textbf{Unemployment (\texttt{laucnty25.csv}):} \\
+    County-level labor force and unemployment statistics were obtained from the U.S. Bureau of Labor Statistics' Local Area Unemployment Statistics (LAUS) program. 
+    The dataset provides information about employment conditions across U.S. counties. \\
+    \textbf{Source:} \url{https://www.bls.gov/lau/tables.htm}
+
+    \item \textbf{State GDP (\texttt{state\_gdp.csv}):} \\
+    State-level gross domestic product (GDP) data was obtained from the U.S. Bureau of Economic Analysis (BEA). 
+    The dataset provides economic indicators that allow comparisons of the economic activity across states. \\
+    \textbf{Source:} \url{https://www.bea.gov/data/gdp/gdp-state}
+
+    \item \textbf{Water stress (\texttt{facility\_water\_stress.csv}):} \\
+    Water stress measurements were obtained from the World Resources Institute's Aqueduct 4.0 dataset. 
+    The original dataset provides monthly water stress indicators at the river basin level. 
+    These measurements were processed and associated with individual data center locations to examine geographical and seasonal differences in water stress. \\
+    \textbf{Source:} \url{https://www.wri.org/data/aqueduct-global-maps-40-data}
+
+    
+    \item \textbf{Business AI adoption (\texttt{response\_estimates.csv} and \texttt{collection\_and\_estimates\_date.csv}):} \\
+    Business AI adoption estimates were obtained from the U.S. Census Bureau's Business Trends and Outlook Survey (BTOS). 
+    The \texttt{response\_estimates.csv} file contains survey estimates about business adoption of artificial intelligence across different U.S. states and survey periods. 
+    The accompanying \texttt{collection\_and\_estimates\_date.csv} file provides the corresponding collection periods and estimation dates, allowing the survey results to be organized and interpreted chronologically. \\
+    \textbf{Source:} \url{https://www.census.gov/hfp/btos/data_downloads}
+
+
+    \item \textbf{Electricity transmission lines (\texttt{ehv\_grid\_lines.geojson}):} \\
+    Geographical information about electricity transmission infrastructure was obtained from the Homeland Infrastructure Foundation-Level Data (HIFLD) collection. 
+    The dataset is used to provide an additional geographical context for examining the relationship between data center locations and electricity infrastructure. \\
+    \textbf{Source:} \url{https://catalog.data.gov/dataset/electric-power-transmission-lines}
+
+    \item \textbf{Geographical boundaries (\texttt{us-10m.json}):} \\
+    State and county geographical boundaries were obtained from Vega Datasets in TopoJSON format. 
+    These boundaries provide the geographical framework used to render the interactive maps. \\
+    \textbf{Source:} \url{https://vega.github.io/vega-datasets/datasets/us-10m/}
+
+\end{itemize}
+
+
+\subsection{Data cleaning}
+The datasets originate from different sources and use different formats, geographical identifiers, measurement units, and levels of aggregation. Several preprocessing steps were therefore necessary to make the data compatible with the visualization.
+
+\begin{itemize}
+
+    \item \textbf{Data center facilities:}
+    Facility records were cleaned and standardized to ensure consistent facility identifiers, geographical coordinates, development statuses, and capacity values. Records were also checked for missing or invalid geographical information.
+
+    \item \textbf{Geographical identifiers:}
+    State and county names were standardized to ensure consistent geographical matching between datasets. State and county identifiers were used where available to reduce inconsistencies caused by different naming conventions.
+
+    \item \textbf{Electricity prices and land values:}
+    The relevant state-level observations were extracted from the original datasets. Numerical values and units were standardized to allow comparisons between states.
+
+    \item \textbf{Population, GDP, and unemployment:}
+    Relevant years and geographical observations were selected from the original datasets. State-level and county-level data were kept at their respective geographical levels to avoid misleading comparisons.
+
+    \item \textbf{Water stress:}
+    Monthly water stress measurements were processed and associated with individual data center locations. This enabled the visualization to display seasonal differences in water stress.
+
+    \item \textbf{Business AI adoption:}
+    Survey estimates were filtered to include the relevant AI adoption measurements. Survey periods and geographical identifiers were standardized to support comparisons over time and between states.
+
+    \item \textbf{Data center timelines:}
+    Facility information and timeline records were combined to provide a chronological overview of data center development. Dates and capacity values were standardized to support timeline visualization and filtering.
+
+    \item \textbf{Geographical data:}
+    Geographical datasets were retained in their respective GeoJSON and TopoJSON formats where appropriate. This allowed the visualization to combine facility locations, geographical boundaries, and electricity transmission infrastructure.
+
+\end{itemize}
+
+
+
+
 
 \section{Full-page screenshots}\label{app:screens}
 Lorem ipsum dolor sit amet.
 
 \end{document}
+
+
+
+
+for the data cleaning section, here is the dataset i am using and the data set that i downloaded(original), compare them and see what we cleaned.
+for the compute atlas dataset, we didnt clean it? we simply manually found the announcement dates and operational dates for some but not all.
+
+as for the other datasets, i dont know, so please compare them with the old ones and tell me how we acually cleaned also, also look at the lecture materials for writing and using the material and making references ans such
