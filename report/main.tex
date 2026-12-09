@@ -26,47 +26,81 @@
 \section{Introduction and Motivation}
 % ~0.5 page. Who is the user, what do they decide, why does a visualization help,
 % and what data exists. End with one sentence on what you built.
-Data centers provide the physical infrastructure behind cloud services, online services and AI systems. 
-Their expansion depends on more than demand: facilities require electricity, access to transmission capacity, suitable land and, depending on cooling technology and location, water. 
-These resources and their costs vary across the United States. 
-Facility counts alone therefore provide an incomplete picture: a state with many sites may have less planned capacity per resident, higher electricity or land costs, or greater water stress than a state with fewer facilities.
+The growing demand for cloud services and artificial 
+intelligence is driving the expansion of data center 
+infrastructure across the United States. However, identifying 
+where this expansion is taking place and understanding the 
+conditions surrounding it is not straightforward. A state 
+with many existing data centers may not necessarily be the 
+state experiencing the greatest expansion or offering the 
+most favourable conditions for future development.
 
-\noindent
-However, data center development cannot be understood through facility locations alone. 
-Electricity prices, grid infrastructure, land values, water stress and local economic conditions all contribute to the context in which facilities are established. 
-These factors vary considerably across geographical regions and are documented in separate datasets.
+We approach this problem from the perspective of an analyst 
+investigating data center development and evaluating potential 
+regions for future investments. Such an analyst must consider 
+not only facility locations and power capacity, but also 
+electricity prices, land costs, power infrastructure, water 
+stress and regional economic conditions. Although information 
+about these factors is available, it is distributed across 
+multiple datasets, making geographical comparisons and the 
+identification of relationships difficult.
 
-This project addresses this problem through an interactive visualization dashboard that combines data center locations, development timelines and regional indicators across the United States. Its purpose is to support the exploration and comparison of geographical patterns, infrastructure conditions and potential relationships between data center development and its surrounding environment.
+Our project is therefore guided by the following question: 
+\textit{Where is data center infrastructure expanding across 
+the United States, and how does this expansion relate to 
+regional economic, environmental and infrastructural 
+conditions?}
+
+To address this question, we developed the an 
+interactive visualization dashboard that combines facility 
+records, development timelines and regional indicators. 
+Through coordinated geographical, temporal and multivariate 
+visualizations, users can investigate patterns, identify 
+unexpected relationships, compare regions and explore the 
+trade-offs involved in future data center development.
 
 \section{Requirements elicitation}
 
 Following the understand stage of the Design Activity 
-Framework (McKenna et al., 2014), we identified the requirements 
-for our visualization from the domain problem, the available 
-data and the analytical questions it should support.
+Framework \parencite{mckenna2014_design_activity}, we 
+derived our requirements from the domain problem, the 
+available data and the analytical questions the 
+visualization should support.
 
-Four main requirements were identified:
+The main challenge is that no single indicator provides 
+a complete picture of data center development. Facility 
+counts, planned capacity, regional costs and environmental 
+conditions may reveal different patterns. Furthermore, 
+these patterns may change over time or become less visible 
+when aggregated geographically.
+
+Therefore, based on these challenges, we identified five requirements:
 
 \begin{itemize}
-    \item \textbf{R1 -- Exploration across geographical levels:}
+    \item[1.] \textbf{Geographical Exploration:}
     Users should be able to move between a national overview, 
     regional comparisons and individual facilities, as patterns 
     visible at one geographical level may not be visible at 
     another.
 
-    \item \textbf{R2 -- Flexible comparison:}
+    \item[2.] \textbf{Flexible Comparison:}
     Users should be able to compare existing and planned data 
     center infrastructure across regions while considering 
     differences in economic, environmental and 
     infrastructure-related conditions.
 
-    \item \textbf{R3 -- Interactive investigation:}
+    \item[3.] \textbf{Temporal Exploration:}
+    Users should be able to investigate when and where data 
+    center expansion is being announced and how development 
+    patterns change over time.
+
+    \item[4.] \textbf{Interactive Investigation:}
     Rather than presenting predefined conclusions, the visualization 
     should allow users to formulate questions, investigate 
-    relationships between variables and refine their exploration 
-    based on their findings.
+    relationships between data center development and regional 
+    conditions, and refine their exploration based on their findings.
 
-    \item \textbf{R4 -- Transparency and interpretability:}
+    \item[5.] \textbf{Transparency and Interpretability:}
     Users should be able to understand the meaning of reported 
     and derived values, recognize limitations in data coverage 
     and explore how different priorities influence the 
@@ -79,48 +113,124 @@ that the purpose of the system is to support informed exploration
 rather than provide definitive recommendations about future 
 data center locations.
 
+\newpage
 \section{The visualization problem: data and task abstraction}
 \label{sec:abstraction}
 % ~1 page. Data abstraction: attributes and their types (Stevens; L02/L05), size, what is
 % missing. Task abstraction: use a framework from L05 (Andrienko; Gotz & Zhou; Munzner's
 % what/why/how) and state each task in abstract terms.
 
+Following the nested model for visualization design 
+\parencite{munzner2009}, we translate the domain problem 
+and the identified requirements into data and task abstractions. 
+These abstractions establish the foundation for the subsequent 
+visualization design and interaction techniques.
+
 \subsection{Data}
-Our primary dataset is the Compute Atlas facility inventory, which contains information about the data center infrastructure across the U.S. 
-Containing 2307 facility records, with each record containing its name, operator, facility type, development status, geographical coordinates, county, state, operational and planned power capacity, announcement date and source information. 
-The dataset also distinguishes between confirmed and reported information, allowing the reliability of individual records to be considered.
-Our current dashboard displays approximately 1,780 data centers. These facilities also includes related infrastructure categories such as power generation and cryptocurrency mining besides just data centers.
+Our primary dataset, obtained from Compute Atlas, contains 
+2,306 facility records with 22 attributes per record. 
+After restricting the geographical scope to the 50 U.S. 
+states and Washington D.C., 2,297 facilities remain, 
+including 1,780 data centers, 320 power generation 
+facilities and 197 cryptocurrency mining facilities.
 
-\noindent
-To provide geographical and economic context, we combined this dataset with several external datasets:
-\begin{itemize}
-  \item \textbf{Electricity prices:} State-level commercial and industrial electricity prices from the U.S. Energy Information Administration (EIA).
-  \item \textbf{Land values:} Agricultural land and farm real estate values from the U.S. Department of Agriculture (USDA), used as an indicator of regional land costs.
-  \item \textbf{Population:} State and county population estimates from the U.S. Census Bureau.
-  \item \textbf{Economic indicators:} County-level GDP and other regional economic statistics from the Bureau of Economic Analysis (BEA).
-  \item \textbf{Unemployment:} State and county unemployment statistics from the Bureau of Labor Statistics (BLS).
-  \item \textbf{Water stress:} Monthly baseline water-stress indicators from the World Resources Institute's Aqueduct 4.0 dataset (Kuzma et al., 2023).
-  \item \textbf{Power infrastructure:} Geographical information about electricity transmission lines from the Homeland Infrastructure Foundation-Level Data (HIFLD).
-\end{itemize}
+The data consists of nominal attributes (operator, facility 
+type, development status and AI classification), quantitative 
+attributes (operational and planned power capacity, electricity 
+prices, land values, population, GDP, unemployment and AI 
+adoption rates), ordinal attributes (water-stress risk levels), 
+as well as spatial and temporal attributes \parencite{tominski2020_reading05}.
 
+The datasets are organized across three geographical levels: 
+individual facilities, counties and states. Spatial data 
+includes facility coordinates, administrative boundaries and 
+electricity transmission lines. Temporal data includes 
+facility announcement and completion dates, with the main 
+timeline covering 2018--2026, alongside twelve monthly 
+baseline water-stress scores per facility. Regional economic 
+and demographic indicators are primarily based on data from 
+2024--2026.
 
+Several derived attributes are calculated to support 
+comparisons, including facility counts, capacity per million 
+residents, AI facility shares, percentile rankings and 
+weighted site suitability scores.
 
-
+Data completeness varies considerably between attributes. 
+Of the 1,780 data centers, only 566 have usable dates for 
+temporal analysis, 321 report operational capacity and 
+548 report planned capacity. These limitations are important 
+when interpreting the resulting visualizations. Detailed 
+descriptions of the data sources, preprocessing and data 
+quality are provided in Appendix~\ref{app:data}.
 
 
 \subsection{Tasks}
-\begin{table}[h]
-  \small
-  \begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
-    \toprule
-    \textbf{When} & \textbf{User's words (why)} & \textbf{Abstract task (what)} & \textbf{Views (how)} \\
-    \midrule
-    Morning          & \emph{``\ldots''} & Lookup on derived values            & View 1 \\
-    Weekly           & \emph{``\ldots''} & Compare stock against demand         & View 2 \\
-    After an odd day & \emph{``\ldots''} & Relation-seeking across attributes   & View 3 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+
+Based on the identified requirements, we abstracted the 
+analytical needs into five task families. Following the 
+distinction between goals (why), tasks (what) and actions 
+(how) \parencite{gotz2008_visual_analytic_activity}, and the 
+classification of lookup, comparison and relation-seeking 
+tasks \parencite{andrienko2006_tasks}, the table connects 
+domain-specific questions to abstract visualization tasks 
+and their corresponding views.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{
+    @{}p{0.17\textwidth}XXX@{}
+}
+\toprule
+\textbf{Task} &
+\textbf{Analytical question (why)} &
+\textbf{Abstract task (what)} &
+\textbf{Views (how)} \\
+\midrule
+
+Geographical exploration &
+Where are data centers concentrated? &
+Identify spatial patterns and clusters; lookup &
+Choropleth map, facility markers, ranking \\
+
+\addlinespace
+
+Regional comparison &
+How does data center development differ between regions? &
+Compare multiple attributes and derived values &
+Ranking, percentile bars, parallel coordinates \\
+
+\addlinespace
+
+Temporal exploration &
+When and where is data center infrastructure expanding? &
+Identify temporal trends and changes &
+Announcement timeline, linked map \\
+
+\addlinespace
+
+Relationship analysis &
+How does development relate to regional conditions? &
+Relation-seeking across attributes; identify correlations 
+and outliers &
+Scatterplots, water-stress chart, power grid overlay \\
+
+\addlinespace
+
+Suitability assessment &
+Which regions appear suitable under different priorities? &
+Compare derived values and investigate trade-offs &
+Suitability score, weighted controls, map and ranking \\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Together, these tasks support the requirements identified 
+in Section~2. Transparency and interpretability apply 
+across all five task families, ensuring that users can 
+interpret the underlying data and derived metrics while 
+recognizing their limitations.
 
 \section{Related work}
 % ~0.5 page. Existing solutions and the idioms you borrow, with references from the slides
@@ -173,7 +283,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit (Figure~\ref{fig:view1})
 \textbf{Principle (lecture) and reference} \\
 \midrule
 
-\sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data \\ (Card et al., 1999; Haber \& McNabb, 1990)}
+\sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data (Card et al., 1999; Haber \& McNabb, 1990)}
 
 Combine data center sites with electricity costs, land rates,
 water scarcity, GDP, and AI implementation.
@@ -379,7 +489,17 @@ resources.
 \section{Example use case}
 % ~1 page. Walk through at least one concrete instance where the visualization answers one
 % of the tasks. Real values, real screenshots, what the user learns.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+A regional economic development agency asks an analyst to identify promising locations for future AI data center investments in the United States. 
+The goal is to understand where new facilities could be developed while considering infrastructure, economic opportunities and environmental constraints. 
+The analyst begins by exploring the national map to see where data centers are concentrated, which states have the highest number of facilities and where new developments are emerging. 
+By using facility status filters, the Top 10 ranking, power grid overlay and timeline, the analyst gains an overview of the industry's geographical distribution and growth. 
+Which states offer the most favourable conditions for future AI investments? 
+Are low electricity and land costs enough, or should water availability, AI demand and economic development also be considered? 
+By comparing these factors through scatterplots, percentile rankings and parallel coordinates, the analyst can identify differences between states and understand the trade-offs involved. 
+The site suitability scores also allow the analyst to explore different priorities, such as focusing on AI infrastructure or water availability. 
+Finally, the analyst selects promising regions and investigates them at county and facility level. 
+Monthly water-stress profiles provide additional insight into local environmental constraints that might not be visible when looking only at state-level averages. 
+Based on this exploration, the analyst can prepare a shortlist of potential investment locations, balancing infrastructure, economic potential and environmental sustainability.
 
 \section{Challenges and limitations}
 % ~0.5 page. What was hard (data, elicitation, implementation), what the tool cannot do, and
