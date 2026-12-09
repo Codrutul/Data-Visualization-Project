@@ -113,7 +113,7 @@ that the purpose of the system is to support informed exploration
 rather than provide definitive recommendations about future 
 data center locations.
 
-\newpage
+
 \section{The visualization problem: data and task abstraction}
 \label{sec:abstraction}
 % ~1 page. Data abstraction: attributes and their types (Stevens; L02/L05), size, what is
@@ -176,10 +176,18 @@ tasks \parencite{andrienko2006_tasks}, the table connects
 domain-specific questions to abstract visualization tasks 
 and their corresponding views.
 
-\begin{center}
+\begingroup
 \small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+
 \begin{tabularx}{\textwidth}{
-    @{}p{0.17\textwidth}XXX@{}
+    @{}
+    >{\raggedright\arraybackslash\bfseries}p{0.17\textwidth}
+    >{\hsize=0.85\hsize\raggedright\arraybackslash}X
+    >{\hsize=1.00\hsize\raggedright\arraybackslash}X
+    >{\hsize=1.15\hsize\raggedright\arraybackslash}X
+    @{}
 }
 \toprule
 \textbf{Task} &
@@ -193,29 +201,28 @@ Where are data centers concentrated? &
 Identify spatial patterns and clusters; lookup &
 Choropleth map, facility markers, ranking \\
 
-\addlinespace
+\addlinespace[3pt]
 
 Regional comparison &
 How does data center development differ between regions? &
 Compare multiple attributes and derived values &
 Ranking, percentile bars, parallel coordinates \\
 
-\addlinespace
+\addlinespace[3pt]
 
 Temporal exploration &
 When and where is data center infrastructure expanding? &
 Identify temporal trends and changes &
 Announcement timeline, linked map \\
 
-\addlinespace
+\addlinespace[3pt]
 
 Relationship analysis &
 How does development relate to regional conditions? &
-Relation-seeking across attributes; identify correlations 
-and outliers &
+Relation-seeking across attributes; identify correlations and outliers &
 Scatterplots, water-stress chart, power grid overlay \\
 
-\addlinespace
+\addlinespace[3pt]
 
 Suitability assessment &
 Which regions appear suitable under different priorities? &
@@ -224,7 +231,7 @@ Suitability score, weighted controls, map and ranking \\
 
 \bottomrule
 \end{tabularx}
-\end{center}
+\endgroup
 
 Together, these tasks support the requirements identified 
 in Section~2. Transparency and interpretability apply 
