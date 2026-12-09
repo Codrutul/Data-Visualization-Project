@@ -8,6 +8,7 @@
 % not count towards the six pages. "Form follows function": rename, merge or add
 % sections if that tells the censors more about your work.
 \documentclass{aureport}
+\usepackage{xltabular}
 \addbibresource{references.bib}
 
 \category{Data Visualization --- Course Project Report}
@@ -128,27 +129,180 @@ information can be organized and presented.
 Lorem ipsum dolor sit amet, consectetur adipiscing elit (Figure~\ref{fig:view1}).
 
 \subsection{Design decisions along the visualization pipeline}\label{sec:principles}
-\begin{table}[h]
+\begingroup
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}Y Y@{}}
-    \toprule
-    \textbf{Decision in our visualization} & \textbf{Principle (lecture) and reference} \\
-    \midrule
-    \sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data}
-    How the data was profiled, cleaned and joined & Three stages of preprocessing (L06) \\
-    \sectionrow{2}{Filtering --- prepared data $\rightarrow$ focus data}
-    What the user sees at once, and what a filter hides & Overview first, zoom and filter (L04) \parencite{shneiderman1996} \\
-    \sectionrow{2}{Mapping --- focus data $\rightarrow$ geometric data}
-    Which channel encodes which attribute & Expressiveness and effectiveness (L02) \\
-    \sectionrow{2}{Rendering --- geometric data $\rightarrow$ image}
-    Transparency, labels, layout & Overplotting (L03); labeling (L02) \\
-    \sectionrow{2}{Interaction --- feeding back into every stage}
-    Brushing and linking, details on demand & Multiple coordinated views (L04) \\
-    \sectionrow{2}{Perception $\rightarrow$ knowledge $\rightarrow$ exploration}
-    How the user turns the picture into a decision & Visual analytics (L13) \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \begin{xltabular}{\linewidth}{@{}Y Y@{}}
+   
+
+\toprule
+\textbf{Decision in the dashboard} &
+\textbf{Principle (lecture) and reference} \\
+\midrule
+
+\sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data (Card et al., 1999; Haber \& McNabb, 1990)}
+
+Combine data center sites with electricity costs, land rates,
+water scarcity, GDP, and AI implementation.
+&
+The three phases of data preprocessing; data integration and
+merging datasets from various sources (L06)
+(Kandel et al., 2011).
+\\
+
+Compute derived metrics, such as the number of data centers per
+million inhabitants, state percentile rankings, and site suitability
+ratings. Standardize values in parallel coordinates to enable
+comparison between attributes with varying units.
+&
+Data transformation; generating consistent scales; combining
+variables (L06) (Kandel et al., 2011).
+\\
+
+Aggregate and organize data across multiple geographic levels,
+enabling analysis at both the state and county levels.
+&
+Modifiable Areal Unit Problem; spatial scale and aggregation
+(L10) (Tominski, Schumann, 2020).
+\\
+
+\sectionrow{2}{Filtering --- prepared data $\rightarrow$ focus data}
+
+Allow users to select the map metric, geographical level, facility
+types and facility statuses, and to adjust the time range.
+&
+Overview first, zoom and filter, then details-on-demand
+(L04) (Shneiderman, 1996).
+\\
+
+Provide scatterplot brushing and timeline selection so that users
+can focus on particular states or periods.
+&
+User-driven emphasis: brushing and linking
+(L04) (Koytek et al., 2017).
+\\
+
+\sectionrow{2}{Mapping --- focus data $\rightarrow$ geometric data}
+
+Use a geographical map with colour encoding to represent
+quantitative indicators across US states and counties. Facility
+locations are represented as individual points, while the power
+grid can be displayed as an additional geographical layer.
+&
+Point features on maps; choropleth maps; Modifiable Areal Unit
+Problem (L10) (Tominski, Schumann, 2020).
+\\
+
+Use a Top 10 ranking with bars to compare states according to
+the currently selected metric.
+&
+Bar chart considerations; position and length for quantitative
+comparison (L03) (Mackinlay, 1986).
+\\
+
+Use scatterplots to investigate relationships between two
+quantitative indicators, such as electricity prices and planned
+data center capacity. Point size provides an additional
+visual variable.
+&
+Scatterplot considerations; marks and channels; visual encoding
+of quantitative variables (L02, L03) (Munzner, 2014).
+\\
+
+Use parallel coordinates to compare several state-level indicators,
+including AI adoption, electricity prices, land prices, water
+stress and GDP.
+&
+Parallel coordinates; polyline-based visualization for
+multivariate data (L08) (Inselberg, 2009).
+\\
+
+Represent data center development over time using a timeline,
+and seasonal water stress using a monthly line chart.
+&
+Temporal data visualization; linear and cyclic time
+representations (L09) (Aigner et al., 2019;
+Tominski, Schumann, 2008).
+\\
+
+Use additional views to compare facility status distributions,
+AI infrastructure development and reported operator capacity.
+&
+Multiple coordinated views; Rule of Complementarity;
+Rule of Decomposition (L04) (Wang Baldonado et al., 2000).
+\\
+
+\sectionrow{2}{Rendering --- geometric data $\rightarrow$ image}
+
+Use colour scales to distinguish quantitative values on the map
+and scatterplot, and use position and length to support
+comparisons in charts.
+&
+Expressiveness and effectiveness; channel ranking per data type
+(Mackinlay, 1986); marks and channels (Munzner, 2014) (L02).
+\\
+
+Provide legends, axis labels and tooltips to help users interpret
+the visual encodings and access exact values.
+&
+Labelling; visual presentation; interactive details-on-demand
+(L02, L04) (Shneiderman, 1996).
+\\
+
+\sectionrow{2}{Interaction --- feeding back into every stage (Card et al., 1999; Haber \& McNabb, 1990)}
+
+Selecting a state or brushing an area of the scatterplot updates
+the relevant views, allowing users to investigate the same subset
+of data from different perspectives.
+&
+Overview first, details-on-demand (Shneiderman, 1996);
+brushing and linking across multiple coordinated views
+(Koytek et al., 2017; Wang Baldonado et al., 2000) (L04).
+\\
+
+Provide map zooming, panning, metric selection, tooltips and
+a reset option to support exploration.
+&
+Zoom and pan; overview and detail; visual information
+seeking mantra (L04) (Shneiderman, 1996;
+Furnas, Bederson, 1995).
+\\
+
+Allow users to select individual facilities and compare
+their monthly water-stress values.
+&
+Interactive selection; visual emphasis and accentuation;
+details-on-demand (L04) (Shneiderman, 1996).
+\\
+
+\sectionrow{2}{Perception --- knowledge --- exploration (van Wijk, 2005)}
+
+Use colour scales, position, length and size to represent
+quantitative values and make visual differences perceptible.
+&
+Effectiveness; preattentive visual cues; precedence among
+visual signals (L02) (Ware, 2012; Mackinlay, 1986).
+\\
+
+Present geographical distributions, rankings and relationships
+between indicators to help users identify patterns and interpret
+data center infrastructure across the United States.
+&
+Visual analytics; visual data exploration; combining human
+reasoning and automated analysis (L13) (Keim et al., 2008).
+\\
+
+Allow users to investigate identified patterns through filtering,
+brushing and linking, map navigation and detailed facility inspection.
+&
+Visual information seeking; overview first, zoom and filter,
+then details-on-demand (L04)
+(Shneiderman, 1996; Koytek et al., 2018).
+\\
+
+\bottomrule
+\end{xltabular}
+
+\endgroup
 
 \section{Example use case}
 % ~1 page. Walk through at least one concrete instance where the visualization answers one
