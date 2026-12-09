@@ -653,45 +653,444 @@ The visualization combines several publicly available datasets to describe data 
     \textbf{Source:} \url{https://catalog.data.gov/dataset/electric-power-transmission-lines}
 
     \item \textbf{Geographical boundaries (\texttt{us-10m.json}):} \\
-    State and county geographical boundaries were obtained from Vega Datasets in TopoJSON format. 
+    State and county geographical boundaries were loaded dynamically from Vega Datasets in TopoJSON format. 
     These boundaries provide the geographical framework used to render the interactive maps. \\
     \textbf{Source:} \url{https://vega.github.io/vega-datasets/datasets/us-10m/}
 
 \end{itemize}
 
+\subsection{Data Quality}
+\noindent
+The following table summarizes important coverage limitations 
+and data quality considerations relevant to interpreting the 
+visualizations.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+
+\begin{xltabular}{\textwidth}{
+    @{}
+    >{\raggedright\arraybackslash}p{0.22\textwidth}
+    >{\raggedright\arraybackslash}X
+    @{}
+}
+\caption{Data coverage and quality limitations.}
+\label{tab:data-source-quality}\\
+
+\toprule
+\textbf{Dataset} &
+\textbf{Coverage and limitations} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Dataset} &
+\textbf{Coverage and limitations} \\
+\midrule
+\endhead
+
+\bottomrule
+\endlastfoot
+
+Compute Atlas &
+Incomplete facility information. Only 566 of 1,780 data 
+centers have usable dates, 321 report operational capacity 
+and 548 report planned capacity. Date precision and source 
+reliability vary between records. \\
+
+\addlinespace[3pt]
+
+Epoch AI &
+Covers selected major AI campuses rather than all data 
+centers. Some capacity figures are estimates, and future 
+construction milestones represent planned rather than 
+completed development. \\
+
+\addlinespace[3pt]
+
+Electricity prices &
+State-level averages from 2024. They do not represent 
+site-specific electricity prices or available grid capacity. \\
+
+\addlinespace[3pt]
+
+Land values &
+Agricultural land values are used as a proxy for industrial 
+land costs. Alaska and Hawaii use estimates from other states. \\
+
+\addlinespace[3pt]
+
+Population and GDP &
+State-level aggregation limits the ability to identify 
+differences between individual counties. \\
+
+\addlinespace[3pt]
+
+Unemployment &
+Annual county-level averages describe general labour market 
+conditions rather than employment specifically related to 
+data centers. \\
+
+\addlinespace[3pt]
+
+Water stress &
+Monthly measurements represent baseline river-basin water 
+stress, not actual facility water consumption. Three data 
+centers have no corresponding water-stress record. \\
+
+\addlinespace[3pt]
+
+Business AI adoption &
+Survey estimates represent percentages of businesses, 
+not absolute AI user counts or direct data center demand. 
+Estimates are subject to sampling uncertainty. \\
+
+\addlinespace[3pt]
+
+Electricity transmission lines &
+Geographical proximity to transmission lines does not 
+indicate available transmission capacity or the possibility 
+of connecting a new facility. \\
+
+\addlinespace[3pt]
+
+Geographical boundaries &
+Boundary data are loaded externally at runtime and depend 
+on network availability. They provide geographical geometry, 
+not analytical measurements. \\
+
+\end{xltabular}
+\endgroup
+
 
 \subsection{Data Cleaning and Integration}
-The datasets originate from different sources and use different formats, geographical identifiers, measurement units, and levels of aggregation. Several preprocessing steps were therefore necessary to make the data compatible with the visualization.
+
+Following the course's distinction between data profiling, 
+data wrangling and data transformation 
+\parencite{kandel2011_data_wrangling}, the source files were 
+inspected for formatting issues, missing values, identifier 
+consistency and plausible value ranges 
+\parencite{schulz2017_data_descriptors}. Most source files 
+are loaded directly by the dashboard, where parsing, 
+filtering, matching and aggregation are performed at runtime 
+rather than being exported as separate cleaned datasets.
 
 \begin{itemize}
-    \item \textbf{Data center facilities:}
-    Facility records were cleaned and standardized to ensure consistent facility identifiers, geographical coordinates, development statuses, and capacity values. Records were also checked for missing or invalid geographical information.
 
-    \item \textbf{Geographical identifiers:}
-    State and county names were standardized to ensure consistent geographical matching between datasets. State and county identifiers were used where available to reduce inconsistencies caused by different naming conventions.
+    \item \textbf{Compute Atlas facilities:}
+    The working dataset retains all 2,306 facility records. 
+    Manual enrichment included correcting geographical 
+    information and researching missing announcement and 
+    operational completion dates. Compared with an earlier 
+    saved version, 87 county entries were changed, including 
+    36 previously missing values, 17 announcement dates were 
+    added and two were revised. Operational completion dates 
+    were added for 31 records, and one operational capacity 
+    value was added. During dashboard loading, records are 
+    restricted to the geographical scope and facility types 
+    used in the visualization. Capacity values are parsed 
+    numerically, and coordinates are checked against valid 
+    latitude and longitude ranges. For temporal visualization, 
+    announcement dates take precedence, with operational 
+    completion dates used as a fallback. Dates with only 
+    month-level or year-level precision are assigned 
+    representative positions for plotting rather than treated 
+    as exact dates.
 
-    \item \textbf{Electricity prices and land values:}
-    The relevant state-level observations were extracted from the original datasets. Numerical values and units were standardized to allow comparisons between states.
+    \item \textbf{Regional economic and demographic data:}
+    The EIA and USDA datasets were filtered to the latest 
+    available state-level observations, using 2024 electricity 
+    prices and 2026 land values. Numerical formats and units 
+    were interpreted to allow consistent comparisons. For 
+    Alaska and Hawaii, missing agricultural land values were 
+    replaced with explicitly identified proxy estimates from 
+    Montana and California, respectively. Census population 
+    records were extracted at state level for 2025, while 
+    BLS unemployment records were filtered using valid state 
+    and county FIPS identifiers. State unemployment rates 
+    were calculated from aggregated labour force and 
+    unemployment counts rather than averaging county rates. 
+    The prepared BEA dataset was converted from millions to 
+    billions, with additional sector shares derived from 
+    its economic indicators.
 
-    \item \textbf{Population, GDP, and unemployment:}
-    Relevant years and geographical observations were selected from the original datasets. State-level and county-level data were kept at their respective geographical levels to avoid misleading comparisons.
+    \item \textbf{Geographical integration:}
+    State abbreviations and FIPS identifiers were used to 
+    connect facility records with regional datasets. County 
+    names were normalized for matching, and explicit FIPS 
+    mappings were introduced to handle differences between 
+    modern BLS county identifiers and the older geographical 
+    boundaries used by Vega Datasets. This included cases 
+    involving Connecticut planning regions and Alaska census 
+    areas. Facility counts and reported capacity were then 
+    aggregated at state and county levels. HIFLD transmission 
+    lines and Vega geographical boundaries were loaded in 
+    their respective GeoJSON and TopoJSON formats.
 
     \item \textbf{Water stress:}
-    Monthly water stress measurements were processed and associated with individual data center locations. This enabled the visualization to display seasonal differences in water stress.
+    The prepared water-stress dataset already contains 
+    facility identifiers, river-basin identifiers and twelve 
+    monthly baseline scores. Monthly values were converted 
+    numerically and used to calculate annual average and peak 
+    water-stress scores per facility. These records were 
+    matched with Compute Atlas using facility identifiers, 
+    allowing the scores to be aggregated across geographical 
+    regions and compared seasonally. Missing monthly values 
+    were not interpolated.
 
-    \item \textbf{Business AI adoption:}
-    Survey estimates were filtered to include the relevant AI adoption measurements. Survey periods and geographical identifiers were standardized to support comparisons over time and between states.
+    \item \textbf{AI development and adoption data:}
+    Epoch AI records were restricted to U.S. campuses. 
+    State locations were extracted from addresses and 
+    facility names where necessary, while company and 
+    offtaker names were normalized for consistent grouping. 
+    Numerical power, compute and capital-cost attributes 
+    were parsed, and timeline events were matched to their 
+    corresponding campuses and ordered chronologically. 
+    For the Census BTOS data, survey sample identifiers 
+    were matched with their corresponding collection and 
+    reference dates. Relevant AI adoption questions and 
+    geographical observations were selected, and percentage 
+    values were extracted. Four-wave averages were calculated 
+    for current and expected AI adoption, and two-wave 
+    averages for generative AI use.
 
-    \item \textbf{Data center timelines:}
-    Facility information and timeline records were combined to provide a chronological overview of data center development. Dates and capacity values were standardized to support timeline visualization and filtering.
-
-    \item \textbf{Geographical data:}
-    Geographical datasets were retained in their respective GeoJSON and TopoJSON formats where appropriate. This allowed the visualization to combine facility locations, geographical boundaries, and electricity transmission infrastructure.
+    \item \textbf{Derived attributes and missing values:}
+    Additional attributes were calculated to support 
+    regional comparisons, including capacity per million 
+    residents, AI facility shares, percentile rankings and 
+    weighted site suitability scores. Missing values were 
+    generally retained as unavailable rather than imputed. 
+    Capacity aggregates use reported values only, with 
+    reporting coverage tracked separately. The explicit 
+    land-value proxies and approximate positions assigned 
+    to imprecise dates are exceptions to this approach.
 
 \end{itemize}
 
+
+
 \subsection{Data Dictionary}
-maybe / maybe not
+\label{app:data_dictionary}
+
+The following tables document the attributes of the 
+primary facility dataset and the main derived attributes 
+used in the visualization. Attribute types follow the 
+data classification introduced by 
+\textcite{tominski2020_reading05}.
+
+\noindent
+\textbf{\texttt{compute-atlas-facilities.csv}} -- 
+One row per facility, containing 2,306 records and 
+22 attributes.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+
+\begin{xltabular}{\textwidth}{
+    @{}
+    >{\raggedright\arraybackslash}p{0.32\textwidth}
+    >{\raggedright\arraybackslash}p{0.16\textwidth}
+    >{\raggedright\arraybackslash}X
+    @{}
+}
+\toprule
+\textbf{Attribute} &
+\textbf{Type} &
+\textbf{Meaning} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Attribute} &
+\textbf{Type} &
+\textbf{Meaning} \\
+\midrule
+\endhead
+
+\bottomrule
+\endlastfoot
+
+\texttt{id} &
+Identifier &
+Unique facility identifier and join key. \\
+
+\texttt{name}, \texttt{operator} &
+Nominal &
+Facility name and operating organization. \\
+
+\texttt{facility\_type} &
+Nominal &
+Data center, power generation or cryptocurrency mining. \\
+
+\texttt{status} &
+Nominal &
+Operational, under construction, permitted, proposed 
+or cancelled. \\
+
+\texttt{ai\_classification} &
+Nominal &
+Confirmed AI, likely AI, mixed use or unclassified. \\
+
+\texttt{confidence} &
+Categorical &
+Confidence classification assigned by the source. \\
+
+\texttt{city}, \texttt{county}, \texttt{state} &
+Nominal &
+Administrative geographical location. \\
+
+\texttt{lat}, \texttt{lon} &
+Spatial &
+Latitude and longitude in decimal degrees. \\
+
+\texttt{capacity\_\allowbreak operational\_\allowbreak mw} &
+Quantitative &
+Reported operational power capacity (MW). \\
+
+\texttt{capacity\_\allowbreak planned\_\allowbreak mw} &
+Quantitative &
+Reported planned power capacity (MW). \\
+
+\texttt{offtaker} &
+Nominal &
+Identified customer or recipient of facility capacity. \\
+
+\texttt{announced\_date} &
+Temporal &
+Reported announcement date. \\
+
+\texttt{operational\_\allowbreak completion\_\allowbreak date} &
+Temporal &
+Reported operational completion date. \\
+
+\texttt{expansion\_dates} &
+Temporal &
+Reported facility expansion dates. \\
+
+\texttt{last\_updated} &
+Temporal &
+Date of the most recent record update. \\
+
+\texttt{detail\_url}, 
+\texttt{primary\_source\_url} &
+URL &
+Links to facility details and supporting source material. \\
+
+\texttt{source\_count} &
+Quantitative &
+Number of supporting sources. \\
+
+\end{xltabular}
+\endgroup
+
+\noindent
+\textbf{Derived attributes} -- Calculated during dashboard 
+processing to support regional comparisons and 
+multivariate analysis.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+
+\begin{xltabular}{\textwidth}{
+    @{}
+    >{\raggedright\arraybackslash}p{0.26\textwidth}
+    >{\raggedright\arraybackslash}p{0.16\textwidth}
+    >{\raggedright\arraybackslash}X
+    @{}
+}
+\toprule
+\textbf{Attribute} &
+\textbf{Type} &
+\textbf{Meaning} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Attribute} &
+\textbf{Type} &
+\textbf{Meaning} \\
+\midrule
+\endhead
+
+\bottomrule
+\endlastfoot
+
+Facility count &
+Quantitative &
+Number of recorded facilities within a geographical region. \\
+
+Pipeline count &
+Quantitative &
+Number of data centers under construction, permitted 
+or proposed. \\
+
+Normalized facility count &
+Quantitative &
+Number of data centers per million residents. \\
+
+Normalized capacity &
+Quantitative &
+Reported operational or planned power capacity in MW 
+per million residents. \\
+
+AI facility share &
+Quantitative &
+Percentage of data centers classified as confirmed 
+or likely AI facilities. \\
+
+Pipeline share &
+Quantitative &
+Percentage of data centers belonging to the 
+development pipeline. \\
+
+Mean water stress &
+Quantitative &
+Mean of available monthly baseline water-stress scores 
+(0--5). Regional values are averaged across facilities 
+with available scores. \\
+
+Peak water stress &
+Quantitative &
+Maximum available monthly baseline water-stress score 
+per facility (0--5). \\
+
+Capacity reporting coverage &
+Quantitative &
+Number or proportion of relevant facilities with 
+reported capacity values. \\
+
+Percentile rank &
+Quantitative &
+Relative position of a region within the distribution 
+of a selected attribute (0--100). \\
+
+Suitability score &
+Quantitative &
+Weighted combination of state-level percentile scores 
+for electricity cost, grid scale, land cost, water safety 
+and business AI adoption (0--100). \\
+
+\end{xltabular}
+\endgroup
+
+\noindent
+\textbf{Supplementary datasets.}
+The remaining datasets provide regional and environmental 
+attributes, including electricity prices (cents/kWh), 
+electricity sales (MWh), agricultural land values (USD/acre), 
+population (residents), unemployment rates (\%), GDP 
+(billion USD), business AI adoption (\%) and monthly baseline 
+water-stress scores (0--5). Epoch AI additionally provides 
+campus characteristics and dated development milestones. 
+Geographical datasets provide administrative boundary 
+polygons and transmission-line geometries.
+
 
 
 \section{Design Process}\label{app:designprocess}
