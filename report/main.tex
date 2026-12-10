@@ -508,35 +508,87 @@ Finally, the analyst selects promising regions and investigates them at county a
 Monthly water-stress profiles provide additional insight into local environmental constraints that might not be visible when looking only at state-level averages. 
 Based on this exploration, the analyst can prepare a shortlist of potential investment locations, balancing infrastructure, economic potential and environmental sustainability.
 
+% \section{Challenges and limitations}
+% % ~0.5 page. What was hard (data, elicitation, implementation), what the tool cannot do, and
+% % what you would evaluate next.
+
+% The analysis is limited by incomplete reporting and differences 
+% between the underlying datasets. Capacity and announcement dates 
+% are not available for all facilities, which may affect 
+% geographical and temporal comparisons. When only a year is 
+% available, the implementation assigns a month and day for 
+% timeline placement. Completion dates are also used when 
+% announcement dates are missing. Consequently, monthly patterns 
+% should be interpreted with caution.
+
+% Some regional indicators are approximations rather than direct 
+% measurements of the conditions required for data center 
+% development. Agricultural land values are used as an indicator 
+% of land costs, while commercial and industrial electricity 
+% sales provide an indication of electricity consumption rather 
+% than available grid capacity. Missing land values for Alaska 
+% and Hawaii are estimated using values from Montana and 
+% California, respectively.
+
+% Furthermore, the suitability score depends on the selected 
+% indicators, their availability and the weights assigned by 
+% the user. It should therefore be interpreted as a tool for 
+% exploring trade-offs rather than a prediction of where future 
+% data centers should be built. Relationships observed between 
+% regional indicators and data center development do not 
+% establish causation.
+
 \section{Challenges and limitations}
-% ~0.5 page. What was hard (data, elicitation, implementation), what the tool cannot do, and
-% what you would evaluate next.
 
-The analysis is limited by incomplete reporting and differences 
-between the underlying datasets. Capacity and announcement dates 
-are not available for all facilities, which may affect 
-geographical and temporal comparisons. When only a year is 
-available, the implementation assigns a month and day for 
-timeline placement. Completion dates are also used when 
-announcement dates are missing. Consequently, monthly patterns 
-should be interpreted with caution.
+\textbf{Data completeness.} The Compute Atlas dataset provides 
+a broad overview of data center development, although some 
+facility information is missing. Of the 841 operational data 
+centers, 315 (37.5\%) report operational capacity, while 447 
+of the 844 pipeline facilities (53.0\%) report planned capacity. 
+Regional capacity comparisons are therefore based on reported 
+values rather than complete totals. Furthermore, 71.8\% of 
+the facilities have no AI classification, meaning that these 
+facilities cannot necessarily be considered non-AI facilities.
 
-Some regional indicators are approximations rather than direct 
-measurements of the conditions required for data center 
-development. Agricultural land values are used as an indicator 
-of land costs, while commercial and industrial electricity 
-sales provide an indication of electricity consumption rather 
-than available grid capacity. Missing land values for Alaska 
-and Hawaii are estimated using values from Montana and 
-California, respectively.
+\medskip
 
-Furthermore, the suitability score depends on the selected 
-indicators, their availability and the weights assigned by 
-the user. It should therefore be interpreted as a tool for 
-exploring trade-offs rather than a prediction of where future 
-data centers should be built. Relationships observed between 
-regional indicators and data center development do not 
-establish causation.
+\textbf{Temporal accuracy.} Approximately 68.3\% of the data 
+centers have neither an announcement nor a completion date. 
+To include more facilities in the timeline, completion dates 
+are used when announcement dates are missing. For some missing
+dates, we were able to recover a date in the 2020-2025 timeline, by checking
+news and reports that could indicate a funcioning year.
+ These 
+decisions support the exploration of development over time. 
+Additionally, facility statuses reflect the dataset 
+rather than historical changes in status.
+
+\medskip
+
+\textbf{Regional indicators.} Some regional indicators are 
+approximations rather than direct measurements of the conditions 
+required for data center development. Agricultural land values 
+are used as an indicator of land costs, while commercial and 
+industrial electricity sales provide an indication of electricity 
+consumption rather than available grid capacity. Missing land 
+values for Alaska and Hawaii are estimated using values from 
+Montana and California, respectively. Water-stress values describe 
+conditions at recorded facility locations rather than entire 
+states. The datasets also cover different reference years, 
+and some geographical boundaries require approximate matching.
+
+\medskip
+
+\textbf{Suitability and interpretation.} The suitability score 
+depends on the selected indicators, their availability and 
+the weights assigned by the user. It allows users to explore 
+different priorities and trade-offs rather than predict where 
+future data centers should be built. While aggregation at state 
+and county levels supports geographical comparisons, some local 
+differences may not be visible. The visualization therefore 
+serves as a starting point for further investigation, and 
+observed relationships between regional indicators and data 
+center development do not establish causation.
 
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
