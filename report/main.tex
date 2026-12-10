@@ -20,6 +20,21 @@
 \logo{\includegraphics[width=3.4cm]{figures/auseal_white.png}}
 \coverimage{figures/cover.png}   % any photo; it is scaled to cover the band and cropped. Leave empty for a solid cover.
 
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{subcaption}
+
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup[figure]{font=small, skip=5pt}
+\raggedbottom
 \begin{document}
 \makecover
 
@@ -173,7 +188,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit (Figure~\ref{fig:view1})
 \textbf{Principle (lecture) and reference} \\
 \midrule
 
-\sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data \\ (Card et al., 1999; Haber \& McNabb, 1990)}
+\sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data (Card et al., 1999; Haber \& McNabb, 1990)}
 
 Combine data center sites with electricity costs, land rates,
 water scarcity, GDP, and AI implementation.
@@ -578,11 +593,169 @@ mention bigfoor sigthings in US -> inspo
 \subsection{White board 2: ... }
 
 
-\section{Full-page screenshots}\label{app:screens}
-Lorem ipsum dolor sit amet.
 
-\subsection{Interaction ... }
-put small table
+\section{Full-page screenshots}
+\label{app:screens}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/main_dashboard_overview.png}
+    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and the announcement timeline.}
+    \label{fig:main-dashboard}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/county_exploration.png}
+    \caption{County-level exploration showing the geographical distribution of data centers, the Top 10 Counties ranking and detailed information for a selected county.}
+    \label{fig:county-exploration}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/site_suitability_overview.png}
+    \caption{Site suitability analysis using the AI Campus profile, adjustable criteria weights, geographical suitability scores and power grid infrastructure.}
+    \label{fig:site-suitability}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/state_profile_comparison.png}
+    \caption{State profile comparison using percentile bars to compare AI share, industrial electricity prices, land prices, water stress and state GDP.}
+    \label{fig:state-profile-comparison}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/status_analysis.png}
+    \caption{Facility status analysis showing operational, building, permitted, proposed and cancelled facilities, with selected states highlighted across linked views.}
+    \label{fig:status-analysis}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/companies_operational.png}
+        \caption{Operational capacity}
+        \label{fig:companies-operational}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/companies_planned.png}
+        \caption{Planned capacity}
+        \label{fig:companies-planned}
+    \end{subfigure}
+    \caption{Comparison of reported operational and planned data center capacity across the top 15 operators.}
+    \label{fig:companies-comparison}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/parallel_coordinates.png}
+    \caption{Parallel coordinates visualization comparing US states across five dimensions: AI share, industrial electricity prices, land prices, water stress and state GDP.}
+    \label{fig:parallel-coordinates}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/timeline_analysis.png}
+    \caption{Timeline analysis showing data center development over time, reported capacity and key AI infrastructure milestones.}
+    \label{fig:timeline-analysis}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/water_safe_profile.png}
+    \caption{Site suitability analysis using the Water-Safe profile, with adjusted weights for power cost, grid scale, land cost, water safety and AI demand.}
+    \label{fig:water-safe-profile}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/timeline_range_filtering.png}
+    \caption{Interactive timeline range selection filtering the dashboard to November 2022--January 2025. The map, state ranking and total data center count update accordingly.}
+    \label{fig:timeline-range-filtering}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/seasonal_water_stress.png}
+    \caption{Seasonal water stress profiles for three selected data center facilities, showing monthly WRI Aqueduct 4.0 scores and reference thresholds.}
+    \label{fig:seasonal-water-stress}
+\end{figure}
+
+\FloatBarrier
+
+
+\section{Interaction inventory}
+\label{app:interaction-inventory}
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+        >{\raggedright\arraybackslash}p{0.31\textwidth}
+        >{\raggedright\arraybackslash}X
+    }
+        \toprule
+        \textbf{Gesture} & \textbf{Effect} & \textbf{Views that respond} \\
+        \midrule
+
+        Change map metric
+        & Changes the geographical indicator being displayed.
+        & Map, Top 10 ranking. \\
+
+        Switch between states and counties
+        & Changes the geographical level of aggregation.
+        & Map, geographical ranking and county selection controls. \\
+
+        Toggle facility types or statuses
+        & Shows or hides selected categories of facilities.
+        & Map markers and related geographical summaries. \\
+
+        Enable power grid overlay
+        & Displays power grid infrastructure on the map.
+        & Geographical map. \\
+
+        Brush a box in the scatterplot
+        & Selects multiple states for linked exploration.
+        & Scatterplot, map and related comparison views. \\
+
+        Select a suitability profile or adjust weights
+        & Recalculates suitability scores according to the selected priorities.
+        & Map, Top 10 ranking and suitability indicators. \\
+
+        Switch between percentile bars and parallel coordinates
+        & Changes the representation of state-level indicators.
+        & State profile comparison view. \\
+
+        Select a date range on the timeline
+        & Filters facilities to the selected period.
+        & Map, Top 10 ranking and total data center count. \\
+
+        Change timeline representation
+        & Switches between count and reported capacity, monthly and cumulative, or total and facility type.
+        & Timeline chart. \\
+
+        Switch between operational and planned capacity
+        & Changes the operator capacity comparison.
+        & Companies chart. \\
+
+        Select facilities for water stress comparison
+        & Displays their monthly water stress profiles.
+        & Seasonal water stress chart. \\
+
+        \bottomrule
+    \end{tabularx}
+    \caption{Interaction inventory summarizing the main gestures, their effects and the dashboard views they update.}
+    \label{tab:interaction-inventory}
+\end{table}
+
 
 \subsection{Implementation Notes}
 ....
