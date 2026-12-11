@@ -241,6 +241,48 @@
       \verb https://www.datacentermap.com/
       \endverb
     \endentry
+    \entry{furnasbederson1995_spacescale}{article}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=d79a565eb206b2ecd49bc4a5b0618dfc}{%
+           family={Furnas},
+           familyi={F\bibinitperiod},
+           given={George\bibnamedelima W.},
+           giveni={G\bibinitperiod\bibinitdelim W\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=3246e33011deaef84d8f74067058c726}{%
+           family={Bederson},
+           familyi={B\bibinitperiod},
+           given={Benjamin\bibnamedelima B.},
+           giveni={B\bibinitperiod\bibinitdelim B\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{fullhash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{fullhashraw}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{bibnamehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authorbibnamehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authornamehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authorfullhash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authorfullhashraw}{a47e14c54c9ac57661679beb8a1fec8b}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Proceedings of the SIGCHI Conference on Human Factors in Computing Systems}
+      \field{title}{Space-Scale Diagrams: Understanding Multiscale Interfaces}
+      \field{year}{1995}
+      \field{pages}{234\bibrangedash 241}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1145/223904.223934
+      \endverb
+    \endentry
     \entry{gotz2008_visual_analytic_activity}{article}{}{}
       \name{author}{2}{}{%
         {{un=0,uniquepart=base,hash=e60c00450307d25010788f9fa64013d6}{%
@@ -465,6 +507,100 @@
       \range{pages}{18}
       \verb{doi}
       \verb 10.1177/1473871611415994
+      \endverb
+    \endentry
+    \entry{keim2008_visual_analytics}{inbook}{}{}
+      \name{author}{6}{}{%
+        {{un=0,uniquepart=base,hash=f98f00e0e766385de069a2d2e093bd6f}{%
+           family={Keim},
+           familyi={K\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=67975e7ee81db63c4d54e16e4ecd7719}{%
+           family={Andrienko},
+           familyi={A\bibinitperiod},
+           given={Gennady},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d09af1fda718939e9a418404d4d6abcf}{%
+           family={Fekete},
+           familyi={F\bibinitperiod},
+           given={Jean-Daniel},
+           giveni={J\bibinithyphendelim D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=307b8adb25a1770e602750d07b767f4e}{%
+           family={Görg},
+           familyi={G\bibinitperiod},
+           given={Carsten},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ca3fb8aff96fb2eb475429f82c21b8e4}{%
+           family={Kohlhammer},
+           familyi={K\bibinitperiod},
+           given={Jörn},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d0189c0d6f3c1d7c4df0aeb5c48374ac}{%
+           family={Melançon},
+           familyi={M\bibinitperiod},
+           given={Guy},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+      }
+      \name{editor}{4}{}{%
+        {{hash=68275ea1b612b2653a1ce4c6a5cb487f}{%
+           family={Kerren},
+           familyi={K\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=b9346be3e7951dd33c9e5bf95dae9243}{%
+           family={Stasko},
+           familyi={S\bibinitperiod},
+           given={John\bibnamedelima T.},
+           giveni={J\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=d09af1fda718939e9a418404d4d6abcf}{%
+           family={Fekete},
+           familyi={F\bibinitperiod},
+           given={Jean-Daniel},
+           giveni={J\bibinithyphendelim D\bibinitperiod}}}%
+        {{hash=47da2f88c8e514c35d6d6d73183fa909}{%
+           family={North},
+           familyi={N\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{eb246130d14e8303eddab38eaa245bbc}
+      \strng{fullhash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{fullhashraw}{bede761698e7c8a9f1e88821766c309b}
+      \strng{bibnamehash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{authorbibnamehash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{authornamehash}{eb246130d14e8303eddab38eaa245bbc}
+      \strng{authorfullhash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{authorfullhashraw}{bede761698e7c8a9f1e88821766c309b}
+      \strng{editorbibnamehash}{548b9d65fdbdb78419d7aa37b25bd968}
+      \strng{editornamehash}{7d36c574af6927da93746fb6f595c5cd}
+      \strng{editorfullhash}{548b9d65fdbdb78419d7aa37b25bd968}
+      \strng{editorfullhashraw}{548b9d65fdbdb78419d7aa37b25bd968}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Information Visualization: Human-Centered Issues and Perspectives}
+      \field{series}{Lecture Notes in Computer Science}
+      \field{title}{Visual Analytics: Definition, Process, and Challenges}
+      \field{volume}{4950}
+      \field{year}{2008}
+      \field{pages}{154\bibrangedash 175}
+      \range{pages}{22}
+      \verb{doi}
+      \verb 10.1007/978-3-540-70956-5_7
       \endverb
     \endentry
     \entry{koytek2018_mybrush}{article}{}{}
@@ -716,6 +852,51 @@
       \verb https://data-center-map.com/
       \endverb
     \endentry
+    \entry{roberts2017five}{book}{}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=5ce5c2596e6b8eb9fde65e8a8aae0588}{%
+           family={Roberts},
+           familyi={R\bibinitperiod},
+           given={Jonathan\bibnamedelima C.},
+           giveni={J\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c6d633201d24270f06809ebf5f3f4b37}{%
+           family={Headleand},
+           familyi={H\bibinitperiod},
+           given={Chris\bibnamedelima J.},
+           giveni={C\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=21736ee3896fa80cc2bf1353dd03f61b}{%
+           family={Ritsos},
+           familyi={R\bibinitperiod},
+           given={Panagiotis\bibnamedelima D.},
+           giveni={P\bibinitperiod\bibinitdelim D\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{fa74c39024a829ddf1718226faf0ec86}
+      \strng{fullhash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{fullhashraw}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{bibnamehash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{authorbibnamehash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{authornamehash}{fa74c39024a829ddf1718226faf0ec86}
+      \strng{authorfullhash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{authorfullhashraw}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Five Design-Sheets: Creative Design and Sketching for Computing and Visualisation}
+      \field{year}{2017}
+      \verb{doi}
+      \verb 10.1007/978-3-319-55627-7
+      \endverb
+    \endentry
     \entry{schulz2017_data_descriptors}{article}{}{}
       \name{author}{4}{}{%
         {{un=0,uniquepart=base,hash=2319279c38084b47551d6c798be89457}{%
@@ -849,7 +1030,7 @@
       \field{pages}{15\bibrangedash 50}
       \range{pages}{36}
     \endentry
-    \entry{tominski2020_reading10}{inbook}{}{}
+    \entry{tominski2020_reading02}{inbook}{}{}
       \name{author}{2}{}{%
         {{un=0,uniquepart=base,hash=d113558eaabd39500fb5043dd852f674}{%
            family={Tominski},
@@ -879,6 +1060,50 @@
       \field{sortinit}{T}
       \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
       \field{extradate}{2}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Interactive Visual Data Analysis}
+      \field{chapter}{3.1}
+      \field{note}{Reading 02; corresponds to Lecture 02}
+      \field{series}{AK Peters Visualization Series}
+      \field{title}{Visual Encoding and Presentation}
+      \field{year}{2020}
+      \field{pages}{51\bibrangedash 66}
+      \range{pages}{16}
+    \endentry
+    \entry{tominski2020_reading10}{inbook}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=d113558eaabd39500fb5043dd852f674}{%
+           family={Tominski},
+           familyi={T\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b6a2b2255a1ed51edcc4ca3b43e0f915}{%
+           family={Schumann},
+           familyi={S\bibinitperiod},
+           given={Heidrun},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {CRC Press}%
+      }
+      \strng{namehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{fullhash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{fullhashraw}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{bibnamehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authorbibnamehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authornamehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authorfullhash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authorfullhashraw}{8907c2e65121ac1aa2336a9fa9840b30}
+      \field{extraname}{3}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{extradate}{3}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{}
       \true{uniqueprimaryauthor}
@@ -919,10 +1144,10 @@
       \strng{authornamehash}{8907c2e65121ac1aa2336a9fa9840b30}
       \strng{authorfullhash}{8907c2e65121ac1aa2336a9fa9840b30}
       \strng{authorfullhashraw}{8907c2e65121ac1aa2336a9fa9840b30}
-      \field{extraname}{3}
+      \field{extraname}{4}
       \field{sortinit}{T}
       \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
-      \field{extradate}{3}
+      \field{extradate}{4}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{}
       \true{uniqueprimaryauthor}
@@ -1247,6 +1472,48 @@
       \verb https://www.datacentermap.com/
       \endverb
     \endentry
+    \entry{furnasbederson1995_spacescale}{article}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=d79a565eb206b2ecd49bc4a5b0618dfc}{%
+           family={Furnas},
+           familyi={F\bibinitperiod},
+           given={George\bibnamedelima W.},
+           giveni={G\bibinitperiod\bibinitdelim W\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=3246e33011deaef84d8f74067058c726}{%
+           family={Bederson},
+           familyi={B\bibinitperiod},
+           given={Benjamin\bibnamedelima B.},
+           giveni={B\bibinitperiod\bibinitdelim B\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{fullhash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{fullhashraw}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{bibnamehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authorbibnamehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authornamehash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authorfullhash}{a47e14c54c9ac57661679beb8a1fec8b}
+      \strng{authorfullhashraw}{a47e14c54c9ac57661679beb8a1fec8b}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Proceedings of the SIGCHI Conference on Human Factors in Computing Systems}
+      \field{title}{Space-Scale Diagrams: Understanding Multiscale Interfaces}
+      \field{year}{1995}
+      \field{pages}{234\bibrangedash 241}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1145/223904.223934
+      \endverb
+    \endentry
     \entry{gotz2008_visual_analytic_activity}{article}{}{}
       \name{author}{2}{}{%
         {{un=0,uniquepart=base,hash=e60c00450307d25010788f9fa64013d6}{%
@@ -1471,6 +1738,100 @@
       \range{pages}{18}
       \verb{doi}
       \verb 10.1177/1473871611415994
+      \endverb
+    \endentry
+    \entry{keim2008_visual_analytics}{inbook}{}{}
+      \name{author}{6}{}{%
+        {{un=0,uniquepart=base,hash=f98f00e0e766385de069a2d2e093bd6f}{%
+           family={Keim},
+           familyi={K\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=67975e7ee81db63c4d54e16e4ecd7719}{%
+           family={Andrienko},
+           familyi={A\bibinitperiod},
+           given={Gennady},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d09af1fda718939e9a418404d4d6abcf}{%
+           family={Fekete},
+           familyi={F\bibinitperiod},
+           given={Jean-Daniel},
+           giveni={J\bibinithyphendelim D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=307b8adb25a1770e602750d07b767f4e}{%
+           family={Görg},
+           familyi={G\bibinitperiod},
+           given={Carsten},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ca3fb8aff96fb2eb475429f82c21b8e4}{%
+           family={Kohlhammer},
+           familyi={K\bibinitperiod},
+           given={Jörn},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d0189c0d6f3c1d7c4df0aeb5c48374ac}{%
+           family={Melançon},
+           familyi={M\bibinitperiod},
+           given={Guy},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+      }
+      \name{editor}{4}{}{%
+        {{hash=68275ea1b612b2653a1ce4c6a5cb487f}{%
+           family={Kerren},
+           familyi={K\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=b9346be3e7951dd33c9e5bf95dae9243}{%
+           family={Stasko},
+           familyi={S\bibinitperiod},
+           given={John\bibnamedelima T.},
+           giveni={J\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=d09af1fda718939e9a418404d4d6abcf}{%
+           family={Fekete},
+           familyi={F\bibinitperiod},
+           given={Jean-Daniel},
+           giveni={J\bibinithyphendelim D\bibinitperiod}}}%
+        {{hash=47da2f88c8e514c35d6d6d73183fa909}{%
+           family={North},
+           familyi={N\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{eb246130d14e8303eddab38eaa245bbc}
+      \strng{fullhash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{fullhashraw}{bede761698e7c8a9f1e88821766c309b}
+      \strng{bibnamehash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{authorbibnamehash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{authornamehash}{eb246130d14e8303eddab38eaa245bbc}
+      \strng{authorfullhash}{bede761698e7c8a9f1e88821766c309b}
+      \strng{authorfullhashraw}{bede761698e7c8a9f1e88821766c309b}
+      \strng{editorbibnamehash}{548b9d65fdbdb78419d7aa37b25bd968}
+      \strng{editornamehash}{7d36c574af6927da93746fb6f595c5cd}
+      \strng{editorfullhash}{548b9d65fdbdb78419d7aa37b25bd968}
+      \strng{editorfullhashraw}{548b9d65fdbdb78419d7aa37b25bd968}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Information Visualization: Human-Centered Issues and Perspectives}
+      \field{series}{Lecture Notes in Computer Science}
+      \field{title}{Visual Analytics: Definition, Process, and Challenges}
+      \field{volume}{4950}
+      \field{year}{2008}
+      \field{pages}{154\bibrangedash 175}
+      \range{pages}{22}
+      \verb{doi}
+      \verb 10.1007/978-3-540-70956-5_7
       \endverb
     \endentry
     \entry{koytek2018_mybrush}{article}{}{}
@@ -1722,6 +2083,51 @@
       \verb https://data-center-map.com/
       \endverb
     \endentry
+    \entry{roberts2017five}{book}{}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=5ce5c2596e6b8eb9fde65e8a8aae0588}{%
+           family={Roberts},
+           familyi={R\bibinitperiod},
+           given={Jonathan\bibnamedelima C.},
+           giveni={J\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c6d633201d24270f06809ebf5f3f4b37}{%
+           family={Headleand},
+           familyi={H\bibinitperiod},
+           given={Chris\bibnamedelima J.},
+           giveni={C\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=21736ee3896fa80cc2bf1353dd03f61b}{%
+           family={Ritsos},
+           familyi={R\bibinitperiod},
+           given={Panagiotis\bibnamedelima D.},
+           giveni={P\bibinitperiod\bibinitdelim D\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{fa74c39024a829ddf1718226faf0ec86}
+      \strng{fullhash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{fullhashraw}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{bibnamehash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{authorbibnamehash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{authornamehash}{fa74c39024a829ddf1718226faf0ec86}
+      \strng{authorfullhash}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \strng{authorfullhashraw}{cc381b0b9c56747a4a1482a0d88cb0b2}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Five Design-Sheets: Creative Design and Sketching for Computing and Visualisation}
+      \field{year}{2017}
+      \verb{doi}
+      \verb 10.1007/978-3-319-55627-7
+      \endverb
+    \endentry
     \entry{schulz2017_data_descriptors}{article}{}{}
       \name{author}{4}{}{%
         {{un=0,uniquepart=base,hash=2319279c38084b47551d6c798be89457}{%
@@ -1855,7 +2261,7 @@
       \field{pages}{15\bibrangedash 50}
       \range{pages}{36}
     \endentry
-    \entry{tominski2020_reading10}{inbook}{}{}
+    \entry{tominski2020_reading02}{inbook}{}{}
       \name{author}{2}{}{%
         {{un=0,uniquepart=base,hash=d113558eaabd39500fb5043dd852f674}{%
            family={Tominski},
@@ -1885,6 +2291,50 @@
       \field{sortinit}{T}
       \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
       \field{extradate}{2}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Interactive Visual Data Analysis}
+      \field{chapter}{3.1}
+      \field{note}{Reading 02; corresponds to Lecture 02}
+      \field{series}{AK Peters Visualization Series}
+      \field{title}{Visual Encoding and Presentation}
+      \field{year}{2020}
+      \field{pages}{51\bibrangedash 66}
+      \range{pages}{16}
+    \endentry
+    \entry{tominski2020_reading10}{inbook}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=d113558eaabd39500fb5043dd852f674}{%
+           family={Tominski},
+           familyi={T\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b6a2b2255a1ed51edcc4ca3b43e0f915}{%
+           family={Schumann},
+           familyi={S\bibinitperiod},
+           given={Heidrun},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {CRC Press}%
+      }
+      \strng{namehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{fullhash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{fullhashraw}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{bibnamehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authorbibnamehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authornamehash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authorfullhash}{8907c2e65121ac1aa2336a9fa9840b30}
+      \strng{authorfullhashraw}{8907c2e65121ac1aa2336a9fa9840b30}
+      \field{extraname}{3}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{extradate}{3}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{}
       \true{uniqueprimaryauthor}
@@ -1925,10 +2375,10 @@
       \strng{authornamehash}{8907c2e65121ac1aa2336a9fa9840b30}
       \strng{authorfullhash}{8907c2e65121ac1aa2336a9fa9840b30}
       \strng{authorfullhashraw}{8907c2e65121ac1aa2336a9fa9840b30}
-      \field{extraname}{3}
+      \field{extraname}{4}
       \field{sortinit}{T}
       \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
-      \field{extradate}{3}
+      \field{extradate}{4}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{}
       \true{uniqueprimaryauthor}

@@ -65,7 +65,6 @@ Our project is therefore guided by the following question:
 the United States, and how does this expansion relate to 
 regional economic, environmental and infrastructural 
 conditions?}
-
 To address this question, we developed the an 
 interactive visualization dashboard that combines facility 
 records, development timelines and regional indicators. 
@@ -81,14 +80,12 @@ Framework \parencite{mckenna2014_design_activity}, we
 derived our requirements from the domain problem, the 
 available data and the analytical questions the 
 visualization should support.
-
 The main challenge is that no single indicator provides 
 a complete picture of data center development. Facility 
 counts, planned capacity, regional costs and environmental 
 conditions may reveal different patterns. Furthermore, 
 these patterns may change over time or become less visible 
 when aggregated geographically.
-
 Therefore, based on these challenges, we identified five requirements:
 
 \begin{itemize}
@@ -106,8 +103,8 @@ Therefore, based on these challenges, we identified five requirements:
 
     \item[3.] \textbf{Temporal Exploration:}
     Users should be able to investigate when and where data 
-    center expansion is being announced and how development 
-    patterns change over time.
+    center facilities are announced or reported as becoming 
+    operational, and how development patterns change over time.
 
     \item[4.] \textbf{Interactive Investigation:}
     Rather than presenting predefined conclusions, the visualization 
@@ -148,7 +145,6 @@ After restricting the geographical scope to the 50 U.S.
 states and Washington D.C., 2,297 facilities remain, 
 including 1,780 data centers, 320 power generation 
 facilities and 197 cryptocurrency mining facilities.
-
 The data consists of nominal attributes (operator, facility 
 type, development status and AI classification), quantitative 
 attributes (operational and planned power capacity, electricity 
@@ -160,12 +156,11 @@ The datasets are organized across three geographical levels:
 individual facilities, counties and states. Spatial data 
 includes facility coordinates, administrative boundaries and 
 electricity transmission lines. Temporal data includes 
-facility announcement and completion dates, with the main 
+facility announcement and operational completion dates, with the main 
 timeline covering 2018--2026, alongside twelve monthly 
 baseline water-stress scores per facility. Regional economic 
 and demographic indicators are primarily based on data from 
 2024--2026.
-
 Several derived attributes are calculated to support 
 comparisons, including facility counts, capacity per million 
 residents, AI facility shares, percentile rankings and 
@@ -173,11 +168,15 @@ weighted site suitability scores.
 
 Data completeness varies considerably between attributes. 
 Of the 1,780 data centers, only 566 have usable dates for 
-temporal analysis, 321 report operational capacity and 
-548 report planned capacity. These limitations are important 
+temporal analysis. Across all data center records, 321 
+report operational capacity and 548 report planned capacity. 
+When restricting the counts to the corresponding facility 
+groups, 315 of 832 operational data centers report 
+operational capacity, while 447 of 844 pipeline facilities 
+report planned capacity. These limitations are important 
 when interpreting the resulting visualizations. Detailed 
 descriptions of the data sources, preprocessing and data 
-quality are provided in Appendix~\ref{app:data}.
+quality are provided in Appendix A.
 
 
 \subsection{Tasks}
@@ -191,9 +190,11 @@ tasks \parencite{andrienko2006_tasks}, the table connects
 domain-specific questions to abstract visualization tasks 
 and their corresponding views.
 
+\begin{table}[!htbp]
+\centering
 \begingroup
 \small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{0.8}
 \setlength{\tabcolsep}{4pt}
 
 \begin{tabularx}{\textwidth}{
@@ -228,7 +229,7 @@ Ranking, percentile bars, parallel coordinates \\
 Temporal exploration &
 When and where is data center infrastructure expanding? &
 Identify temporal trends and changes &
-Announcement timeline, linked map \\
+Development timeline, linked map \\
 
 \addlinespace[3pt]
 
@@ -247,6 +248,9 @@ Suitability score, weighted controls, map and ranking \\
 \bottomrule
 \end{tabularx}
 \endgroup
+\caption{Task abstraction linking analytical questions to abstract tasks and dashboard views.}
+\label{tab:task-abstraction}
+\end{table}
 
 Together, these tasks support the requirements identified 
 in Section~2. Transparency and interpretability apply 
@@ -281,18 +285,138 @@ Our visualization builds on these ideas by connecting data center locations and 
 
 
 
-\section{The solution}
+\section{The solution -- Coordinated Exploratory Dashboard}
 % ~1.5 pages. Describe each view, and justify every design decision with a first principle
 % from the lectures. A table with one section row per pipeline stage
 % (data analysis → filtering → mapping → rendering → interaction; L01/L07) works well.
-\subsection{View 1}
+
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/main_dashboard_overview.png}
-    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and the announcement timeline.}
-    \label{fig:main-dashboard}
+    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and announcement timeline.}
+    \label{fig:1}
 \end{figure}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit (Figure~\ref{fig:view1}).
+
+The dashboard is organized as a single interactive 
+workspace with four main components: a geographical map, 
+a Top 10 ranking, a scatterplot and a comparison panel (Figure~\ref{fig:1}). 
+The comparison panel offers four selectable views: 
+Timeline, Status, States and Companies. Figure ~\ref{fig:1} shows the timeline view, 
+while the other options support analysis of facility status, 
+regional indicators and operator capacity. \\
+This layout builds on the four complementary components 
+in our final design sketch (Figure ~\ref{fig:design-final}): 
+ranking, map, relationship and comparison. 
+The final implementation extends this concept through temporal exploration, 
+county-level analysis, seasonal water-stress profiles 
+and an adjustable suitability score. By coordinating these views, 
+users can investigate different aspects of data center development 
+and explore patterns from multiple perspectives. 
+This follows the Rule of Complementarity and the Rule of Decomposition 
+for multiple coordinated views (L04) \parencite{baldonado2000_multiple_views}.
+
+\textbf{Geographical exploration map and ranking: }
+\textbf{Geographical exploration: map and ranking.}
+
+The map provides an overview of data center infrastructure 
+across the United States. A choropleth map represents the 
+selected regional indicator through colour, while optional 
+facility markers show the locations of data centers, power 
+generation facilities and cryptocurrency mining facilities. 
+Marker shape distinguishes facility types, colour indicates 
+their development status, and size provides an indication 
+of facility capacity. Users can choose which facility types 
+and statuses appear as markers, change the displayed metric 
+and enable an electricity transmission grid overlay. When 
+viewing raw data center counts, users can also switch between 
+state and county levels, allowing them to investigate local 
+concentrations that may be hidden by state-level aggregation 
+(L10) \parencite{tominski2020_reading10}. The county-level 
+view, including its ranking and information for a selected 
+county, is shown in Figure A6.
+
+The Top 10 ranking complements the map by displaying the 
+ten states with the highest values for the selected metric. 
+When viewing data center counts at county level, it instead 
+ranks counties by facility count. Horizontal bars share a 
+common baseline, making quantitative differences easier 
+to compare than map colours alone (L02, L03) 
+\parencite{mackinlay1986_graphical_design}. Available metrics 
+include raw and population-normalized data center counts, 
+reported planned capacity and regional indicators such as 
+electricity prices, land values, water stress and business 
+AI adoption. For state-level siting comparisons, users can 
+also select profiles such as \textit{AI Campus} and 
+\textit{Water-Safe}, which apply different weights to five 
+criteria: power cost, grid scale, land cost, water safety 
+and AI demand. These weights can also be adjusted manually, 
+with the resulting exploratory suitability score displayed 
+on both the map and ranking (Figures A7 and A13). Selecting 
+a state or county in either view also highlights it in the 
+other, connecting geographical exploration with quantitative 
+comparison (L04) \parencite{baldonado2000_multiple_views}.
+
+\textbf{Relationship analysis: }
+The scatterplot provides a way to investigate relationships 
+between data center development and regional conditions. 
+Each point represents a state, with its position determined 
+by two selected quantitative attributes and its size 
+representing the combined reported operational and planned 
+capacity. Users can switch between four predefined 
+combinations of indicators, covering electricity prices, 
+land values, water stress and population relative to raw 
+data center counts. A correlation coefficient summarizes 
+the relationship between the selected attributes, 
+while optional median-based quadrants divide states into 
+high and low groups for each axis, helping users identify 
+broader patterns and potential outliers. Users can also 
+brush a rectangular region to select multiple states. 
+The selection is linked to the map and relevant comparison views, 
+allowing the same states to be examined from different 
+geographical and regional perspectives (L04) 
+\parencite{koytek2018_mybrush}. Figure~A9 illustrates how 
+selected states are highlighted across the coordinated views.
+
+\textbf{Temporal and regional comparison: }
+The comparison panel provides four views that can be 
+selected depending on the question being investigated: 
+Timeline, Status, States and Companies. 
+The timeline tracks data center development between 
+2018 and 2026, using announcement dates when available 
+and operational completion dates as a fallback. Users 
+can display monthly or cumulative facility counts or 
+reported capacity, either in total or by facility type. 
+Major AI infrastructure milestones are shown alongside 
+the development trend (L09) 
+\parencite{aigner2011_time_visualization}.
+Figure A12 shows the timeline, while Figure A14 demonstrates 
+how selecting a time interval filters the map, 
+ranking and total facility count.
+
+The Status view compares facilities across five build-out stages: 
+operational, building, permitted, proposed and cancelled. 
+It also allows the distribution to be examined by state, 
+using either absolute counts or percentages. The Companies 
+view compares reported operational and planned capacity 
+across the fifteen largest operators (Figures A9 and A10). 
+The States view provides a more detailed comparison of regional 
+characteristics. Users can switch between percentile bars and 
+parallel coordinates to compare AI facility share, electricity prices, 
+land values, water stress and GDP across states (Figures A8 and A11). 
+The latter allows several attributes to be examined simultaneously, 
+following the parallel coordinates approach (L08) 
+\parencite{inselberg2009_parallel_coordinates}.
+
+Finally, individual facilities can be inspected through tooltips 
+and their monthly water-stress profiles. Users can select up to 
+three facilities and compare their twelve monthly WRI Aqueduct 4.0 
+baseline scores on a common line chart, including reference thresholds 
+(Figure A15). This provides additional detail about local environmental 
+conditions without losing the broader geographical context. Together, 
+the different views and their interactions support Shneiderman's visual 
+information seeking mantra: overview first, zoom and filter, then 
+details-on-demand (L04) \parencite{shneiderman1996}.
+
 
 \subsection{Design decisions along the visualization pipeline}\label{sec:principles}
 Following the visualization pipeline introduced in Lecture 1 and 
@@ -307,7 +431,9 @@ vanwijk2005_value_visualization}.
 
 \begingroup
   \footnotesize
-  \begin{xltabular}{\linewidth}{@{}Y Y@{}}
+\begin{xltabular}{\linewidth}{@{}Y Y@{}}
+\caption{Design decisions along the visualization pipeline and their theoretical justification.}
+\label{tab:design-pipeline}\\
 \toprule
 \textbf{Decision in the dashboard} &
 \textbf{Principle (lecture) and reference} \\
@@ -353,7 +479,8 @@ Overview first, zoom and filter, then details-on-demand
 \\
 
 Provide scatterplot brushing and timeline selection to highlight
-particular states and filter facilities by announcement date.
+particular states and filter facilities by 
+development dates.
 &
 User-driven emphasis; brushing and linking across coordinated
 views (L04) \parencite{koytek2018_mybrush}.
@@ -500,7 +627,7 @@ Most preprocessing is performed in JavaScript when the dashboard
 is loaded. Eleven local CSV files are read and combined into 
 shared data structures at facility, county and state levels. 
 The individual data sources and cleaning procedures are described 
-in Appendix~\ref{app:data}.
+in Appendix A.6.
 
 Several derived values are calculated during preprocessing. 
 Operational and planned power capacities are stored separately, 
@@ -539,7 +666,6 @@ for future AI data center development. The aim is to
 identify promising locations while considering both 
 infrastructure and economic opportunities, as well as 
 environmental constraints.
-
 The analyst starts with the national overview, where the 
 dashboard displays 1,780 data centers. Virginia has the 
 highest number of facilities (139), followed by California 
@@ -636,17 +762,15 @@ future development should take place.
 
 \textbf{Data completeness.} The Compute Atlas dataset provides 
 a broad overview of data center development, although some 
-facility information is missing. Of the 841 operational data 
-centers, 315 (37.5\%) report operational capacity, while 447 
+facility information is missing. Of the 832 operational data 
+centers, 315 (37.9\%) report operational capacity, while 447 
 of the 844 pipeline facilities (53.0\%) report planned capacity. 
 Regional capacity comparisons are therefore based on reported 
-values rather than complete totals. Furthermore, 71.8\% of 
+values rather than complete totals. Furthermore, 71.6\% of 
 the facilities have no AI classification, meaning that these 
 facilities cannot necessarily be considered non-AI facilities.
 
-\medskip
-
-\textbf{Temporal accuracy.} Approximately 68.3\% of the data 
+\textbf{Temporal accuracy.} Approximately 68.2\% of the data 
 centers have neither an announcement nor a completion date. 
 To include more facilities in the timeline, completion dates 
 are used when announcement dates are missing. For some missing
@@ -656,8 +780,6 @@ news and reports that could indicate a funcioning year.
 decisions support the exploration of development over time. 
 Additionally, facility statuses reflect the dataset 
 rather than historical changes in status.
-
-\medskip
 
 \textbf{Regional indicators.} Some regional indicators are 
 approximations rather than direct measurements of the conditions 
@@ -671,8 +793,6 @@ conditions at recorded facility locations rather than entire
 states. The datasets also cover different reference years, 
 and some geographical boundaries require approximate matching.
 
-\medskip
-
 \textbf{Suitability and interpretation.} The suitability score 
 depends on the selected indicators, their availability and 
 the weights assigned by the user. It allows users to explore 
@@ -684,21 +804,36 @@ serves as a starting point for further investigation, and
 observed relationships between regional indicators and data 
 center development do not establish causation.
 
+
+
+
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
+All work was done jointly, with each member contributing to data collection, research, coding and report writing.
+The work was not divided into independent tasks. 
+Design decisions, implementation and the report were discussed and reviewed collectively.
 \begin{table}[h]
   \small
-  \begin{tabularx}{\linewidth}{@{}L{2.6cm} Y@{}}
+  \begin{tabularx}{\linewidth}{@{}L{1.2cm} Y@{}}
     \toprule
     \textbf{Member} & \textbf{Responsible for (and where it shows in this report)} \\
     \midrule
-    Codrut  & \ldots \\
-    Viviana & \ldots \\
-    Silvia  & \ldots \\
-    Diana  & \ldots \\
-    Jointly       & \ldots \\
+    Codrut  & 	Primary responsibility for coding; 
+                also contributed to data collection and research. \\ 
+    Viviana &   Data collection, data cleaning and source research; 
+                contributions to coding and report writing. \\
+    Silvia  &   Data collection, data cleaning and source research; 
+                contributions to coding and report writing. \\
+    Diana   &   Data collection, data cleaning and source research; 
+                contributions to coding and report writing. \\
+    Jointly &   Visualization design and design decisions; 
+                defining the project's analytical focus; 
+                testing and refining the dashboard; 
+                reviewing and editing the report. \\
     \bottomrule
-  \end{tabularx}
+\end{tabularx}
+\caption{Group work and division of labour.}
+\label{tab:group-work}
 \end{table}
 
 \newpage
@@ -816,6 +951,8 @@ responsibility of the group.
 %  APPENDICES — do not count towards the page limit
 % =====================================================================
 \appendix
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
 
 
 
@@ -842,13 +979,13 @@ Several observations influenced the requirements:
 
 \begin{itemize}
     \item \textbf{Incomplete capacity information.}
-    Of the 841 operational data centers, 315 (37.5\%) report operational capacity. Similarly, 447 of the 844 pipeline facilities (53.0\%) report planned capacity. Therefore, facility counts and reported capacity need to be distinguishable when comparing regions.
+    Of the 832 operational data centers, 315 (37.9\%) report operational capacity. Similarly, 447 of the 844 pipeline facilities (53.0\%) report planned capacity. Therefore, facility counts and reported capacity need to be distinguishable when comparing regions.
 
     \item \textbf{Incomplete AI classification.}
-    Approximately 71.8\% of facilities have no AI classification. Missing classification information cannot automatically be interpreted as evidence that a facility does not support AI workloads.
+    Approximately 71.6\% of facilities have no AI classification. Missing classification information cannot automatically be interpreted as evidence that a facility does not support AI workloads.
 
     \item \textbf{Limited temporal information.}
-    Approximately 68.3\% of facilities have neither an announcement nor a completion date. This affects the completeness of temporal analysis and requires users to understand that the timeline is based on available and, where possible, recovered dates.
+    Approximately 68.2\% of facilities have neither an announcement nor a completion date. This affects the completeness of temporal analysis and requires users to understand that the timeline is based on available and, where possible, recovered dates.
 
     \item \textbf{Different geographical and measurement levels.}
     Some indicators are available at state or county level, while water-stress measurements describe conditions at recorded facility locations. Other indicators, such as agricultural land values, are proxies for regional land costs rather than direct measurements of commercial data center land prices.
@@ -863,9 +1000,6 @@ These observations showed that the visualization should make different indicator
 
 Based on the domain problem and the initial data exploration, we formulated analytical questions to define what users should be able to investigate through the dashboard.
 
-% Continue appendix table numbering from Table A1
-\renewcommand{\thetable}{A\arabic{table}}
-\setcounter{table}{1}
 
 \begin{table}[!htbp]
     \centering
@@ -891,7 +1025,9 @@ Based on the domain problem and the initial data exploration, we formulated anal
         & Compare facility counts, operational and planned capacity, and economic, environmental and infrastructural indicators.
         & Flexible comparison \\
 
-        How has data center development evolved, and when are new facilities and AI infrastructure projects announced?
+        When are facilities announced or reported as becoming 
+        operational, and how do these developments relate to 
+        key AI infrastructure milestones?
         & Investigate development trends over time, reported capacity and relevant AI infrastructure milestones.
         & Temporal exploration \\
 
@@ -920,7 +1056,14 @@ Data center development is unevenly distributed across the United States. A nati
 The comparison of regions should not be limited to the number of data centers. Existing facilities, reported operational and planned capacity, economic conditions, infrastructure and environmental indicators provide complementary information. Users should be able to compare these dimensions through multiple visual representations and investigate the trade-offs between them. The suitability assessment should also allow different priorities to be explored instead of presenting a single fixed definition of an ideal location.
 
 \paragraph{Temporal exploration.}
-The development of data center infrastructure is a process that unfolds over time. Users should be able to investigate announcements, changes in reported capacity and the development of AI infrastructure. Temporal filtering is also important because it allows the geographical and statistical views to be examined for a selected period rather than only as an overall snapshot.
+The development of data center infrastructure is a process 
+that unfolds over time. Users should be able to investigate 
+facility announcements and operational completions, changes 
+in reported capacity, and milestones in AI infrastructure 
+development. Temporal filtering is also important because 
+it allows the geographical and statistical views to be 
+examined for a selected period rather than only as an 
+overall snapshot.
 
 \paragraph{Interactive investigation.}
 The visualization should support active exploration rather than present only predefined comparisons. Users should be able to select regions, filter facilities, brush data points and observe how related views respond. This allows an initial observation in one visualization to guide further investigation in another, helping users examine relationships between data center development and regional conditions.
@@ -1077,9 +1220,10 @@ rather than being exported as separate cleaned datasets.
 \subsection{Data Dictionary}
 \label{app:data_dictionary}
 
-The following tables document the attributes of the 
-primary facility dataset and the main derived attributes 
-used in the visualization. Attribute types follow the 
+Tables~\ref{tab:primary-dataset-dictionary} and 
+\ref{tab:derived-attributes-dictionary} document the 
+attributes of the primary facility dataset and the main 
+derived attributes used in the visualization. Attribute types follow the 
 data classification introduced by 
 \textcite{tominski2020_reading05}.
 
@@ -1100,6 +1244,8 @@ One row per facility, containing 2,306 records and
     >{\raggedright\arraybackslash}X
     @{}
 }
+\caption{Primary facility dataset dictionary.}
+\label{tab:primary-dataset-dictionary}\\
 \toprule
 \textbf{Attribute} &
 \textbf{Type} &
@@ -1207,6 +1353,8 @@ multivariate analysis.
     >{\raggedright\arraybackslash}X
     @{}
 }
+\caption{Derived attributes used in the dashboard.}
+\label{tab:derived-attributes-dictionary}\\
 \toprule
 \textbf{Attribute} &
 \textbf{Type} &
@@ -1367,7 +1515,7 @@ application.
         height=0.75\textheight,
         keepaspectratio
     ]{figures/initial3.jpeg}
-    \caption{Initial brainstorming sheet showing the eleven
+    \caption{\textbf{Sheet 1} -- Initial brainstorming sheet showing the eleven
     visualization ideas, filtering, categorization and their
     combination into an initial dashboard concept.}
     \label{fig:design-brainstorming}
@@ -1575,7 +1723,7 @@ concepts into a coordinated exploratory system, where users
 can move between geographical overview, quantitative comparison,
 relationship analysis and individual facility details. The
 theoretical justification of the final visual encodings and
-interaction techniques is provided in Section~5.2.
+interaction techniques is provided in Section~5.1.
 
 
 
