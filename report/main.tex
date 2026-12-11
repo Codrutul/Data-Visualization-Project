@@ -29,12 +29,19 @@
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{subcaption}
+\usepackage{titlesec}
+
+\titlespacing*{\section}
+    {0pt}                 % Left indent
+    {2ex plus 0.5ex}      % Space above
+    {0.5ex}               % Space below
 
 \setlength{\floatsep}{12pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \captionsetup[figure]{font=small, skip=5pt}
 \raggedbottom
+
 \begin{document}
 \makecover
 
@@ -75,18 +82,11 @@ trade-offs involved in future data center development.
 
 \section{Requirements elicitation}
 
-Following the understand stage of the Design Activity 
-Framework \parencite{mckenna2014_design_activity}, we 
-derived our requirements from the domain problem, the 
-available data and the analytical questions the 
-visualization should support.
-The main challenge is that no single indicator provides 
-a complete picture of data center development. Facility 
-counts, planned capacity, regional costs and environmental 
-conditions may reveal different patterns. Furthermore, 
-these patterns may change over time or become less visible 
-when aggregated geographically.
-Therefore, based on these challenges, we identified five requirements:
+Following the Understand stage of the Design Activity
+Framework \parencite{mckenna2014_design_activity}, we
+identified five requirements based on the domain problem,
+available data and analytical questions the dashboard
+should help answer:
 
 \begin{itemize}
     \item[1.] \textbf{Geographical Exploration:}
@@ -118,12 +118,10 @@ Therefore, based on these challenges, we identified five requirements:
     and explore how different priorities influence the 
     suitability assessment.
 \end{itemize}
-
-These requirements form the basis for the data and task 
-abstraction in Section~\ref{sec:abstraction}. They also establish 
-that the purpose of the system is to support informed exploration 
-rather than provide definitive recommendations about future 
-data center locations.
+Together, these requirements guide the data and task
+abstraction in Section~3 and establish the dashboard as
+an exploratory tool rather than a source of definitive
+investment recommendations.
 
 
 \section{The visualization problem: data and task abstraction}
@@ -134,15 +132,14 @@ data center locations.
 
 Following the nested model for visualization design 
 \parencite{munzner2009}, we translate the domain problem 
-and the identified requirements into data and task abstractions. 
-These abstractions establish the foundation for the subsequent 
+and the identified requirements into data and task abstractions, which will
+establish the foundation for the 
 visualization design and interaction techniques.
 
 \subsection{Data}
-Our primary dataset, obtained from Compute Atlas, contains 
+Our primary dataset from Compute Atlas contains 
 2,306 facility records with 22 attributes per record. 
-After restricting the geographical scope to the 50 U.S. 
-states and Washington D.C., 2,297 facilities remain, 
+After restricting the geographical scope to the U.S., 2,297 facilities remain, 
 including 1,780 data centers, 320 power generation 
 facilities and 197 cryptocurrency mining facilities.
 The data consists of nominal attributes (operator, facility 
@@ -252,11 +249,10 @@ Suitability score, weighted controls, map and ranking \\
 \label{tab:task-abstraction}
 \end{table}
 
-Together, these tasks support the requirements identified 
-in Section~2. Transparency and interpretability apply 
-across all five task families, ensuring that users can 
-interpret the underlying data and derived metrics while 
-recognizing their limitations.
+Together, the five task families translate the requirements
+into concrete dashboard activities, with transparency and
+interpretability applying across all five.
+
 
 \section{Related work}
 % ~0.5 page. Existing solutions and the idioms you borrow, with references from the slides
@@ -292,32 +288,27 @@ Our visualization builds on these ideas by connecting data center locations and 
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/main_dashboard_overview.png}
-    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and announcement timeline.}
+    \includegraphics[width=0.8\textwidth,height=0.58\textheight,keepaspectratio]{figures/main_dashboard_overview.png}
+    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and announcement timeline (see Appendix for better view).}
     \label{fig:1}
 \end{figure}
 
-The dashboard is organized as a single interactive 
-workspace with four main components: a geographical map, 
-a Top 10 ranking, a scatterplot and a comparison panel (Figure~\ref{fig:1}). 
-The comparison panel offers four selectable views: 
-Timeline, Status, States and Companies. Figure ~\ref{fig:1} shows the timeline view, 
-while the other options support analysis of facility status, 
-regional indicators and operator capacity. \\
-This layout builds on the four complementary components 
-in our final design sketch (Figure ~\ref{fig:design-final}): 
-ranking, map, relationship and comparison. 
-The final implementation extends this concept through temporal exploration, 
-county-level analysis, seasonal water-stress profiles 
-and an adjustable suitability score. By coordinating these views, 
-users can investigate different aspects of data center development 
-and explore patterns from multiple perspectives. 
-This follows the Rule of Complementarity and the Rule of Decomposition 
-for multiple coordinated views (L04) \parencite{baldonado2000_multiple_views}.
+
+The dashboard combines four coordinated components: a 
+geographical map, a Top 10 ranking, a scatterplot and a 
+comparison panel (Figure~\ref{fig:1}). The panel offers Timeline, 
+Status, States and Companies views for exploring temporal development, 
+facility stages, regional indicators and operator capacity. 
+The implementation builds on our final design sketch 
+(Figure~\ref{fig:design-final}), extending its map, ranking, 
+relationship and comparison views with county-level analysis, 
+monthly water-stress profiles and an adjustable suitability score. 
+These coordinated views provide complementary perspectives on 
+data center development, following the Rule of Complementarity and 
+the Rule of Decomposition (L04) \parencite{baldonado2000_multiple_views}.
+
 
 \textbf{Geographical exploration map and ranking: }
-\textbf{Geographical exploration: map and ranking.}
-
 The map provides an overview of data center infrastructure 
 across the United States. A choropleth map represents the 
 selected regional indicator through colour, while optional 
@@ -535,8 +526,10 @@ tominski2020_reading09}.
 \\
 
 Provide separate views to compare facility status
-distributions, frontier AI cluster development and
-reported data center capacity by operator.
+distributions, state-level regional indicators and
+reported data center capacity by operator. Major AI
+infrastructure milestones are shown alongside the
+development timeline.
 &
 Multiple coordinated views; Rule of Complementarity;
 Rule of Decomposition (L04)
@@ -659,8 +652,7 @@ resources.
 \section{Example use case} % still missing pics and references to them
 % ~1 page. Walk through at least one concrete instance where the visualization answers one
 % of the tasks. Real values, real screenshots, what the user learns.
-A regional economic development agency asks an analyst to 
-investigate whether states with the largest existing data 
+An analyst is to investigate whether states with the largest existing data 
 center clusters also offer the most favourable conditions 
 for future AI data center development. The aim is to 
 identify promising locations while considering both 
@@ -812,6 +804,11 @@ center development do not establish causation.
 All work was done jointly, with each member contributing to data collection, research, coding and report writing.
 The work was not divided into independent tasks. 
 Design decisions, implementation and the report were discussed and reviewed collectively.
+See Table~\ref{tab:group-work} for a summary of individual contributions and their reflection in the report.
+
+\newpage
+
+\section{Group work and division of labour Table}
 \begin{table}[h]
   \small
   \begin{tabularx}{\linewidth}{@{}L{1.2cm} Y@{}}
@@ -836,7 +833,6 @@ Design decisions, implementation and the report were discussed and reviewed coll
 \label{tab:group-work}
 \end{table}
 
-\newpage
 
 \section{AI declaration}
 % Mandatory. Declare non-use explicitly as well. The DAISY categories below give a compact,
@@ -942,7 +938,7 @@ a replacement for independent reasoning and critical thinking.
 All final decisions, interpretations and conclusions remain the 
 responsibility of the group.
 
-
+\newpage
 
 \printbibliography[title=Bibliography]
 
