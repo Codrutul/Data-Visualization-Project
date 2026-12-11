@@ -21,6 +21,21 @@
 \logo{\includegraphics[width=3.4cm]{figures/auseal_white.png}}
 \coverimage{figures/cover.png}   % any photo; it is scaled to cover the band and cropped. Leave empty for a solid cover.
 
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{subcaption}
+
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup[figure]{font=small, skip=5pt}
+\raggedbottom
 \begin{document}
 \makecover
 
@@ -272,20 +287,28 @@ Our visualization builds on these ideas by connecting data center locations and 
 % from the lectures. A table with one section row per pipeline stage
 % (data analysis → filtering → mapping → rendering → interaction; L01/L07) works well.
 \subsection{View 1}
-\begin{figure}[htb]
-  \centering
-  \fbox{\parbox[c][5cm][c]{0.84\linewidth}{\centering screenshot}}
-  \caption{What the figure shows and which task it supports.}
-  \label{fig:view1}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/main_dashboard_overview.png}
+    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and the announcement timeline.}
+    \label{fig:main-dashboard}
 \end{figure}
 Lorem ipsum dolor sit amet, consectetur adipiscing elit (Figure~\ref{fig:view1}).
 
 \subsection{Design decisions along the visualization pipeline}\label{sec:principles}
+Following the visualization pipeline introduced in Lecture 1 and 
+revisited in Lecture 7, we relate our implementation decisions 
+to the transformations from raw data to visual output. 
+The final section connects these decisions to van Wijk's 
+model, describing how users perceive the visualization, 
+gain knowledge and continue exploring 
+\parencite{card1999_readings,haber1990_visualization_idioms,
+vanwijk2005_value_visualization}.
+
+
 \begingroup
   \footnotesize
   \begin{xltabular}{\linewidth}{@{}Y Y@{}}
-   
-
 \toprule
 \textbf{Decision in the dashboard} &
 \textbf{Principle (lecture) and reference} \\
@@ -293,28 +316,32 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit (Figure~\ref{fig:view1})
 
 \sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data (Card et al., 1999; Haber \& McNabb, 1990)}
 
-Combine data center sites with electricity costs, land rates,
-water scarcity, GDP, and AI implementation.
+Combine data center sites with electricity prices, agricultural land rates,
+water-stress mesurements, GDP, and bussiness AI adoption.
 &
 The three phases of data preprocessing; data integration and
 merging datasets from various sources (L06)
-(Kandel et al., 2011).
+\parencite{kandel2011_data_wrangling}.
 \\
 
 Compute derived metrics, such as the number of data centers per
 million inhabitants, state percentile rankings, and site suitability
-ratings. Standardize values in parallel coordinates to enable
+scores. Normalize values in parallel coordinates to enable
 comparison between attributes with varying units.
 &
-Data transformation; generating consistent scales; combining
-variables (L06) (Kandel et al., 2011).
+Data transformation (L06); parallel coordinates for
+multivariate data (L08)
+\parencite{kandel2011_data_wrangling,
+inselberg2009_parallel_coordinates}.
 \\
 
 Aggregate and organize data across multiple geographic levels,
-enabling analysis at both the state and county levels.
+enabling analysis at both the state and county levels. 
 &
-Modifiable Areal Unit Problem; spatial scale and aggregation
-(L10) (Tominski, Schumann, 2020).
+Modifiable Areal Unit Problem (MAUP); spatial scale and
+aggregation, as observed patterns may depend on the chosen
+geographical units (L10)
+\parencite{tominski2020_reading10}.
 \\
 
 \sectionrow{2}{Filtering --- prepared data $\rightarrow$ focus data}
@@ -323,14 +350,14 @@ Allow users to select the map metric, geographical level, facility
 types and facility statuses, and to adjust the time range.
 &
 Overview first, zoom and filter, then details-on-demand
-(L04) (Shneiderman, 1996).
+\parencite{shneiderman1996}.
 \\
 
-Provide scatterplot brushing and timeline selection so that users
-can focus on particular states or periods.
+Provide scatterplot brushing and timeline selection to highlight
+particular states and filter facilities by announcement date.
 &
-User-driven emphasis: brushing and linking
-(L04) (Koytek et al., 2017).
+User-driven emphasis; brushing and linking across coordinated
+views (L04) \parencite{koytek2018_mybrush}.
 \\
 
 \sectionrow{2}{Mapping --- focus data $\rightarrow$ geometric data}
@@ -340,99 +367,109 @@ quantitative indicators across US states and counties. Facility
 locations are represented as individual points, while the power
 grid can be displayed as an additional geographical layer.
 &
-Point features on maps; choropleth maps; Modifiable Areal Unit
-Problem (L10) (Tominski, Schumann, 2020).
+Point features on maps; choropleth maps; Modifiable Areal
+Unit Problem (L10)
+\parencite{tominski2020_reading10}.
 \\
 
 Use a Top 10 ranking with bars to compare states according to
 the currently selected metric.
 &
-Bar chart considerations; position and length for quantitative
-comparison (L03) (Mackinlay, 1986).
+Bar chart considerations; position and length for
+quantitative comparison (L02, L03)
+\parencite{mackinlay1986_graphical_design}.
 \\
 
 Use scatterplots to investigate relationships between two
-quantitative indicators, such as electricity prices and planned
-data center capacity. Point size provides an additional
-visual variable.
+quantitative indicators, such as industrial electricity prices
+and planned data center capacity per million inhabitants.
+Point size encodes combined operational and planned capacity.
 &
 Scatterplot considerations; marks and channels; visual encoding
-of quantitative variables (L02, L03) (Munzner, 2014).
+of quantitative variables (L02, L03)
+\parencite{munzner2014_visualization_design}.
 \\
 
 Use parallel coordinates to compare several state-level indicators,
-including AI adoption, electricity prices, land prices, water
-stress and GDP.
+including AI-classified data center share, electricity prices,
+land prices, water stress and GDP.
 &
 Parallel coordinates; polyline-based visualization for
-multivariate data (L08) (Inselberg, 2009).
+multivariate data (L08)
+\parencite{inselberg2009_parallel_coordinates}.
 \\
 
 Represent data center development over time using a timeline,
 and seasonal water stress using a monthly line chart.
 &
 Temporal data visualization; linear and cyclic time
-representations (L09) (Aigner et al., 2019;
-Tominski, Schumann, 2008).
+representations (L09)
+\parencite{aigner2011_time_visualization,
+tominski2020_reading09}.
 \\
 
-Use additional views to compare facility status distributions,
-AI infrastructure development and reported operator capacity.
+Provide separate views to compare facility status
+distributions, frontier AI cluster development and
+reported data center capacity by operator.
 &
 Multiple coordinated views; Rule of Complementarity;
-Rule of Decomposition (L04) (Wang Baldonado et al., 2000).
+Rule of Decomposition (L04)
+\parencite{baldonado2000_multiple_views}.
 \\
 
 \sectionrow{2}{Rendering --- geometric data $\rightarrow$ image}
 
-Use colour scales to distinguish quantitative values on the map
-and scatterplot, and use position and length to support
-comparisons in charts.
+Use opacity to de-emphasize unselected states and facilities,
+while keeping selected or brushed elements visually prominent.
 &
-Expressiveness and effectiveness; channel ranking per data type
-(Mackinlay, 1986); marks and channels (Munzner, 2014) (L02).
+Rendering through opacity (L01); highlighting and dimming
+information (L04).
 \\
 
-Provide legends, axis labels and tooltips to help users interpret
-the visual encodings and access exact values.
+Provide direct labels where practical, alongside legends,
+axis labels and tooltips to help users interpret visual
+encodings and access additional values on demand.
 &
-Labelling; visual presentation; interactive details-on-demand
-(L02, L04) (Shneiderman, 1996).
+Direct labelling and visual presentation (L02);
+interactive details-on-demand (L04)
+\parencite{shneiderman1996}.
 \\
 
-\sectionrow{2}{Interaction --- feeding back into every stage (Card et al., 1999; Haber \& McNabb, 1990)}
+\sectionrow{2}{Interaction --- feeding back into every stage \parencite{card1999_readings,haber1990_visualization_idioms}}
 
 Selecting a state or brushing an area of the scatterplot updates
 the relevant views, allowing users to investigate the same subset
 of data from different perspectives.
 &
-Overview first, details-on-demand (Shneiderman, 1996);
+Overview first, details-on-demand \parencite{shneiderman1996};
 brushing and linking across multiple coordinated views
-(Koytek et al., 2017; Wang Baldonado et al., 2000) (L04).
+\parencite{koytek2018_mybrush,
+baldonado2000_multiple_views}.
 \\
 
 Provide map zooming, panning, metric selection, tooltips and
 a reset option to support exploration.
 &
 Zoom and pan; overview and detail; visual information
-seeking mantra (L04) (Shneiderman, 1996;
-Furnas, Bederson, 1995).
+seeking mantra (L04) \parencite{furnasbederson1995_spacescale,
+shneiderman1996}.
 \\
 
 Allow users to select individual facilities and compare
 their monthly water-stress values.
 &
 Interactive selection; visual emphasis and accentuation;
-details-on-demand (L04) (Shneiderman, 1996).
+details-on-demand (L04) \parencite{shneiderman1996}.
 \\
 
-\sectionrow{2}{Perception --- knowledge --- exploration (van Wijk, 2005)}
+\sectionrow{2}{Perception --- knowledge --- exploration \parencite{vanwijk2005_value_visualization}}
 
 Use colour scales, position, length and size to represent
 quantitative values and make visual differences perceptible.
 &
 Effectiveness; preattentive visual cues; precedence among
-visual signals (L02) (Ware, 2012; Mackinlay, 1986).
+visual signals (L02) \parencite{mackinlay1986_graphical_design,
+tominski2020_reading02}.
 \\
 
 Present geographical distributions, rankings and relationships
@@ -440,7 +477,7 @@ between indicators to help users identify patterns and interpret
 data center infrastructure across the United States.
 &
 Visual analytics; visual data exploration; combining human
-reasoning and automated analysis (L13) (Keim et al., 2008).
+reasoning and automated analysis (L13) \parencite{keim2008_visual_analytics}.
 \\
 
 Allow users to investigate identified patterns through filtering,
@@ -448,7 +485,7 @@ brushing and linking, map navigation and detailed facility inspection.
 &
 Visual information seeking; overview first, zoom and filter,
 then details-on-demand (L04)
-(Shneiderman, 1996; Koytek et al., 2018).
+\parencite{shneiderman1996, koytek2018_mybrush}.
 \\
 
 \bottomrule
@@ -456,7 +493,6 @@ then details-on-demand (L04)
 
 \endgroup
 
-\subsection{section 5.3}
 
 \subsection{Preprocessing and implementation}
 \label{sec:implementation}
@@ -494,20 +530,78 @@ The source CSV files are loaded locally, while the visualization
 libraries and geographical boundaries are loaded from external 
 resources.
 
-\section{Example use case}
+\section{Example use case} % still missing pics and references to them
 % ~1 page. Walk through at least one concrete instance where the visualization answers one
 % of the tasks. Real values, real screenshots, what the user learns.
-A regional economic development agency asks an analyst to identify promising locations for future AI data center investments in the United States. 
-The goal is to understand where new facilities could be developed while considering infrastructure, economic opportunities and environmental constraints. 
-The analyst begins by exploring the national map to see where data centers are concentrated, which states have the highest number of facilities and where new developments are emerging. 
-By using facility status filters, the Top 10 ranking, power grid overlay and timeline, the analyst gains an overview of the industry's geographical distribution and growth. 
-Which states offer the most favourable conditions for future AI investments? 
-Are low electricity and land costs enough, or should water availability, AI demand and economic development also be considered? 
-By comparing these factors through scatterplots, percentile rankings and parallel coordinates, the analyst can identify differences between states and understand the trade-offs involved. 
-The site suitability scores also allow the analyst to explore different priorities, such as focusing on AI infrastructure or water availability. 
-Finally, the analyst selects promising regions and investigates them at county and facility level. 
-Monthly water-stress profiles provide additional insight into local environmental constraints that might not be visible when looking only at state-level averages. 
-Based on this exploration, the analyst can prepare a shortlist of potential investment locations, balancing infrastructure, economic potential and environmental sustainability.
+A regional economic development agency asks an analyst to 
+investigate whether states with the largest existing data 
+center clusters also offer the most favourable conditions 
+for future AI data center development. The aim is to 
+identify promising locations while considering both 
+infrastructure and economic opportunities, as well as 
+environmental constraints.
+
+The analyst starts with the national overview, where the 
+dashboard displays 1,780 data centers. Virginia has the 
+highest number of facilities (139), followed by California 
+(121) and Texas (111). However, when comparing reported 
+planned capacity instead, Texas takes the lead with 
+55,191 MW, compared with 16,820 MW in Virginia. This 
+suggests that the states with the largest existing clusters 
+are not necessarily those with the largest development 
+pipelines. The analyst also notes that planned capacity 
+is only reported for 53\% of pipeline facilities.
+
+To investigate which states offer the most favourable 
+conditions, the analyst selects the \textit{AI Campus} 
+suitability profile. This profile gives greater weight to 
+electricity costs (35\%), grid scale (25\%) and land costs 
+(20\%), while also considering water safety and AI 
+adoption. Texas ranks highest with a score of 84.7, 
+followed by Louisiana (75.0) and Washington (74.2). 
+California, despite having more existing facilities than 
+Texas, scores considerably lower (36.8). The difference 
+is also reflected in the regional indicators: Texas has an 
+industrial electricity price of 6.12 cents/kWh and an 
+agricultural land-value estimate of \$3,100 per acre, 
+compared with California's 21.53 cents/kWh and 
+\$14,100 per acre.
+
+However, low costs are not the only consideration. 
+Texas has an average WRI water-stress score of 2.94 
+across its 111 data centers, compared with 0.75 across 
+45 facilities in Tennessee. When the analyst switches 
+to the \textit{Water-Safe} profile, which gives greater 
+weight to water availability, Tennessee moves to first 
+place with a score of 77.8, while Texas drops to 62.9. 
+The comparison shows that the most attractive locations 
+depend on which factors are considered most important.
+
+The analyst then looks closer at the county level. 
+Maricopa County, Arizona, and Loudoun County, Virginia, 
+both contain 45 data centers, but their average 
+facility-level water-stress scores differ considerably: 
+4.71 and 0.21, respectively. By selecting individual 
+facilities and examining their monthly water-stress 
+profiles, the analyst finds an even clearer difference. 
+Aligned PHX-01/02/03 in Maricopa has a water-stress 
+score of 5.0 throughout all twelve months, whereas 
+Aligned IAD-01 in Loudoun ranges between 0.00 and 
+0.53.
+
+Overall, the exploration shows that existing facility 
+counts alone provide an incomplete picture of future 
+data center development. Texas stands out in terms of 
+planned capacity and economic conditions, while 
+Tennessee offers more favourable conditions when 
+water safety is prioritized. Looking beyond state-level 
+averages also reveals substantial differences between 
+individual regions and facilities. The analyst can 
+therefore use the dashboard to identify promising 
+locations and compare the trade-offs involved, rather 
+than relying on a single metric to determine where 
+future development should take place.
+
 
 % \section{Challenges and limitations}
 % % ~0.5 page. What was hard (data, elicitation, implementation), what the tool cannot do, and
@@ -599,9 +693,10 @@ center development do not establish causation.
     \toprule
     \textbf{Member} & \textbf{Responsible for (and where it shows in this report)} \\
     \midrule
-    First Member  & \ldots \\
-    Second Member & \ldots \\
-    Third Member  & \ldots \\
+    Codrut  & \ldots \\
+    Viviana & \ldots \\
+    Silvia  & \ldots \\
+    Diana  & \ldots \\
     Jointly       & \ldots \\
     \bottomrule
   \end{tabularx}
@@ -1439,11 +1534,169 @@ theoretical justification of the final visual encodings and
 interaction techniques is provided in Section~5.2.
 
 
-\section{Full-page screenshots}\label{app:screens}
-Lorem ipsum dolor sit amet.
 
-\subsection{Interaction ... }
-put small table
+\section{Full-page screenshots}
+\label{app:screens}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/main_dashboard_overview.png}
+    \caption{Main dashboard overview showing the geographical distribution of data centers, state rankings, siting correlations and the announcement timeline.}
+    \label{fig:main-dashboard}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/county_exploration.png}
+    \caption{County-level exploration showing the geographical distribution of data centers, the Top 10 Counties ranking and detailed information for a selected county.}
+    \label{fig:county-exploration}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/site_suitability_overview.png}
+    \caption{Site suitability analysis using the AI Campus profile, adjustable criteria weights, geographical suitability scores and power grid infrastructure.}
+    \label{fig:site-suitability}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/state_profile_comparison.png}
+    \caption{State profile comparison using percentile bars to compare AI share, industrial electricity prices, land prices, water stress and state GDP.}
+    \label{fig:state-profile-comparison}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/status_analysis.png}
+    \caption{Facility status analysis showing operational, building, permitted, proposed and cancelled facilities, with selected states highlighted across linked views.}
+    \label{fig:status-analysis}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/companies_operational.png}
+        \caption{Operational capacity}
+        \label{fig:companies-operational}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/companies_planned.png}
+        \caption{Planned capacity}
+        \label{fig:companies-planned}
+    \end{subfigure}
+    \caption{Comparison of reported operational and planned data center capacity across the top 15 operators.}
+    \label{fig:companies-comparison}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/parallel_coordinates.png}
+    \caption{Parallel coordinates visualization comparing US states across five dimensions: AI share, industrial electricity prices, land prices, water stress and state GDP.}
+    \label{fig:parallel-coordinates}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/timeline_analysis.png}
+    \caption{Timeline analysis showing data center development over time, reported capacity and key AI infrastructure milestones.}
+    \label{fig:timeline-analysis}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/water_safe_profile.png}
+    \caption{Site suitability analysis using the Water-Safe profile, with adjusted weights for power cost, grid scale, land cost, water safety and AI demand.}
+    \label{fig:water-safe-profile}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/timeline_range_filtering.png}
+    \caption{Interactive timeline range selection filtering the dashboard to November 2022--January 2025. The map, state ranking and total data center count update accordingly.}
+    \label{fig:timeline-range-filtering}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.68\textheight,keepaspectratio]{figures/seasonal_water_stress.png}
+    \caption{Seasonal water stress profiles for three selected data center facilities, showing monthly WRI Aqueduct 4.0 scores and reference thresholds.}
+    \label{fig:seasonal-water-stress}
+\end{figure}
+
+\FloatBarrier
+
+
+\section{Interaction inventory}
+\label{app:interaction-inventory}
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+        >{\raggedright\arraybackslash}p{0.31\textwidth}
+        >{\raggedright\arraybackslash}X
+    }
+        \toprule
+        \textbf{Gesture} & \textbf{Effect} & \textbf{Views that respond} \\
+        \midrule
+
+        Change map metric
+        & Changes the geographical indicator being displayed.
+        & Map, Top 10 ranking. \\
+
+        Switch between states and counties
+        & Changes the geographical level of aggregation.
+        & Map, geographical ranking and county selection controls. \\
+
+        Toggle facility types or statuses
+        & Shows or hides selected categories of facilities.
+        & Map markers and related geographical summaries. \\
+
+        Enable power grid overlay
+        & Displays power grid infrastructure on the map.
+        & Geographical map. \\
+
+        Brush a box in the scatterplot
+        & Selects multiple states for linked exploration.
+        & Scatterplot, map and related comparison views. \\
+
+        Select a suitability profile or adjust weights
+        & Recalculates suitability scores according to the selected priorities.
+        & Map, Top 10 ranking and suitability indicators. \\
+
+        Switch between percentile bars and parallel coordinates
+        & Changes the representation of state-level indicators.
+        & State profile comparison view. \\
+
+        Select a date range on the timeline
+        & Filters facilities to the selected period.
+        & Map, Top 10 ranking and total data center count. \\
+
+        Change timeline representation
+        & Switches between count and reported capacity, monthly and cumulative, or total and facility type.
+        & Timeline chart. \\
+
+        Switch between operational and planned capacity
+        & Changes the operator capacity comparison.
+        & Companies chart. \\
+
+        Select facilities for water stress comparison
+        & Displays their monthly water stress profiles.
+        & Seasonal water stress chart. \\
+
+        \bottomrule
+    \end{tabularx}
+    \caption{Interaction inventory summarizing the main gestures, their effects and the dashboard views they update.}
+    \label{tab:interaction-inventory}
+\end{table}
+
 
 \subsection{Implementation Notes}
 ....
