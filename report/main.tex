@@ -50,7 +50,8 @@
 % and what data exists. End with one sentence on what you built.
 The growing demand for cloud services and artificial 
 intelligence is driving the expansion of data center 
-infrastructure across the United States. However, identifying 
+infrastructure across the United States \parencite{smith2026energy}. 
+However, identifying 
 where this expansion is taking place and understanding the 
 conditions surrounding it is not straightforward. A state 
 with many existing data centers may not necessarily be the 
@@ -62,7 +63,7 @@ investigating data center development and evaluating potential
 regions for future investments. Such an analyst must consider 
 not only facility locations and power capacity, but also 
 electricity prices, land costs, power infrastructure, water 
-stress and regional economic conditions. Although information 
+stress and regional economic conditions\parencite{rspengineers_siting}. Although information 
 about these factors is available, it is distributed across 
 multiple datasets, making geographical comparisons and the 
 identification of relationships difficult.
@@ -138,7 +139,7 @@ visualization design and interaction techniques.
 
 \subsection{Data}
 Our primary dataset from Compute Atlas contains 
-2,306 facility records with 22 attributes per record. 
+2,306 facility records with 22 attributes per record \parencite{compute_atlas_2026}. 
 After restricting the geographical scope to the U.S., 2,297 facilities remain, 
 including 1,780 data centers, 320 power generation 
 facilities and 197 cryptocurrency mining facilities.
@@ -147,10 +148,10 @@ type, development status and AI classification), quantitative
 attributes (operational and planned power capacity, electricity 
 prices, land values, population, GDP, unemployment and AI 
 adoption rates), ordinal attributes (water-stress risk levels), 
-as well as spatial and temporal attributes \parencite{tominski2020_reading05}.
+as well as spatial and temporal attributes \parencite{stevens1946_scales,tominski2020_reading05}.
 
 The datasets are organized across three geographical levels: 
-individual facilities, counties and states. Spatial data 
+individual facilities, counties and states \parencite{elmqvist2010_hierarchical_aggregation}. Spatial data 
 includes facility coordinates, administrative boundaries and 
 electricity transmission lines. Temporal data includes 
 facility announcement and operational completion dates, with the main 
@@ -183,7 +184,7 @@ analytical needs into five task families. Following the
 distinction between goals (why), tasks (what) and actions 
 (how) \parencite{gotz2008_visual_analytic_activity}, and the 
 classification of lookup, comparison and relation-seeking 
-tasks \parencite{andrienko2006_tasks}, the table connects 
+tasks \parencite{andrienko2006_tasks,schulz2013_task_design_space}, the table connects 
 domain-specific questions to abstract visualization tasks 
 and their corresponding views.
 
@@ -257,16 +258,12 @@ interpretability applying across all five.
 \section{Related work}
 % ~0.5 page. Existing solutions and the idioms you borrow, with references from the slides
 % or readings. Earlier course projects count (https://vis-au.github.io/student_projects/).
-Several existing projects and tools influenced the design of our visualization.
-
-\noindent
 \textbf{Data Center Mapping Platforms:}
 We examined Data Center Map and ATLAS, two interactive platforms for exploring global data center locations. 
 Data Center Map provides individual facility profiles with information about operators, services and technical specifications, 
 while ATLAS offers marker clustering, heatmaps and aggregated statistics about geographical distributions. 
 Together, they influenced our approach to combining individual facility locations with aggregated geographical information \parencite{datacentermap,atlas_global_map}.
 
-\noindent
 \textbf{Spatial-Temporal Distributions of Bigfoot Sightings in the US:}
 This Aarhus University student project was a major source of inspiration. 
 It combines an interactive choropleth map, individual location markers, geographical filtering and a timeline with coordinated radial charts to explore spatial and temporal patterns in Bigfoot sightings \parencite{danger2022bigfoot}. 
@@ -274,7 +271,6 @@ Particularly influential was how selections in one view filter the others, allow
 We adopted similar ideas, including multiple geographical scales, location markers and an interactive timeline, adapting them to data center development. 
 This approach follows established principles for coordinated multiple views \parencite{baldonado2000_multiple_views}.
 
-\noindent
 \textbf{Our contribution:}
 Our visualization builds on these ideas by connecting data center locations and development over time with regional economic, demographic and environmental indicators. Unlike existing platforms that primarily focus on locating facilities, ours allows users to explore how data center development relates to the characteristics of different regions.
 
@@ -402,7 +398,7 @@ Finally, individual facilities can be inspected through tooltips
 and their monthly water-stress profiles. Users can select up to 
 three facilities and compare their twelve monthly WRI Aqueduct 4.0 
 baseline scores on a common line chart, including reference thresholds 
-(Figure A15). This provides additional detail about local environmental 
+(Figure A15) \parencite{wri_aqueduct_4}. This provides additional detail about local environmental 
 conditions without losing the broader geographical context. Together, 
 the different views and their interactions support Shneiderman's visual 
 information seeking mantra: overview first, zoom and filter, then 
@@ -571,6 +567,7 @@ a reset option to support exploration.
 &
 Zoom and pan; overview and detail; visual information
 seeking mantra (L04) \parencite{furnasbederson1995_spacescale,
+vanwijknuij2004_smooth_navigation,
 shneiderman1996}.
 \\
 
@@ -615,14 +612,11 @@ then details-on-demand (L04)
 
 \subsection{Preprocessing and implementation}
 \label{sec:implementation}
-
 Most preprocessing is performed in JavaScript when the dashboard 
 is loaded. Eleven local CSV files are read and combined into 
 shared data structures at facility, county and state levels. 
 The individual data sources and cleaning procedures are described 
-in Appendix A.6.
-
-Several derived values are calculated during preprocessing. 
+in Appendix A.6. Several derived values are calculated during preprocessing. 
 Operational and planned power capacities are stored separately, 
 together with the number of facilities reporting these values. 
 This provides additional context when comparing reported capacity 
@@ -1049,7 +1043,7 @@ The five requirements address different aspects of the analytical problem and to
 Data center development is unevenly distributed across the United States. A national overview is useful for identifying broad geographical patterns, but it does not provide enough detail to understand local differences. Users should therefore be able to move between state-level and county-level aggregation and inspect individual facility locations. This requirement also supports the comparison of regional averages with conditions observed at specific facilities.
 
 \paragraph{Flexible comparison.}
-The comparison of regions should not be limited to the number of data centers. Existing facilities, reported operational and planned capacity, economic conditions, infrastructure and environmental indicators provide complementary information. Users should be able to compare these dimensions through multiple visual representations and investigate the trade-offs between them. The suitability assessment should also allow different priorities to be explored instead of presenting a single fixed definition of an ideal location.
+The comparison of regions should not be limited to the number of data centers. Existing facilities, reported operational and planned capacity, economic conditions, infrastructure and environmental indicators provide complementary information. Users should be able to compare these dimensions through multiple visual representations and investigate the trade-offs between them \parencite{gleicher2018_comparison}. The suitability assessment should also allow different priorities to be explored instead of presenting a single fixed definition of an ideal location.
 
 \paragraph{Temporal exploration.}
 The development of data center infrastructure is a process 
@@ -1144,19 +1138,21 @@ rather than being exported as separate cleaned datasets.
     \item \textbf{Regional economic and demographic data:}
     The EIA and USDA datasets were filtered to the latest 
     available state-level observations, using 2024 electricity 
-    prices and 2026 land values. Numerical formats and units 
+    prices \parencite{eia_electric_power_annual} and 2026 land 
+    values \parencite{usda_nass_land_values_2026}. Numerical formats and units 
     were interpreted to allow consistent comparisons. For 
     Alaska and Hawaii, missing agricultural land values were 
     replaced with explicitly identified proxy estimates from 
-    Montana and California, respectively. Census population 
-    records were extracted at state level for 2025, while 
-    BLS unemployment records were filtered using valid state 
-    and county FIPS identifiers. State unemployment rates 
+    Montana and California, respectively. 
+    Census population records were extracted at state level 
+    for 2025 \parencite{census_population_2025}, while BLS 
+    unemployment records were filtered using valid state and 
+    county FIPS identifiers \parencite{bls_laus_2025}. State unemployment rates 
     were calculated from aggregated labour force and 
     unemployment counts rather than averaging county rates. 
     The prepared BEA dataset was converted from millions to 
     billions, with additional sector shares derived from 
-    its economic indicators.
+    its economic indicators \parencite{bea_gdp_state}.
 
     \item \textbf{Geographical integration:}
     State abbreviations and FIPS identifiers were used to 
@@ -1169,12 +1165,12 @@ rather than being exported as separate cleaned datasets.
     areas. Facility counts and reported capacity were then 
     aggregated at state and county levels. HIFLD transmission 
     lines and Vega geographical boundaries were loaded in 
-    their respective GeoJSON and TopoJSON formats.
+    their respective GeoJSON and TopoJSON formats \parencite{hifld_transmission_lines,vega_us_10m}.
 
     \item \textbf{Water stress:}
     The prepared water-stress dataset already contains 
     facility identifiers, river-basin identifiers and twelve 
-    monthly baseline scores. Monthly values were converted 
+    monthly baseline scores \parencite{wri_aqueduct_4}. Monthly values were converted 
     numerically and used to calculate annual average and peak 
     water-stress scores per facility. These records were 
     matched with Compute Atlas using facility identifiers, 
@@ -1183,7 +1179,7 @@ rather than being exported as separate cleaned datasets.
     were not interpolated.
 
     \item \textbf{AI development and adoption data:}
-    Epoch AI records were restricted to U.S. campuses. 
+    Epoch AI records were restricted to U.S. campuses \parencite{epoch_ai_data_centers_2026}. 
     State locations were extracted from addresses and 
     facility names where necessary, while company and 
     offtaker names were normalized for consistent grouping. 
@@ -1192,7 +1188,7 @@ rather than being exported as separate cleaned datasets.
     corresponding campuses and ordered chronologically. 
     For the Census BTOS data, survey sample identifiers 
     were matched with their corresponding collection and 
-    reference dates. Relevant AI adoption questions and 
+    reference dates \parencite{census_btos_2026}. Relevant AI adoption questions and 
     geographical observations were selected, and percentage 
     values were extracted. Four-wave averages were calculated 
     for current and expected AI adoption, and two-wave 

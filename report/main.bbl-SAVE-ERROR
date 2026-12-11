@@ -662,6 +662,49 @@
       \verb 10.1109/TVCG.2017.2743859
       \endverb
     \endentry
+    \entry{compute_atlas_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=51cffa9569417c943824758bc547002b}{%
+           family={Kubiak},
+           familyi={K\bibinitperiod},
+           given={Edward},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{organization}{1}{%
+        {Compute Atlas}%
+      }
+      \strng{namehash}{51cffa9569417c943824758bc547002b}
+      \strng{fullhash}{51cffa9569417c943824758bc547002b}
+      \strng{fullhashraw}{51cffa9569417c943824758bc547002b}
+      \strng{bibnamehash}{51cffa9569417c943824758bc547002b}
+      \strng{authorbibnamehash}{51cffa9569417c943824758bc547002b}
+      \strng{authornamehash}{51cffa9569417c943824758bc547002b}
+      \strng{authorfullhash}{51cffa9569417c943824758bc547002b}
+      \strng{authorfullhashraw}{51cffa9569417c943824758bc547002b}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Compute Atlas: A Source-Cited Dataset of U.S. Data Centers, Crypto-Mining Sites, and Dedicated Power Generation}
+      \field{urlday}{11}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.5281/zenodo.22284477
+      \endverb
+      \verb{urlraw}
+      \verb https://www.compute-atlas.com/data
+      \endverb
+      \verb{url}
+      \verb https://www.compute-atlas.com/data
+      \endverb
+    \endentry
     \entry{mackinlay1986_graphical_design}{article}{}{}
       \name{author}{1}{}{%
         {{un=0,uniquepart=base,hash=a7acbc93172ff11ebe499a3f0ca83686}{%
@@ -897,6 +940,46 @@
       \verb 10.1007/978-3-319-55627-7
       \endverb
     \endentry
+    \entry{rspengineers_siting}{online}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=700f910e16f5136de46321acffa780a6}{%
+           family={{RSP Engineers}},
+           familyi={R\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {RSP Engineers}%
+      }
+      \strng{namehash}{700f910e16f5136de46321acffa780a6}
+      \strng{fullhash}{700f910e16f5136de46321acffa780a6}
+      \strng{fullhashraw}{700f910e16f5136de46321acffa780a6}
+      \strng{bibnamehash}{700f910e16f5136de46321acffa780a6}
+      \strng{authorbibnamehash}{700f910e16f5136de46321acffa780a6}
+      \strng{authornamehash}{700f910e16f5136de46321acffa780a6}
+      \strng{authorfullhash}{700f910e16f5136de46321acffa780a6}
+      \strng{authorfullhashraw}{700f910e16f5136de46321acffa780a6}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{4}
+      \field{month}{8}
+      \field{title}{What Makes Land Suitable for a Data Center Campus?}
+      \field{urlday}{8}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://rspengineers.com/civil-engineering-blog/what-makes-land-suitable-for-a-data-center-campus
+      \endverb
+      \verb{url}
+      \verb https://rspengineers.com/civil-engineering-blog/what-makes-land-suitable-for-a-data-center-campus
+      \endverb
+    \endentry
     \entry{schulz2017_data_descriptors}{article}{}{}
       \name{author}{4}{}{%
         {{un=0,uniquepart=base,hash=2319279c38084b47551d6c798be89457}{%
@@ -984,6 +1067,124 @@
       \range{pages}{8}
       \verb{doi}
       \verb 10.1109/VL.1996.545307
+      \endverb
+    \endentry
+    \entry{smith2026energy}{report}{}{}
+      \name{author}{8}{}{%
+        {{un=0,uniquepart=base,hash=f8dbd5363c0eb1a02a4c6bd40980d894}{%
+           family={Smith},
+           familyi={S\bibinitperiod},
+           given={Sarah\bibnamedelima J.},
+           giveni={S\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=a464f239b99762f10aa0de3964fdf289}{%
+           family={Hubbard},
+           familyi={H\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=814168641ec195ddec2de6062ad4ca22}{%
+           family={Newkirk},
+           familyi={N\bibinitperiod},
+           given={Alex},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=68efd7648a417ce27aea5d5038556a8c}{%
+           family={Ganeshalingam},
+           familyi={G\bibinitperiod},
+           given={Mohan},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=897f28beadd79cdea971985b0e4314fc}{%
+           family={Holecek},
+           familyi={H\bibinitperiod},
+           given={Billie},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7d7d35f9ebc7a566b1b97db5ae6cc529}{%
+           family={Sartor},
+           familyi={S\bibinitperiod},
+           given={Dale},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=86ef22a9052bc3ee87fba7aa3d9804d6}{%
+           family={Mills},
+           familyi={M\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8096724142e90c2bbd9770089f76969b}{%
+           family={Shehabi},
+           familyi={S\bibinitperiod},
+           given={Arman},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{institution}{1}{%
+        {Lawrence Berkeley National Laboratory}%
+      }
+      \strng{namehash}{7b45647201e1961f8f9e3b14815f7ee5}
+      \strng{fullhash}{188e32b2220dbb755501ba5a52597b73}
+      \strng{fullhashraw}{188e32b2220dbb755501ba5a52597b73}
+      \strng{bibnamehash}{ed47286ee3512520de4433961d286467}
+      \strng{authorbibnamehash}{ed47286ee3512520de4433961d286467}
+      \strng{authornamehash}{7b45647201e1961f8f9e3b14815f7ee5}
+      \strng{authorfullhash}{188e32b2220dbb755501ba5a52597b73}
+      \strng{authorfullhashraw}{188e32b2220dbb755501ba5a52597b73}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{number}{LBNL-2001758}
+      \field{title}{United States Data Center Energy Usage Report: 2025 Update}
+      \field{type}{techreport}
+      \field{year}{2026}
+      \verb{doi}
+      \verb 10.71468/P1RP4F
+      \endverb
+      \verb{urlraw}
+      \verb https://escholarship.org/uc/item/33m6w3x0
+      \endverb
+      \verb{url}
+      \verb https://escholarship.org/uc/item/33m6w3x0
+      \endverb
+    \endentry
+    \entry{stevens1946_scales}{article}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=5c850336805e0758a3f9abffd3b3dabf}{%
+           family={Stevens},
+           familyi={S\bibinitperiod},
+           given={S.\bibnamedelimi S.},
+           giveni={S\bibinitperiod\bibinitdelim S\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{fullhash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{fullhashraw}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{bibnamehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authorbibnamehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authornamehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authorfullhash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authorfullhashraw}{5c850336805e0758a3f9abffd3b3dabf}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science}
+      \field{number}{2684}
+      \field{title}{On the Theory of Scales of Measurement}
+      \field{volume}{103}
+      \field{year}{1946}
+      \field{pages}{677\bibrangedash 680}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1126/science.103.2684.677
       \endverb
     \endentry
     \entry{tominski2020_reading05}{inbook}{}{}
@@ -1893,6 +2094,49 @@
       \verb 10.1109/TVCG.2017.2743859
       \endverb
     \endentry
+    \entry{compute_atlas_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=51cffa9569417c943824758bc547002b}{%
+           family={Kubiak},
+           familyi={K\bibinitperiod},
+           given={Edward},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{organization}{1}{%
+        {Compute Atlas}%
+      }
+      \strng{namehash}{51cffa9569417c943824758bc547002b}
+      \strng{fullhash}{51cffa9569417c943824758bc547002b}
+      \strng{fullhashraw}{51cffa9569417c943824758bc547002b}
+      \strng{bibnamehash}{51cffa9569417c943824758bc547002b}
+      \strng{authorbibnamehash}{51cffa9569417c943824758bc547002b}
+      \strng{authornamehash}{51cffa9569417c943824758bc547002b}
+      \strng{authorfullhash}{51cffa9569417c943824758bc547002b}
+      \strng{authorfullhashraw}{51cffa9569417c943824758bc547002b}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Compute Atlas: A Source-Cited Dataset of U.S. Data Centers, Crypto-Mining Sites, and Dedicated Power Generation}
+      \field{urlday}{11}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.5281/zenodo.22284477
+      \endverb
+      \verb{urlraw}
+      \verb https://www.compute-atlas.com/data
+      \endverb
+      \verb{url}
+      \verb https://www.compute-atlas.com/data
+      \endverb
+    \endentry
     \entry{mackinlay1986_graphical_design}{article}{}{}
       \name{author}{1}{}{%
         {{un=0,uniquepart=base,hash=a7acbc93172ff11ebe499a3f0ca83686}{%
@@ -2128,6 +2372,46 @@
       \verb 10.1007/978-3-319-55627-7
       \endverb
     \endentry
+    \entry{rspengineers_siting}{online}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=700f910e16f5136de46321acffa780a6}{%
+           family={{RSP Engineers}},
+           familyi={R\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {RSP Engineers}%
+      }
+      \strng{namehash}{700f910e16f5136de46321acffa780a6}
+      \strng{fullhash}{700f910e16f5136de46321acffa780a6}
+      \strng{fullhashraw}{700f910e16f5136de46321acffa780a6}
+      \strng{bibnamehash}{700f910e16f5136de46321acffa780a6}
+      \strng{authorbibnamehash}{700f910e16f5136de46321acffa780a6}
+      \strng{authornamehash}{700f910e16f5136de46321acffa780a6}
+      \strng{authorfullhash}{700f910e16f5136de46321acffa780a6}
+      \strng{authorfullhashraw}{700f910e16f5136de46321acffa780a6}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{4}
+      \field{month}{8}
+      \field{title}{What Makes Land Suitable for a Data Center Campus?}
+      \field{urlday}{8}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://rspengineers.com/civil-engineering-blog/what-makes-land-suitable-for-a-data-center-campus
+      \endverb
+      \verb{url}
+      \verb https://rspengineers.com/civil-engineering-blog/what-makes-land-suitable-for-a-data-center-campus
+      \endverb
+    \endentry
     \entry{schulz2017_data_descriptors}{article}{}{}
       \name{author}{4}{}{%
         {{un=0,uniquepart=base,hash=2319279c38084b47551d6c798be89457}{%
@@ -2215,6 +2499,124 @@
       \range{pages}{8}
       \verb{doi}
       \verb 10.1109/VL.1996.545307
+      \endverb
+    \endentry
+    \entry{smith2026energy}{report}{}{}
+      \name{author}{8}{}{%
+        {{un=0,uniquepart=base,hash=f8dbd5363c0eb1a02a4c6bd40980d894}{%
+           family={Smith},
+           familyi={S\bibinitperiod},
+           given={Sarah\bibnamedelima J.},
+           giveni={S\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=a464f239b99762f10aa0de3964fdf289}{%
+           family={Hubbard},
+           familyi={H\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=814168641ec195ddec2de6062ad4ca22}{%
+           family={Newkirk},
+           familyi={N\bibinitperiod},
+           given={Alex},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=68efd7648a417ce27aea5d5038556a8c}{%
+           family={Ganeshalingam},
+           familyi={G\bibinitperiod},
+           given={Mohan},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=897f28beadd79cdea971985b0e4314fc}{%
+           family={Holecek},
+           familyi={H\bibinitperiod},
+           given={Billie},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7d7d35f9ebc7a566b1b97db5ae6cc529}{%
+           family={Sartor},
+           familyi={S\bibinitperiod},
+           given={Dale},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=86ef22a9052bc3ee87fba7aa3d9804d6}{%
+           family={Mills},
+           familyi={M\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8096724142e90c2bbd9770089f76969b}{%
+           family={Shehabi},
+           familyi={S\bibinitperiod},
+           given={Arman},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{institution}{1}{%
+        {Lawrence Berkeley National Laboratory}%
+      }
+      \strng{namehash}{7b45647201e1961f8f9e3b14815f7ee5}
+      \strng{fullhash}{188e32b2220dbb755501ba5a52597b73}
+      \strng{fullhashraw}{188e32b2220dbb755501ba5a52597b73}
+      \strng{bibnamehash}{ed47286ee3512520de4433961d286467}
+      \strng{authorbibnamehash}{ed47286ee3512520de4433961d286467}
+      \strng{authornamehash}{7b45647201e1961f8f9e3b14815f7ee5}
+      \strng{authorfullhash}{188e32b2220dbb755501ba5a52597b73}
+      \strng{authorfullhashraw}{188e32b2220dbb755501ba5a52597b73}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{number}{LBNL-2001758}
+      \field{title}{United States Data Center Energy Usage Report: 2025 Update}
+      \field{type}{techreport}
+      \field{year}{2026}
+      \verb{doi}
+      \verb 10.71468/P1RP4F
+      \endverb
+      \verb{urlraw}
+      \verb https://escholarship.org/uc/item/33m6w3x0
+      \endverb
+      \verb{url}
+      \verb https://escholarship.org/uc/item/33m6w3x0
+      \endverb
+    \endentry
+    \entry{stevens1946_scales}{article}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=5c850336805e0758a3f9abffd3b3dabf}{%
+           family={Stevens},
+           familyi={S\bibinitperiod},
+           given={S.\bibnamedelimi S.},
+           giveni={S\bibinitperiod\bibinitdelim S\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{fullhash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{fullhashraw}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{bibnamehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authorbibnamehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authornamehash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authorfullhash}{5c850336805e0758a3f9abffd3b3dabf}
+      \strng{authorfullhashraw}{5c850336805e0758a3f9abffd3b3dabf}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science}
+      \field{number}{2684}
+      \field{title}{On the Theory of Scales of Measurement}
+      \field{volume}{103}
+      \field{year}{1946}
+      \field{pages}{677\bibrangedash 680}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1126/science.103.2684.677
       \endverb
     \endentry
     \entry{tominski2020_reading05}{inbook}{}{}
