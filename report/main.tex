@@ -9,6 +9,7 @@
 % sections if that tells the censors more about your work.
 \documentclass{aureport}
 \usepackage{xltabular}
+\usepackage{float}
 
 \addbibresource{references.bib}
 
@@ -1147,13 +1148,295 @@ polygons and transmission-line geometries.
 
 \section{Design Process}\label{app:designprocess}
 
-\subsection{Sheet 1: Initial Sketches}
-mention bigfoor sigthings in US -> inspo
+% \subsection{Sheet 1: Initial Sketches}
+% mention bigfoor sigthings in US -> inspo
 
-\subsection{Sheet 2: ... }
+% \subsection{Sheet 2: ... }
 
 
-\subsection{White board 2: ... }
+% \subsection{White board 2: ... }
+
+\section{Design Process}
+\label{app:design-process}
+
+Our design process was inspired by the Five Design-Sheets (FdS)
+methodology \parencite{roberts2017five}. This encourages exploring,
+comparing and refining different visualization ideas before
+implementing a solution. We used hand-drawn sketches and a
+whiteboard to explore possible designs, identify overlapping
+ideas and develop a dashboard that supports the analytical
+tasks described in Section~3.2.
+
+
+\subsection{Sheet 1: Initial brainstorming}
+\label{app:initial-brainstorming}
+
+The first design sheet focused on generating different
+visualization ideas without initially committing to a particular
+layout. An important source of inspiration was the previous
+course project \textit{Spatial-Temporal Distributions of Bigfoot
+Sightings in the US} (Danger \& Ellemose, 2022), particularly its
+combination of geographical exploration and temporal interaction.
+
+The brainstorming sheet contained eleven initial ideas:
+
+\begin{itemize}
+    \item A radar chart for comparing states across multiple
+    attributes.
+
+    \item A map using colour intensity to represent the number
+    of data centers.
+
+    \item A timeline showing data center development.
+
+    \item Individual facility markers on the map.
+
+    \item A geographical density heatmap.
+
+    \item A pie chart showing the distribution of facility types.
+
+    \item Temporal comparisons between selected states.
+
+    \item Time-ray maps for comparing attributes over time.
+
+    \item Detailed geographical views of selected states.
+
+    \item Details-on-demand for individual facilities.
+
+    \item A bar chart showing the market capitalization of major
+    technology companies.
+\end{itemize}
+
+During the filtering and categorization stages, similar ideas
+were grouped together. The state map, geographical density
+visualization and facility-location markers all addressed
+geographical exploration, while the radar chart addressed
+multivariate comparison. The temporal state-comparison concept
+and time-ray map were removed from the initial selection of
+ideas, as indicated on the brainstorming sheet.
+
+The combined sketch at the bottom of the sheet brought together
+a geographical map, individual facility markers, a timeline and
+a radar chart. This established the initial concept of combining
+spatial, temporal and multivariate exploration within the same
+application.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.85\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{figures/initial3.jpeg}
+    \caption{Initial brainstorming sheet showing the eleven
+    visualization ideas, filtering, categorization and their
+    combination into an initial dashboard concept.}
+    \label{fig:design-brainstorming}
+\end{figure}
+
+
+\subsection{Alternative design sketches}
+\label{app:alternative-designs}
+
+Two more detailed sketches explored different ways of organizing
+the visualization. The first focused on geographical and
+temporal exploration, while the second focused on comparing
+states across multiple attributes.
+
+
+\subsubsection{Alternative A: Geographical and temporal exploration}
+\label{app:geographical-design}
+
+The first alternative placed an interactive map at the centre of
+the visualization, with a timeline underneath. The map would
+display individual data center locations alongside regional
+attributes such as infrastructure, water stress, electricity
+prices and land values.
+
+These interactions included selecting states to reveal
+additional information, comparing two states, toggling facility
+markers and changing the geographical information through
+temporal interaction.
+
+The sketch also considered different geographical representations,
+including heatmaps, choropleth maps, tile maps and textures.
+A choropleth map provides a familiar geographical overview while
+preserving state boundaries. Individual point markers complement
+this representation by showing the actual locations of facilities.
+
+The strength of this alternative is its ability to communicate
+geographical patterns and their development over time. However,
+the map alone provides limited support for precise quantitative
+comparisons and the exploration of relationships between
+multiple variables.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.85\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{figures/initial1.jpeg}
+    \caption{Map-centred design combining geographical
+    exploration, individual facility locations and an
+    interactive timeline.}
+    \label{fig:design-geographical}
+\end{figure}
+
+
+\subsubsection{Alternative B: Multivariate state comparison}
+\label{app:multivariate-design}
+
+The second alternative focused on comparing states using a
+radar chart. Each axis represented an attribute relevant to
+data center development, such as electricity prices, land
+values, water stress, infrastructure and the number of
+data centers.
+
+The proposed interface allowed users to select both the states
+and attributes they wanted to compare. Different colours
+identified the selected states, while individual values could
+be inspected for a particular attribute.
+
+The radar chart provides a compact overview of several
+attributes and makes general differences between state profiles
+visible. However, overlapping polygons can become difficult to
+distinguish when several states are selected. Furthermore, the
+shape of each polygon depends on the ordering and scaling of the
+axes, making precise comparisons more difficult.
+
+In the final implementation, the radar chart was replaced by
+parallel coordinates and percentile bar charts. Parallel
+coordinates preserve the ability to compare several attributes
+simultaneously, while the bar charts support more precise
+comparisons along a common scale. This combination retains the
+original analytical purpose while providing more suitable
+visual encodings for quantitative comparison.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.85\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{figures/initial2.jpeg}
+    \caption{Radar-chart design for comparing selected states
+    across multiple economic, environmental and
+    infrastructural attributes.}
+    \label{fig:design-multivariate}
+\end{figure}
+
+
+\subsection{Final design: Coordinated dashboard}
+\label{app:final-design}
+
+The whiteboard sketch combines the main ideas from the earlier
+alternatives into a dashboard with four complementary components:
+a ranking, a geographical map, a relationship view and a
+comparison view. The decision to make the visualization in one page came after 
+realising that it's easier and more practical for the user to be able to see everything 
+in one screen without needing to continuously scroll. 
+
+A selection panel provides controls for
+exploring the data, while the arrows between the components
+illustrate the intended coordination between views.
+
+Rather than relying on a single visualization to answer every
+analytical question, the combined design assigns different
+tasks to different views. The map provides geographical context,
+the ranking supports quantitative comparison, the scatterplot
+reveals relationships and outliers, and the comparison view
+allows users to examine multiple attributes.
+
+The final implementation extends this concept through temporal
+exploration, county-level analysis, seasonal water-stress
+profiles and an adjustable suitability score. Together, these
+components support the requirements identified in Section~2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{figures/final.jpeg}
+    \caption{Whiteboard sketch of the combined dashboard design,
+    showing the ranking, map, relationship and comparison views
+    together with their intended interactions.}
+    \label{fig:design-final}
+\end{figure}
+
+The main changes between the initial sketches and the implemented
+solution are summarized in Table~\ref{tab:design-evolution}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.4}
+    \caption{Changes between the initial design sketches and
+    the final implementation.}
+    \label{tab:design-evolution}
+
+    \begin{tabularx}{\textwidth}{
+        @{}
+        >{\raggedright\arraybackslash}p{0.23\textwidth}
+        >{\raggedright\arraybackslash}p{0.28\textwidth}
+        >{\raggedright\arraybackslash}X
+        @{}
+    }
+        \toprule
+        \textbf{Initial design} &
+        \textbf{Final implementation} &
+        \textbf{Design justification} \\
+        \midrule
+
+        Radar chart &
+        Parallel coordinates and percentile bars &
+        Supports multivariate exploration and more precise
+        quantitative comparisons. \\
+
+        Geographical heatmap &
+        Choropleth map with facility markers &
+        Preserves administrative boundaries while providing
+        access to individual facility locations. \\
+
+        State-level map &
+        State- and county-level exploration &
+        Reveals geographical differences that may be hidden
+        by state-level aggregation. \\
+
+        Interactive timeline &
+        Timeline coordinated with the geographical view &
+        Supports exploration of spatial and temporal patterns
+        together. \\
+
+        Pie chart for facility types &
+        Bar-based distribution views &
+        Supports comparison between categories through
+        position and length. \\
+
+        Separate geographical and comparison concepts &
+        Multiple coordinated views &
+        Allows users to investigate the same domain from
+        complementary analytical perspectives. \\
+
+        Individual facility details &
+        Interactive tooltips and water-stress profiles &
+        Provides detailed information while retaining the
+        broader analytical context. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The resulting dashboard preserves the main objectives of the
+initial sketches while refining the visual representations and
+interactions. The design evolved from separate visualization
+concepts into a coordinated exploratory system, where users
+can move between geographical overview, quantitative comparison,
+relationship analysis and individual facility details. The
+theoretical justification of the final visual encodings and
+interaction techniques is provided in Section~5.2.
 
 
 \section{Full-page screenshots}\label{app:screens}
