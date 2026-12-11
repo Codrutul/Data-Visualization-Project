@@ -1783,17 +1783,18 @@ interaction techniques is provided in Section~5.2.
 \end{table}
 
 
-\subsection{Implementation Notes}
-....
+\section{Implementation Notes}
 
-language used
+\noindent
+\textbf{Stack.} HTML, CSS and JavaScript for the application; Vega 6, Vega-Lite 6 and Vega-Embed 7 for interactive charts and visualizations. No backend or database is required. The dashboard runs client-side and loads the source CSV files locally.
 
-Layout of the code
+\medskip
+\noindent
+\textbf{Code layout.} \texttt{data\_center\_dashboard\_1.html} contains the application structure, styling and JavaScript logic. The \texttt{data/} directory stores the eleven CSV files used by the dashboard. External libraries and geographical resources are loaded separately.
 
-reproducible states
-
-running it
-
+\medskip
+\noindent
+\textbf{Running it.} From the project root, start a local HTTP server and open \texttt{data\_center\_dashboard\_1.html} in a browser. Keep the \texttt{data/} directory in its original location. An internet connection is required for external libraries and geographical resources.
 
 \end{document}
 
