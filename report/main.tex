@@ -817,184 +817,155 @@ responsibility of the group.
 % =====================================================================
 \appendix
 
-\section{Requirements elicitation}\label{app:requirementselicitation}
-Lorem ipsum dolor sit amet.
-
-\section{Data sources, Cleaning and Quality}\label{app:data}
 
 
-\subsection{Data sources}
+\section{Requirements elicitation}
+\label{app:requirements}
 
-The visualization combines several publicly available datasets to describe data center infrastructure and the regional conditions that influence its development in the United States.
+\subsection{Understanding the domain problem}
 
-\begin{itemize}\setlength{\itemsep}{0.9em}
-    \item \textbf{Data center facilities (\texttt{compute-atlas-facilities.csv}):} \\
-    The primary dataset is Compute Atlas, an open, source-cited inventory of data centers and related infrastructure across the United States. 
-    It provides facility names, operators, locations, development status, geographical coordinates, operational and planned power capacity, and source information. \\
-    \textbf{Source:} \url{https://www.compute-atlas.com/data} \\
-    Note: Dataset no longer downloadable for free.
+The first step in defining the requirements was to understand the challenges involved in analysing data center development across the United States. The project focuses not only on where data centers are currently located, but also on how the infrastructure is expanding and which regional conditions may influence future development.
 
-    \item \textbf{AI data center development timelines (\texttt{data\_centers.csv} and \texttt{data\_center\_timelines.csv}):} \\
-    Data on major AI data center campuses was obtained from Epoch AI's AI Data Centers dataset. 
-    The files contain information about facility ownership, users, power capacity, estimated compute capacity, capital costs, and dated construction milestones. \\
-    \textbf{Source:} \url{https://epoch.ai/data/ai-data-centers}
+An initial consideration was that the number of facilities alone does not provide a sufficient basis for comparing regions. States with many operational data centers do not necessarily have the largest reported development pipelines or the most favourable conditions for future investments. Similarly, planned capacity, electricity prices, land values, water availability and AI adoption describe different aspects of the same problem.
 
-    \item \textbf{Electricity prices (\texttt{electricity\_price.csv}):}\\
-    State-level commercial and industrial electricity prices were obtained from the U.S. Energy Information Administration (EIA). 
-    These figures provide an indication of the regional electricity costs relevant to data center operation. \\
-    \textbf{Source:} \url{https://www.eia.gov/state/seds/seds-data-complete.php}
+This means that the analysis requires combining several types of information rather than relying on a single ranking or geographical indicator. It also requires considering different geographical levels, since state-level averages may conceal important differences between counties and individual facility locations.
 
-    \item \textbf{Land values (\texttt{land\_price.csv}):} \\
-    Agricultural land and farm real estate values were obtained from the U.S. Department of Agriculture's National Agricultural Statistics Service (USDA NASS). 
-    The dataset provides state-level estimates of land values per acre. 
-    These values are used as a regional indicator of land costs, rather than a direct measurement of commercial or industrial property prices. \\
-    \textbf{Source:} \url{https://quickstats.nass.usda.gov/}
+Consequently, the visualization needed to support an exploratory process in which users could move from a national overview towards more detailed regional and facility-level analysis.
 
-    \item \textbf{Population (\texttt{population.csv}):} \\
-    State-level population estimates were obtained from the U.S. Census Bureau's Population Estimates Program. 
-    Population provides demographic context for comparing the states in which data centers are located. \\
-    \textbf{Source:} \url{https://www.census.gov/data/tables/time-series/demo/popest/2020s-state-total.html}
+\subsection{Data exploration and initial observations}
 
-    \item \textbf{Unemployment (\texttt{laucnty25.csv}):} \\
-    County-level labor force and unemployment statistics were obtained from the U.S. Bureau of Labor Statistics' Local Area Unemployment Statistics (LAUS) program. 
-    The dataset provides information about employment conditions across U.S. counties. \\
-    \textbf{Source:} \url{https://www.bls.gov/lau/tables.htm}
+The available datasets were examined to determine which aspects of data center development could be analysed and what limitations needed to be considered when designing the visualization.
 
-    \item \textbf{State GDP (\texttt{state\_gdp.csv}):} \\
-    State-level gross domestic product (GDP) data was obtained from the U.S. Bureau of Economic Analysis (BEA). 
-    The dataset provides economic indicators that allow comparisons of the economic activity across states. \\
-    \textbf{Source:} \url{https://www.bea.gov/data/gdp/gdp-state}
+The Compute Atlas dataset provided information about facility locations, types, statuses and reported capacity. Additional datasets supplied regional indicators, including electricity prices, agricultural land values, population, state GDP, unemployment, water stress and business AI adoption. Geographical information about electricity transmission infrastructure was also considered.
 
-    \item \textbf{Water stress (\texttt{facility\_water\_stress.csv}):} \\
-    Water stress measurements were obtained from the World Resources Institute's Aqueduct 4.0 dataset. 
-    The original dataset provides monthly water stress indicators at the river basin level. 
-    These measurements were processed and associated with individual data center locations to examine geographical and seasonal differences in water stress. \\
-    \textbf{Source:} \url{https://www.wri.org/data/aqueduct-global-maps-40-data}
+Several observations influenced the requirements:
 
-    
-    \item \textbf{Business AI adoption (\texttt{response\_estimates.csv} and \texttt{collection\_and\_estimates\_date.csv}):} \\
-    Business AI adoption estimates were obtained from the U.S. Census Bureau's Business Trends and Outlook Survey (BTOS). 
-    The \texttt{response\_estimates.csv} file contains survey estimates about business adoption of artificial intelligence across different U.S. states and survey periods. 
-    The accompanying \texttt{collection\_and\_estimates\_date.csv} file provides the corresponding collection periods and estimation dates, allowing the survey results to be organized and interpreted chronologically. \\
-    \textbf{Source:} \url{https://www.census.gov/hfp/btos/data_downloads}
+\begin{itemize}
+    \item \textbf{Incomplete capacity information.}
+    Of the 841 operational data centers, 315 (37.5\%) report operational capacity. Similarly, 447 of the 844 pipeline facilities (53.0\%) report planned capacity. Therefore, facility counts and reported capacity need to be distinguishable when comparing regions.
 
+    \item \textbf{Incomplete AI classification.}
+    Approximately 71.8\% of facilities have no AI classification. Missing classification information cannot automatically be interpreted as evidence that a facility does not support AI workloads.
 
-    \item \textbf{Electricity transmission lines (\texttt{ehv\_grid\_lines.geojson}):} \\
-    Geographical information about electricity transmission infrastructure was obtained from the Homeland Infrastructure Foundation-Level Data (HIFLD) collection. 
-    The dataset is used to provide an additional geographical context for examining the relationship between data center locations and electricity infrastructure. \\
-    \textbf{Source:} \url{https://catalog.data.gov/dataset/electric-power-transmission-lines}
+    \item \textbf{Limited temporal information.}
+    Approximately 68.3\% of facilities have neither an announcement nor a completion date. This affects the completeness of temporal analysis and requires users to understand that the timeline is based on available and, where possible, recovered dates.
 
-    \item \textbf{Geographical boundaries (\texttt{us-10m.json}):} \\
-    State and county geographical boundaries were loaded dynamically from Vega Datasets in TopoJSON format. 
-    These boundaries provide the geographical framework used to render the interactive maps. \\
-    \textbf{Source:} \url{https://vega.github.io/vega-datasets/datasets/us-10m/}
+    \item \textbf{Different geographical and measurement levels.}
+    Some indicators are available at state or county level, while water-stress measurements describe conditions at recorded facility locations. Other indicators, such as agricultural land values, are proxies for regional land costs rather than direct measurements of commercial data center land prices.
 
+    \item \textbf{Different analytical priorities.}
+    Economic, infrastructural and environmental indicators do not necessarily favour the same regions. A location that performs well in terms of electricity and land costs may present different challenges when water availability is considered.
 \end{itemize}
 
-\subsection{Data Quality}
-\noindent
-The following table summarizes important coverage limitations 
-and data quality considerations relevant to interpreting the 
-visualizations.
+These observations showed that the visualization should make different indicators available for comparison while preserving the context and limitations of the underlying data. In particular, it should distinguish facility counts from reported capacity, support exploration at multiple geographical levels and allow users to investigate alternative priorities.
 
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{5pt}
+\subsection{Analytical questions and identified requirements}
 
-\begin{xltabular}{\textwidth}{
-    @{}
-    >{\raggedright\arraybackslash}p{0.22\textwidth}
-    >{\raggedright\arraybackslash}X
-    @{}
-}
-\caption{Data coverage and quality limitations.}
-\label{tab:data-source-quality}\\
+Based on the domain problem and the initial data exploration, we formulated analytical questions to define what users should be able to investigate through the dashboard.
 
-\toprule
-\textbf{Dataset} &
-\textbf{Coverage and limitations} \\
-\midrule
-\endfirsthead
+% Continue appendix table numbering from Table A1
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{1}
 
-\toprule
-\textbf{Dataset} &
-\textbf{Coverage and limitations} \\
-\midrule
-\endhead
+\begin{table}[!htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{
+        >{\raggedright\arraybackslash}p{0.29\textwidth}
+        >{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+    }
+        \toprule
+        \textbf{Analytical question} &
+        \textbf{Identified need} &
+        \textbf{Requirement} \\
+        \midrule
 
-\bottomrule
-\endlastfoot
+        Where are data centers concentrated, and how do patterns differ across geographical levels?
+        & Explore facility distribution from the national overview to states, counties and individual locations.
+        & Geographical exploration \\
 
-Compute Atlas &
-Incomplete facility information. Only 566 of 1,780 data 
-centers have usable dates, 321 report operational capacity 
-and 548 report planned capacity. Date precision and source 
-reliability vary between records. \\
+        Do regions with the largest existing infrastructure also have the greatest reported capacity and most favourable development conditions?
+        & Compare facility counts, operational and planned capacity, and economic, environmental and infrastructural indicators.
+        & Flexible comparison \\
 
-\addlinespace[3pt]
+        How has data center development evolved, and when are new facilities and AI infrastructure projects announced?
+        & Investigate development trends over time, reported capacity and relevant AI infrastructure milestones.
+        & Temporal exploration \\
 
-Epoch AI &
-Covers selected major AI campuses rather than all data 
-centers. Some capacity figures are estimates, and future 
-construction milestones represent planned rather than 
-completed development. \\
+        How are data center development patterns related to regional conditions?
+        & Explore relationships between indicators through filtering, selection, scatterplots and coordinated views.
+        & Interactive investigation \\
 
-\addlinespace[3pt]
+        How should differences in data coverage and regional conditions influence the interpretation of results?
+        & Distinguish reported values from derived indicators, recognize missing information and examine how suitability weights affect regional comparisons.
+        & Transparency and interpretability \\
 
-Electricity prices &
-State-level averages from 2024. They do not represent 
-site-specific electricity prices or available grid capacity. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Analytical questions and the visualization requirements derived from them.}
+    \label{tab:analytical-requirements}
+\end{table}
 
-\addlinespace[3pt]
+\subsection{Rationale behind the identified requirements}
 
-Land values &
-Agricultural land values are used as a proxy for industrial 
-land costs. Alaska and Hawaii use estimates from other states. \\
+The five requirements address different aspects of the analytical problem and together define the intended functionality of the visualization.
 
-\addlinespace[3pt]
+\paragraph{Geographical exploration.}
+Data center development is unevenly distributed across the United States. A national overview is useful for identifying broad geographical patterns, but it does not provide enough detail to understand local differences. Users should therefore be able to move between state-level and county-level aggregation and inspect individual facility locations. This requirement also supports the comparison of regional averages with conditions observed at specific facilities.
 
-Population and GDP &
-State-level aggregation limits the ability to identify 
-differences between individual counties. \\
+\paragraph{Flexible comparison.}
+The comparison of regions should not be limited to the number of data centers. Existing facilities, reported operational and planned capacity, economic conditions, infrastructure and environmental indicators provide complementary information. Users should be able to compare these dimensions through multiple visual representations and investigate the trade-offs between them. The suitability assessment should also allow different priorities to be explored instead of presenting a single fixed definition of an ideal location.
 
-\addlinespace[3pt]
+\paragraph{Temporal exploration.}
+The development of data center infrastructure is a process that unfolds over time. Users should be able to investigate announcements, changes in reported capacity and the development of AI infrastructure. Temporal filtering is also important because it allows the geographical and statistical views to be examined for a selected period rather than only as an overall snapshot.
 
-Unemployment &
-Annual county-level averages describe general labour market 
-conditions rather than employment specifically related to 
-data centers. \\
+\paragraph{Interactive investigation.}
+The visualization should support active exploration rather than present only predefined comparisons. Users should be able to select regions, filter facilities, brush data points and observe how related views respond. This allows an initial observation in one visualization to guide further investigation in another, helping users examine relationships between data center development and regional conditions.
 
-\addlinespace[3pt]
+\paragraph{Transparency and interpretability.}
+The available datasets contain missing values, different reference periods and indicators that sometimes act as proxies for conditions relevant to data center development. Users should therefore be able to understand what the displayed metrics represent and how suitability scores are calculated. The visualization should make the selected weights and profiles visible and avoid presenting the suitability assessment as a definitive prediction of future investment locations.
 
-Water stress &
-Monthly measurements represent baseline river-basin water 
-stress, not actual facility water consumption. Three data 
-centers have no corresponding water-stress record. \\
+\subsection{Requirements and design traceability}
+\begin{table}[!htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\textwidth}{
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+        >{\raggedright\arraybackslash}X
+    }
+        \toprule
+        \textbf{Requirement} &
+        \textbf{Dashboard implementation} \\
+        \midrule
 
-\addlinespace[3pt]
+        Geographical exploration
+        & National map, state and county views, facility markers, geographical rankings and facility-level details. \\
 
-Business AI adoption &
-Survey estimates represent percentages of businesses, 
-not absolute AI user counts or direct data center demand. 
-Estimates are subject to sampling uncertainty. \\
+        Flexible comparison
+        & Top 10 rankings, scatterplots, percentile bars, parallel coordinates, operator capacity comparison and adjustable site suitability profiles. \\
 
-\addlinespace[3pt]
+        Temporal exploration
+        & Development timeline, reported capacity views, date-range selection, AI infrastructure milestones and monthly water-stress profiles. \\
 
-Electricity transmission lines &
-Geographical proximity to transmission lines does not 
-indicate available transmission capacity or the possibility 
-of connecting a new facility. \\
+        Interactive investigation
+        & Facility type and status filters, map metric selection, state selection, scatterplot brushing and linking, map navigation and coordinated updates across views. \\
 
-\addlinespace[3pt]
+        Transparency and interpretability
+        & Legends, tooltips, reporting coverage information, reported and derived indicators, visible suitability weights and alternative suitability profiles. \\
 
-Geographical boundaries &
-Boundary data are loaded externally at runtime and depend 
-on network availability. They provide geographical geometry, 
-not analytical measurements. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Traceability between the identified requirements and the implemented dashboard features.}
+    \label{tab:requirements-traceability}
+\end{table}
 
-\end{xltabular}
-\endgroup
+Together, these requirements guided the development of the dashboard as an exploratory visual analysis tool. Its purpose is to help users investigate geographical, economic, infrastructural and environmental differences, understand the trade-offs between alternative locations and form their own conclusions based on the available evidence.
+
 
 
 \subsection{Data Cleaning and Integration}
@@ -1323,17 +1294,6 @@ campus characteristics and dated development milestones.
 Geographical datasets provide administrative boundary 
 polygons and transmission-line geometries.
 
-
-
-\section{Design Process}\label{app:designprocess}
-
-% \subsection{Sheet 1: Initial Sketches}
-% mention bigfoor sigthings in US -> inspo
-
-% \subsection{Sheet 2: ... }
-
-
-% \subsection{White board 2: ... }
 
 \section{Design Process}
 \label{app:design-process}
