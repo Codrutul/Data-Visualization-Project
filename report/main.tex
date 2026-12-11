@@ -790,16 +790,6 @@ serves as a starting point for further investigation, and
 observed relationships between regional indicators and data 
 center development do not establish causation.
 
-
-
-
-\section{Group work and division of labour}
-% ~0.5 page for group work: who was responsible for what, and what was done jointly.
-All work was done jointly, with each member contributing to data collection, research, coding and report writing.
-The work was not divided into independent tasks. 
-Design decisions, implementation and the report were discussed and reviewed collectively.
-See Table~\ref{tab:group-work} for a summary of individual contributions and their reflection in the report.
-
 \newpage
 
 \section{Group work and division of labour Table}
@@ -1592,11 +1582,11 @@ comparisons along a common scale. This combination retains the
 original analytical purpose while providing more suitable
 visual encodings for quantitative comparison.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[
-        width=0.85\textwidth,
-        height=0.75\textheight,
+        width=0.75\textwidth,
+        height=0.60\textheight,
         keepaspectratio
     ]{figures/initial2.jpeg}
     \caption{Radar-chart design for comparing selected states
@@ -1604,6 +1594,306 @@ visual encodings for quantitative comparison.
     infrastructural attributes.}
     \label{fig:design-multivariate}
 \end{figure}
+
+
+\section{Evolution of the Visualization}
+\label{app:visualization-evolution}
+
+The dashboard evolved through several design iterations. We 
+experimented with different ways of representing geographical 
+distributions, comparing states and exploring regional indicators. 
+As the project developed, we extended the analysis to county-level 
+data and integrated additional information about data center 
+locations and operator capacity.
+
+The following screenshots document these iterations and illustrate 
+how the different analytical views gradually developed into the 
+final dashboard.
+
+\subsection{Early experiments with state-level comparisons}
+
+Our initial experiments focused on comparing states across several 
+indicators. We explored parallel coordinates as a way to represent 
+multiple dimensions simultaneously. The first versions included 
+individual or limited state selections, followed by representations 
+showing a larger number of states.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_01.png}
+        \caption*{\small (a) Initial state profile comparison}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_02.png}
+        \caption*{\small (b) Multiple-state parallel coordinates}
+    \end{minipage}
+    \caption{Early experiments with parallel coordinates for 
+    comparing state-level indicators.}
+    \label{fig:evolution-01}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+We also experimented with combining the geographical overview 
+with state-level comparison views. This version introduced a 
+national map, a state ranking and a detailed view of selected 
+states. A radar chart was tested to summarize several indicators 
+in a single representation, while parallel coordinates provided 
+an alternative for multidimensional comparison.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_03.png}
+        \caption*{\small (a) Map, ranking and radar chart}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_04.png}
+        \caption*{\small (b) Expanded parallel coordinates}
+    \end{minipage}
+    \caption{Combining geographical exploration with alternative 
+    techniques for state comparison.}
+    \label{fig:evolution-02}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+\subsection{Refining geographical and multidimensional comparison}
+
+In the following iterations, we further developed the state 
+comparison views. Percentile-based bar charts provided a more 
+direct way to compare individual indicators, while parallel 
+coordinates allowed several state profiles to be examined 
+together. We also experimented with different selections and 
+highlighting configurations to make comparisons easier to follow.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_05.png}
+        \caption*{\small (a) Percentile-based state comparison}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_06.png}
+        \caption*{\small (b) Selected-state profiles}
+    \end{minipage}
+    \caption{Development of state comparison through percentile 
+    charts and parallel coordinates.}
+    \label{fig:evolution-03}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+Further iterations explored how geographical selection could be 
+connected to the comparison views. The map and ranking remained 
+central components, while selected states could be examined 
+through their corresponding indicator profiles. These experiments 
+helped establish the relationship between geographical selection 
+and coordinated analytical views.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_07.png}
+        \caption*{\small (a) Map and selected-state comparison}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_08.png}
+        \caption*{\small (b) State-level parallel coordinates}
+    \end{minipage}
+    \caption{Further experiments connecting geographical selection 
+    with multidimensional state comparison.}
+    \label{fig:evolution-04}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+\subsection{Extending the analysis to county-level data}
+
+State-level aggregation can hide differences between individual 
+counties. We therefore introduced a county-level relationship 
+view, where users can choose the variables displayed on each axis 
+and explore relationships across counties. This added a more 
+detailed geographical level to the analysis.
+
+At the same time, the state-level dashboard continued to evolve, 
+with additional comparison charts and geographical details.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_09.png}
+        \caption*{\small (a) County-level relationship view}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_10.png}
+        \caption*{\small (b) State map and comparison charts}
+    \end{minipage}
+    \caption{Introduction of county-level exploration alongside 
+    the continued development of state-level views.}
+    \label{fig:evolution-05}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+We continued refining both levels of exploration. Parallel 
+coordinates were used to examine state-level indicators, while 
+the county scatterplot provided a complementary view of local 
+relationships. Together, these views allowed the analysis to 
+move between broader regional patterns and more detailed 
+geographical observations.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_11.png}
+        \caption*{\small (a) Refined state-level profiles}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_12.png}
+        \caption*{\small (b) County-level relationships}
+    \end{minipage}
+    \caption{Parallel exploration of state-level indicators and 
+    county-level relationships.}
+    \label{fig:evolution-06}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+\subsection{Towards an integrated dashboard}
+
+The next iterations focused on bringing more analytical components 
+together. The geographical overview and state ranking were 
+combined with additional information, including operational 
+and planned data center capacity by operator. The layout was 
+also refined to accommodate the map, ranking and capacity 
+comparison within the same dashboard.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_13.png}
+        \caption*{\small (a) State-level geographical overview}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_14.png}
+        \caption*{\small (b) Introduction of operator capacity}
+    \end{minipage}
+    \caption{Transition towards an integrated dashboard combining 
+    geographical information and operator capacity.}
+    \label{fig:evolution-07}
+\end{figure}
+
+\begin{center}
+    $\Downarrow$
+\end{center}
+
+Finally, we refined the map presentation and facility controls. 
+The facility-location layer can be enabled or disabled, allowing 
+users to switch between a state-level choropleth overview and 
+a map showing individual facility locations. The final layout 
+combines the geographical map, Top 10 state ranking, facility 
+filters and operator capacity comparison.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_15.png}
+        \caption*{\small (a) Map with facility locations enabled}
+    \end{minipage}
+    \hfill
+    $\longrightarrow$
+    \hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.17\textheight,
+        keepaspectratio]{figures/evolution_16.png}
+        \caption*{\small (b) State-level map without facility markers}
+    \end{minipage}
+    \caption{Final layout refinements and alternative map display 
+    configurations.}
+    \label{fig:evolution-08}
+\end{figure}
+
+Overall, these iterations show how the visualization developed 
+from separate experiments with geographical and multidimensional 
+views into a more integrated dashboard. The final design brings 
+together geographical exploration, state and county comparisons, 
+facility-level information and operator capacity, while retaining 
+the flexibility to investigate different aspects of data center 
+development.
+
+
+
+
+
+
+
+
 
 
 \subsection{Final design: Coordinated dashboard}
